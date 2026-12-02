@@ -123,7 +123,7 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .staff-row:last-child{border-bottom:none}
 .staff-main{flex:1;min-width:160px}
 .staff-nm{font-size:.9375rem;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.staff-em{font-size:.75rem;color:var(--text2);margin-top:3px;word-break:break-all}
+.staff-em{font-size:.75rem;color:var(--text2);margin-top:3px;overflow-wrap:anywhere}
 /* The action group moves to its own line as a WHOLE when it will not fit
    beside the name, instead of splitting so one row keeps three buttons inline
    and the next drops only its last one. That splitting is what made the list
@@ -169,6 +169,43 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .staff-btn.dt{background:var(--blue-bg);color:var(--blue-t);border-color:rgba(63,169,220,.3)}
 .staff-btn.no{background:var(--red-bg);color:var(--red-t);border-color:rgba(239,68,68,.3)}
 .staff-btn:active{transform:scale(.97)}
+/* Staff tab, reorganised 2026-12-02: numbered rows, tappable approved rows
+   that open a sheet, a Waiting section on top, folded role groups. */
+.staff-num{flex:0 0 auto;min-width:22px;text-align:end;font-size:.75rem;font-weight:700;
+  color:var(--text3b);font-variant-numeric:tabular-nums}
+.staff-row-btn{width:100%;background:none;border:0;border-bottom:1px solid var(--border);
+  color:inherit;font:inherit;text-align:start;cursor:pointer;flex-wrap:nowrap;min-height:44px}
+.staff-row-btn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.staff-go{flex:0 0 auto;color:var(--text3b)}
+[dir="rtl"] .staff-go{transform:scaleX(-1)}
+.staff-you{font-size:.7rem;font-weight:700;color:var(--text2);border:1px solid var(--border2);
+  border-radius:100px;padding:1px 8px}
+.staff-sec{display:flex;align-items:center;gap:8px;font-size:.75rem;font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--text2);margin:2px 0 6px}
+.staff-waiting{margin-bottom:12px;border:1px solid var(--border);border-radius:var(--rs);padding:0 4px}
+.staff-grp.muted .log-month-name{color:var(--text2)}
+.staff-sheet-info{font-size:.8125rem;color:var(--text2);line-height:1.6;margin:4px 0 10px}
+.staff-sheet-line{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:48px;border-top:1px solid var(--border);font-size:.875rem}
+.staff-sheet-val{font-weight:700;color:var(--text2);font-size:.8125rem}
+.staff-sheet-act{display:flex;align-items:center;justify-content:space-between;width:100%;
+  min-height:48px;background:none;border:0;border-top:1px solid var(--border);color:var(--text);
+  font:inherit;font-size:.875rem;text-align:start;cursor:pointer}
+.staff-sheet-act.danger{color:var(--red-t)}
+.staff-sheet-roles{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.staff-sheet-roles .staff-btn{flex:1;min-height:44px}
+.staff-row-wait{align-items:flex-start;row-gap:4px}
+.staff-row-wait .staff-num{padding-top:3px}
+.staff-approve{flex:1 1 100%;padding-inline-start:34px;margin-top:2px}
+.staff-approve-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.staff-approve-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:420px}
+.staff-approve-btns .staff-btn{padding:6px 4px;min-height:44px;white-space:normal;line-height:1.2;text-align:center}
+.staff-link-no{background:none;border:0;color:var(--red-t);font:inherit;font-size:.75rem;
+  font-weight:700;min-height:44px;padding:0 6px;cursor:pointer}
+.staff-link-no:hover{text-decoration:underline}
+@media(max-width:380px){ .staff-approve{padding-inline-start:0} }
+.btn-submit.staff-danger-btn{background:var(--red-bg);color:var(--red-t);box-shadow:none;
+  border:1px solid rgba(239,68,68,.4)}
 
 /* Offline banner (PWA cached-snapshot mode) */
 .offline-banner{background:var(--amber-bg);border-bottom:1px solid rgba(245,158,11,.3);color:var(--amber-t);font-size:.75rem;font-weight:600;text-align:center;padding:8px 14px;line-height:1.5}
@@ -2948,7 +2985,11 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
       </div>
       <div class="card">
         <div style="font-size:.75rem;color:var(--text2);margin-bottom:12px;line-height:1.5" data-i18n="staff_desc">
-          Staff sign up with their email, then you approve them here. Choose <strong style="color:var(--text)">Dietitian</strong> for dietitians, <strong style="color:var(--text)">Storage</strong> for the storage team, or <strong style="color:var(--text)">Supervisor</strong> for people who can also approve accounts.
+          New staff sign up with their email, then you approve them here.
+        </div>
+        <div class="search-wrap" style="margin-bottom:10px">
+          <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+          <input type="text" id="staff-search" placeholder="Search name or email" autocomplete="off" oninput="renderStaff()">
         </div>
         <div id="staff-list"><div class="empty"><div class="spinner"></div></div></div>
       </div>
@@ -3447,7 +3488,7 @@ const T = {
   sv_loading:['Loading dashboard…','جارٍ تحميل اللوحة…'],
   // staff pane
   staff_title:['<svg class="calc-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Staff Accounts','<svg class="calc-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> حسابات الموظفين'],
-  staff_desc:['Staff sign up with their email, then you approve them here. Choose <strong style="color:var(--text)">Dietitian</strong> for dietitians, <strong style="color:var(--text)">Storage</strong> for the storage team, or <strong style="color:var(--text)">Supervisor</strong> for people who can also approve accounts.','يسجّل الموظفون ببريدهم الإلكتروني ثم تعتمدهم هنا. اختر <strong style="color:var(--text)">أخصائي تغذية</strong> لأخصائيي التغذية، أو <strong style="color:var(--text)">مخزن</strong> لفريق المخزن، أو <strong style="color:var(--text)">مشرف</strong> لمن يمكنه أيضاً اعتماد الحسابات.'],
+  staff_desc:['New staff sign up with their email, then you approve them here.','يسجّل الموظفون الجدد ببريدهم الإلكتروني، ثم تعتمدهم من هنا.'],
   stf_pending:['Pending','قيد الانتظار'], stf_approved:['Approved','معتمد'], stf_disabled:['Disabled','معطّل'], stf_rejected:['Rejected','مرفوض'],
   stf_storage:['Storage','مخزن'], stf_supervisor:['Supervisor','مشرف'], stf_reject:['✕ Reject','✕ رفض'],
   stf_approve_as:['Approve as','اعتماد كـ'], stf_dietitian:['Dietitian','أخصائي تغذية'],
@@ -3465,6 +3506,36 @@ const T = {
   stf_en_st:['Enable · Storage','تفعيل · مخزن'], stf_en_sv:['Enable · Supervisor','تفعيل · مشرف'], stf_en_dt:['Enable · Dietitian','تفعيل · أخصائي تغذية'],
   stf_none:['No staff accounts yet','لا توجد حسابات موظفين بعد'],
   stf_caught_up:['All caught up','لا توجد طلبات معلقة'],
+  // Staff tab, reorganised 2026-12-02
+  stf_waiting:['Waiting for you','بانتظار موافقتك'],
+  stf_grp_sv:['Supervisors','المشرفون'], stf_grp_st:['Storage team','فريق المخزن'],
+  stf_grp_dt:['Dietitians','أخصائيو التغذية'], stf_grp_inactive:['Not active','غير نشط'],
+  stf_search:['Search name or email','ابحث بالاسم أو البريد'],
+  stf_no_match:['No one matches "{q}"','لا يوجد من يطابق "{q}"'],
+  stf_you:['You','أنت'],
+  stf_signed_up:['Signed up {date}','سجّل في {date}'],
+  stf_approved_on:['Approved {date}','اعتُمد في {date}'],
+  stf_approved_on_by:['Approved {date} by {name}','اعتمده {name} في {date}'],
+  stf_rejected_on:['Rejected {date}','رُفض في {date}'],
+  stf_rejected_on_by:['Rejected {date} by {name}','رفضه {name} في {date}'],
+  stf_disabled_on:['Disabled {date}','عُطّل في {date}'],
+  stf_disabled_on_by:['Disabled {date} by {name}','عطّله {name} في {date}'],
+  stf_open_person:['Open {name}','فتح {name}'],
+  stf_never_in:['Never signed in','لم يسجّل الدخول بعد'],
+  stf_last_signed:['Last signed in {when}','آخر دخول {when}'],
+  stf_role:['Role','الدور'],
+  stf_reset_full:['Reset password','إعادة تعيين كلمة المرور'],
+  stf_disable_full:['Disable account','تعطيل الحساب'],
+  stf_close:['Close','إغلاق'],
+  stf_reject_btn:['Reject','رفض'],
+  stf_reject_q:['Reject {name}?','رفض {name}؟'],
+  stf_reject_sub:["They won't be able to sign in. You can reconsider them later under Not active.",'لن يتمكن من تسجيل الدخول. يمكنك إعادة النظر لاحقاً من قائمة غير النشطين.'],
+  stf_disable_q:['Disable {name}?','تعطيل {name}؟'],
+  stf_disable_sub:['They lose access straight away. You can reconsider them later under Not active.','سيفقد الوصول فوراً. يمكنك إعادة النظر لاحقاً من قائمة غير النشطين.'],
+  stf_reconsider:['Reconsider','إعادة النظر'],
+  stf_reconsider_q:['Approve {name} as','اعتماد {name} كـ'],
+  stf_t_approved:['Approved as {role}','تم الاعتماد كـ {role}'],
+  stf_t_rejected:['Rejected','تم الرفض'], stf_t_disabled:['Disabled','تم التعطيل'], stf_t_updated:['Updated','تم التحديث'],
   // settings
   set_title:['<svg class="calc-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg> App Settings','<svg class="calc-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg> إعدادات التطبيق'],
   set_rot:['Rotate Now Window','نافذة التدوير'],
@@ -9527,79 +9598,290 @@ async function confirmRoleChange() {
   }
 }
 
+// ══ Staff tab (reorganised 2026-12-02, owner's decisions) ══════════════
+// Waiting for approval on top (oldest sign-up first, approve buttons on the
+// row so approving stays one tap), then the active staff grouped by role,
+// numbered and A to Z, each group folded until opened, then a folded
+// "Not active" group (rejected + disabled, most recent first). Rare actions
+// (role, reset password, disable) moved off the rows into a sheet opened by
+// tapping a person: before, 57 approved rows each repeated the same three
+// controls and Disable was one stray tap away. Reject and Disable now ask
+// first. Everything is supervisor-only — this tab is never shown to others.
+const STAFF_GROUPS = [
+  { key:'supervisor', lbl:'stf_grp_sv' },
+  { key:'storage',    lbl:'stf_grp_st' },
+  { key:'dietitian',  lbl:'stf_grp_dt' },
+];
+const STAFF_CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const STAFF_GO   = '<svg class="staff-go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+
+function staffRoleLabel(role) {
+  return role === 'supervisor' ? t('stf_opt_supervisor')
+       : role === 'storage'    ? t('stf_opt_storage') : t('stf_opt_dietitian');
+}
+// Dates stay en-GB like the rest of the app (Western digits in both languages).
+function staffDay(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+}
+function staffIsSelf(s) {
+  return !!(S.session && S.session.email && s && s.email
+            && S.session.email.toLowerCase() === s.email.toLowerCase());
+}
+function staffFind(email) {
+  const e = String(email || '').toLowerCase();
+  return (S.staff || []).find(s => (s.email || '').toLowerCase() === e) || null;
+}
+// "Approved 13 Oct 2026 by Sara Al-Mutawa" in the sheet; on a row, `short`
+// gives "Approved 13 Oct by Sara" so it fits one line on a phone.
+function staffDayShort(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const opts = d.getFullYear() === new Date().getFullYear()
+    ? { day:'numeric', month:'short' } : { day:'numeric', month:'short', year:'numeric' };
+  return d.toLocaleDateString('en-GB', opts);
+}
+function staffStamp(key, iso, by, short) {
+  const day = short ? staffDayShort(iso) : staffDay(iso);
+  if (!day) return '';
+  let who = by ? actorName(by) : '';
+  if (short && who && who.charAt(0) !== '#') who = who.split(/\s+/)[0];
+  return who ? tf(key + '_by', { date: day, name: who }) : tf(key, { date: day });
+}
+
+function toggleStaffGroup(key) {
+  if (!S.staffOpen) S.staffOpen = new Set();
+  S.staffOpen.has(key) ? S.staffOpen.delete(key) : S.staffOpen.add(key);
+  renderStaff();
+}
+
 function renderStaff() {
   const box = el('staff-list');
-  if (!S.staff.length) { box.innerHTML = '<div class="empty"><div class="empty-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><p>'+t('stf_none')+'</p></div>'; return; }
-  const pending = S.staff.filter(s=>s.status==='pending').length;
-  el('staff-pending-count').textContent = pending ? tf('stf_awaiting',{n:pending}) : t('stf_caught_up');
-  box.innerHTML = S.staff.map(s => {
+  if (!S.staffOpen) S.staffOpen = new Set();
+  const search = el('staff-search');
+  if (search) search.placeholder = t('stf_search');
+  const all = S.staff || [];
+  const pendingAll = all.filter(s => s.status === 'pending');
+  el('staff-pending-count').textContent = pendingAll.length
+    ? tf('stf_awaiting', { n: pendingAll.length }) : t('stf_caught_up');
+  if (!all.length) { box.innerHTML = '<div class="empty"><div class="empty-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><p>'+t('stf_none')+'</p></div>'; return; }
+
+  const q = ((search && search.value) || '').trim().toLowerCase();
+  const match = s => !q || (s.name || '').toLowerCase().includes(q) || (s.email || '').toLowerCase().includes(q);
+  const coll = new Intl.Collator(LANG.current === 'ar' ? 'ar' : 'en', { sensitivity:'base', numeric:true });
+  const byName = (a, b) => coll.compare(a.name || a.email || '', b.name || b.email || '');
+  const time = iso => { const v = Date.parse(iso || ''); return isFinite(v) ? v : 0; };
+
+  const pending = pendingAll.filter(match).sort((a, b) => time(a.createdAt) - time(b.createdAt) || byName(a, b));
+  const inactive = all.filter(s => (s.status === 'rejected' || s.status === 'disabled') && match(s))
+    .sort((a, b) => time(b.statusChangedAt || b.createdAt) - time(a.statusChangedAt || a.createdAt) || byName(a, b));
+
+  const num = i => `<span class="staff-num">${i + 1}</span>`;
+  // Owner / You markers; the status pill is added only where status varies
+  // (Waiting, Not active) — every row in a role group is approved by definition.
+  const marks = s =>
+      (s.isOwner ? `<span class="sbadge s-owner" title="${escapeHtml(t('stf_owner_hint'))}">${escapeHtml(t('stf_owner'))}</span>` : '')
+    + (staffIsSelf(s) ? `<span class="staff-you">${escapeHtml(t('stf_you'))}</span>` : '');
+  const badges = s => {
     const st = STAFF_STATUS[s.status] || STAFF_STATUS.pending;
+    return `<span class="sbadge ${st.cls}">${st.lbl}</span>` + marks(s);
+  };
+
+  const pendingRow = (s, i) => {
     const esc = encodeForJsAttr(s.email); // Ledger 17 fix: encodeURIComponent alone leaves ' unescaped
-    let actions = '';
-    if (s.status==='pending') {
-      // "✓ Storage / ✓ Supervisor" read as two ways of approving rather than a
-      // choice of WHICH ROLE to approve into. One short prefix disambiguates
-      // both buttons without making either wide enough to wrap on a phone.
-      // Dietitian (2026-10-18): approve_staff has accepted it since the closed
-      // system (SQL 51.3), but this row only ever offered Storage and
-      // Supervisor — so every dietitian had to be approved into the WRONG role
-      // and then switched, which is what colleagues reported.
-      actions = `<span class="staff-approve-as">${escapeHtml(t('stf_approve_as'))}</span>
-                 <button class="staff-btn ok" onclick="approveStaff('${esc}','storage')">${t('stf_storage')}</button>
-                 <button class="staff-btn sv" onclick="approveStaff('${esc}','supervisor')">${t('stf_supervisor')}</button>
-                 <button class="staff-btn dt" onclick="approveStaff('${esc}','dietitian')">${t('stf_dietitian')}</button>
-                 <button class="staff-btn no" onclick="setStaffStatus('${esc}','rejected')">${t('stf_reject')}</button>`;
-    } else if (s.status==='approved') {
-      // Role is now CHANGEABLE after approval, not fixed at approval time.
-      // People cover for each other and rotate off supervision; before this the
-      // only lever on an existing supervisor was "disable", which is far too
-      // blunt for an ordinary staffing change.
-      // Your OWN row is locked: the server refuses it too (SELF_ROLE_CHANGE),
-      // but a disabled control explains why up front instead of letting someone
-      // pick a value and then bounce off an error.
-      const isSelf = !!(S.session && S.session.email
-                        && S.session.email.toLowerCase() === (s.email||'').toLowerCase());
-      // The protected owner (is_owner, migration 20261017120000). Three server
-      // guards refuse these actions — the CHECK constraint, the trigger, and
-      // admin-reset-password's own check — so this is purely so nobody has to
-      // discover that by failing.
-      const isOwner = !!s.isOwner;
-      const roleSel = (isSelf || isOwner)
-        ? `<span class="staff-role" title="${escapeHtml(isOwner ? t('stf_owner_hint') : t('stf_role_self_hint'))}">${s.role==='supervisor'?t('stf_role_sv'):t('stf_role_st')}</span>`
-        : `<select class="staff-role-sel" aria-label="${escapeHtml(t('stf_role_change'))}"
-             onchange="changeStaffRole('${esc}', this.value, this)">
-             <option value="storage"    ${s.role==='storage'?'selected':''}>${escapeHtml(t('stf_opt_storage'))}</option>
-             <option value="supervisor" ${s.role==='supervisor'?'selected':''}>${escapeHtml(t('stf_opt_supervisor'))}</option>
-             <option value="dietitian"  ${s.role==='dietitian'?'selected':''}>${escapeHtml(t('stf_opt_dietitian'))}</option>
-           </select>`;
-      actions = isOwner
-        ? roleSel
-        : `${roleSel}
-                 <button class="staff-btn" onclick="resetStaffPw('${esc}')">${t('stf_resetpw')}</button>
-                 <button class="staff-btn no" onclick="setStaffStatus('${esc}','disabled')">${t('stf_disable')}</button>`;
-    } else {
-      actions = `<button class="staff-btn ok" onclick="approveStaff('${esc}','storage')">${t('stf_en_st')}</button>
-                 <button class="staff-btn sv" onclick="approveStaff('${esc}','supervisor')">${t('stf_en_sv')}</button>
-                 <button class="staff-btn dt" onclick="approveStaff('${esc}','dietitian')">${t('stf_en_dt')}</button>`;
-    }
-    const last = s.lastLoginAt ? `${t('stf_last_in')} ${timeAgo(s.lastLoginAt)}` : '';
-    return `<div class="staff-row">
+    const signed = staffDayShort(s.createdAt);
+    // Phone layout (2026-12-02, "make sure the phone view is not crowded"):
+    // the label + four buttons used to wrap onto two ragged lines. Now one line
+    // reads "Approve as ... Reject" and the three roles sit below as equal
+    // buttons. No Pending pill: every row in this section is waiting.
+    // Dietitian first: most sign-ups are dietitians (48 of 57 active, Dec 2026).
+    return `<div class="staff-row staff-row-wait">
+      ${num(i)}
       <div class="staff-main">
-        <div class="staff-nm">${escapeHtml(s.name)} <span class="sbadge ${st.cls}">${st.lbl}</span>${s.isOwner?`<span class="sbadge s-owner" title="${escapeHtml(t('stf_owner_hint'))}">${escapeHtml(t('stf_owner'))}</span>`:''}</div>
-        <div class="staff-em">${escapeHtml(s.email)} ${last}</div>
+        <div class="staff-nm">${escapeHtml(s.name)} ${marks(s)}</div>
+        <div class="staff-em">${escapeHtml(s.email)}</div>
+        ${signed ? `<div class="staff-em">${escapeHtml(tf('stf_signed_up', { date: signed }))}</div>` : ''}
       </div>
-      <div class="staff-actions">${actions}</div>
+      <div class="staff-approve">
+        <div class="staff-approve-hd">
+          <span class="staff-approve-as">${escapeHtml(t('stf_approve_as'))}</span>
+          <button type="button" class="staff-link-no" onclick="confirmRejectStaff('${esc}')">${escapeHtml(t('stf_reject_btn'))}</button>
+        </div>
+        <div class="staff-approve-btns">
+          <button class="staff-btn dt" onclick="approveStaff('${esc}','dietitian')">${t('stf_dietitian')}</button>
+          <button class="staff-btn ok" onclick="approveStaff('${esc}','storage')">${t('stf_storage')}</button>
+          <button class="staff-btn sv" onclick="approveStaff('${esc}','supervisor')">${t('stf_supervisor')}</button>
+        </div>
+      </div>
     </div>`;
-  }).join('');
+  };
+
+  const activeRow = (s, i) => {
+    const esc = encodeForJsAttr(s.email);
+    const meta = staffStamp('stf_approved_on', s.approvedAt, s.approvedBy, true) || s.email;
+    return `<button type="button" class="staff-row staff-row-btn" onclick="openStaffSheet('${esc}')"
+        aria-label="${escapeHtml(tf('stf_open_person', { name: s.name || s.email }))}">
+      ${num(i)}
+      <div class="staff-main">
+        <div class="staff-nm">${escapeHtml(s.name)} ${marks(s)}</div>
+        <div class="staff-em">${escapeHtml(meta)}</div>
+      </div>
+      ${STAFF_GO}
+    </button>`;
+  };
+
+  const inactiveRow = (s, i) => {
+    const esc = encodeForJsAttr(s.email);
+    const key = s.status === 'rejected' ? 'stf_rejected_on' : 'stf_disabled_on';
+    const meta = staffStamp(key, s.statusChangedAt, s.statusChangedBy, true) || s.email;
+    return `<div class="staff-row">
+      ${num(i)}
+      <div class="staff-main">
+        <div class="staff-nm">${escapeHtml(s.name)} ${badges(s)}</div>
+        <div class="staff-em">${escapeHtml(meta)}</div>
+      </div>
+      <div class="staff-actions">
+        <button class="staff-btn" onclick="openReconsiderStaff('${esc}')">${escapeHtml(t('stf_reconsider'))}</button>
+      </div>
+    </div>`;
+  };
+
+  const group = (key, label, rows, rowFn, muted) => {
+    if (!rows.length) return '';
+    const open = q ? true : S.staffOpen.has(key);
+    return `<div class="log-month staff-grp${muted ? ' muted' : ''}">
+      <button type="button" class="log-month-hd${open ? ' open' : ''}" onclick="toggleStaffGroup('${key}')" aria-expanded="${open}">
+        <span class="log-month-name">${escapeHtml(label)}</span>
+        <span class="log-month-count">${rows.length}</span>
+        <span class="log-month-chev">${STAFF_CHEV}</span>
+      </button>
+      <div class="log-month-body${open ? '' : ' collapsed'}">${rows.map(rowFn).join('')}</div>
+    </div>`;
+  };
+
+  let html = '';
+  if (pending.length) {
+    html += `<div class="staff-sec">${escapeHtml(t('stf_waiting'))}<span class="log-month-count">${pending.length}</span></div>
+      <div class="staff-waiting">${pending.map(pendingRow).join('')}</div>`;
+  }
+  STAFF_GROUPS.forEach(g => {
+    const rows = all.filter(s => s.status === 'approved' && s.role === g.key && match(s)).sort(byName);
+    html += group(g.key, t(g.lbl), rows, activeRow, false);
+  });
+  html += group('inactive', t('stf_grp_inactive'), inactive, inactiveRow, true);
+  if (!html) html = `<div class="empty"><p>${escapeHtml(tf('stf_no_match', { q }))}</p></div>`;
+  box.innerHTML = html;
 }
+
+// ── The person sheet (approved staff) ─────────────────────────────────────
+function openStaffSheet(emailEnc) {
+  if (!S.isSupervisor) return;
+  const s = staffFind(decodeURIComponent(emailEnc));
+  if (!s) return;
+  const esc = encodeForJsAttr(s.email);
+  const isSelf = staffIsSelf(s), isOwner = !!s.isOwner;
+  const signed = staffDay(s.createdAt);
+  const approved = staffStamp('stf_approved_on', s.approvedAt, s.approvedBy);
+  const last = s.lastLoginAt ? tf('stf_last_signed', { when: timeAgo(s.lastLoginAt) }) : t('stf_never_in');
+  // Self and the protected owner keep a locked role label (the server refuses
+  // both anyway: SELF_ROLE_CHANGE, OWNER_PROTECTED), so nobody has to find
+  // that out by failing.
+  const role = (isSelf || isOwner)
+    ? `<span class="staff-sheet-val" title="${escapeHtml(isOwner ? t('stf_owner_hint') : t('stf_role_self_hint'))}">${escapeHtml(staffRoleLabel(s.role))}</span>`
+    : `<select class="staff-role-sel" aria-label="${escapeHtml(t('stf_role_change'))}" onchange="changeStaffRole('${esc}', this.value, this)">
+         <option value="dietitian"  ${s.role==='dietitian'?'selected':''}>${escapeHtml(t('stf_opt_dietitian'))}</option>
+         <option value="storage"    ${s.role==='storage'?'selected':''}>${escapeHtml(t('stf_opt_storage'))}</option>
+         <option value="supervisor" ${s.role==='supervisor'?'selected':''}>${escapeHtml(t('stf_opt_supervisor'))}</option>
+       </select>`;
+  // Owner: no reset (that endpoint hands the temp password to the caller) and
+  // no disable. Self: no disable (SELF_STATUS_CHANGE).
+  const reset = isOwner ? '' : `<button type="button" class="staff-sheet-act" onclick="closeQuickActions();resetStaffPw('${esc}')">
+      <span>${escapeHtml(t('stf_reset_full'))}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="15" r="4"/><path d="m10.5 11.5 8-8"/><path d="m15 7 2 2"/><path d="m18 4 2 2"/></svg></button>`;
+  const disable = (isOwner || isSelf) ? '' : `<button type="button" class="staff-sheet-act danger" onclick="confirmDisableStaff('${esc}')">
+      <span>${escapeHtml(t('stf_disable_full'))}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4"/><path d="m17 17 5 5"/><path d="m22 17-5 5"/></svg></button>`;
+  el('qa-sheet').innerHTML = `
+    <div class="sheet-backdrop" onclick="if(event.target===this) closeQuickActions()">
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="${escapeHtml(s.name || s.email)}">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">${escapeHtml(s.name || s.email)}</div>
+        <div class="sheet-sub">${escapeHtml(s.email)}${signed ? ' · ' + escapeHtml(tf('stf_signed_up', { date: signed })) : ''}</div>
+        <div class="staff-sheet-info">
+          ${approved ? `<div>${escapeHtml(approved)}</div>` : ''}
+          <div>${escapeHtml(last)}</div>
+        </div>
+        <div class="staff-sheet-line"><span>${escapeHtml(t('stf_role'))}</span>${role}</div>
+        ${reset}${disable}
+        <button class="btn-submit" style="margin-top:12px;background:var(--surface2);color:var(--text2);box-shadow:none" onclick="closeQuickActions()">${escapeHtml(t('stf_close'))}</button>
+      </div>
+    </div>`;
+}
+
+// ── Confirmations (Reject, Disable) ───────────────────────────────────────
+function openStaffConfirm(title, sub, btnLabel, onConfirm) {
+  S._staffConfirm = onConfirm;
+  el('qa-sheet').innerHTML = `
+    <div class="sheet-backdrop" onclick="if(event.target===this) closeStaffConfirm()">
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">${escapeHtml(title)}</div>
+        <div class="sheet-sub">${escapeHtml(sub)}</div>
+        <button class="btn-submit staff-danger-btn" onclick="runStaffConfirm()">${escapeHtml(btnLabel)}</button>
+        <button class="btn-submit" style="margin-top:8px;background:var(--surface2);color:var(--text2);box-shadow:none" onclick="closeStaffConfirm()">${escapeHtml(t('btn_cancel'))}</button>
+      </div>
+    </div>`;
+}
+function closeStaffConfirm() { S._staffConfirm = null; closeQuickActions(); }
+function runStaffConfirm() {
+  const fn = S._staffConfirm; S._staffConfirm = null;
+  closeQuickActions();
+  if (fn) fn();
+}
+function confirmRejectStaff(emailEnc) {
+  const s = staffFind(decodeURIComponent(emailEnc)); if (!s) return;
+  openStaffConfirm(tf('stf_reject_q', { name: s.name || s.email }), t('stf_reject_sub'),
+    t('stf_reject_btn'), () => setStaffStatus(emailEnc, 'rejected'));
+}
+function confirmDisableStaff(emailEnc) {
+  const s = staffFind(decodeURIComponent(emailEnc)); if (!s) return;
+  openStaffConfirm(tf('stf_disable_q', { name: s.name || s.email }), t('stf_disable_sub'),
+    t('stf_disable_full'), () => setStaffStatus(emailEnc, 'disabled'));
+}
+
+// ── Reconsider (rejected or disabled) ─────────────────────────────────────
+// One button instead of three "Enable as …" buttons; picking a role here goes
+// through approve_staff exactly like a first approval.
+function openReconsiderStaff(emailEnc) {
+  if (!S.isSupervisor) return;
+  const s = staffFind(decodeURIComponent(emailEnc)); if (!s) return;
+  const esc = encodeForJsAttr(s.email);
+  const key = s.status === 'rejected' ? 'stf_rejected_on' : 'stf_disabled_on';
+  const stamp = staffStamp(key, s.statusChangedAt, s.statusChangedBy);
+  el('qa-sheet').innerHTML = `
+    <div class="sheet-backdrop" onclick="if(event.target===this) closeQuickActions()">
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="${escapeHtml(t('stf_reconsider'))}">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">${escapeHtml(tf('stf_reconsider_q', { name: s.name || s.email }))}</div>
+        <div class="sheet-sub">${escapeHtml(s.email)}${stamp ? ' · ' + escapeHtml(stamp) : ''}</div>
+        <div class="staff-sheet-roles">
+          <button class="staff-btn dt" onclick="closeQuickActions();approveStaff('${esc}','dietitian')">${t('stf_dietitian')}</button>
+          <button class="staff-btn ok" onclick="closeQuickActions();approveStaff('${esc}','storage')">${t('stf_storage')}</button>
+          <button class="staff-btn sv" onclick="closeQuickActions();approveStaff('${esc}','supervisor')">${t('stf_supervisor')}</button>
+        </div>
+        <button class="btn-submit" style="margin-top:12px;background:var(--surface2);color:var(--text2);box-shadow:none" onclick="closeQuickActions()">${escapeHtml(t('btn_cancel'))}</button>
+      </div>
+    </div>`;
+}
+
 async function approveStaff(emailEnc, role) {
   try { await api({action:'approveStaff', email:decodeURIComponent(emailEnc), role});
-    toast(`Approved as ${role}`, 'ok'); loadStaff();
+    toast(tf('stf_t_approved', { role: staffRoleLabel(role) }), 'ok'); loadStaff();
   } catch(e) { toast(e.message, 'err'); }
 }
 async function setStaffStatus(emailEnc, status) {
   try { await api({action:'setStaffStatus', email:decodeURIComponent(emailEnc), status});
-    toast(status==='rejected'?'Rejected':status==='disabled'?'Disabled':'Updated', 'ok'); loadStaff();
+    toast(status==='rejected' ? t('stf_t_rejected') : status==='disabled' ? t('stf_t_disabled') : t('stf_t_updated'), 'ok'); loadStaff();
   } catch(e) { toast(e.message, 'err'); }
 }
 
