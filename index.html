@@ -915,6 +915,8 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .qc-step{display:grid;grid-template-columns:58px minmax(0,1fr) 58px;gap:8px}
 .qc-step input{text-align:center}
 .qc-step button{border-radius:var(--rs);border:1.5px solid var(--border2);background:var(--surface2);color:var(--text);font-size:1.5rem;font-weight:700}
+.ws-rx{font-size:1.5rem;font-weight:800;line-height:1.2;letter-spacing:-.01em;padding:10px 0}
+.ws-rx small{display:block;font-size:.8125rem;font-weight:500;letter-spacing:0;color:var(--text2)}
 .ws-stock{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 6px}
 .ws-cmp-keep{margin-top:10px;width:100%;min-height:44px}
 .ws-lbl{font-size:.75rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
@@ -1672,6 +1674,18 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
           <div class="ws-info" id="ws-feed-info"></div>
         </div>
         <div class="field">
+          <div class="ws-lbl" data-i18n="ws_mode">How it is given</div>
+          <div class="mode-seg calc-route-seg" role="group" style="display:flex;width:100%">
+            <button type="button" class="mode-seg-btn on" id="ws-mode-cont" style="flex:1" aria-pressed="true" onclick="calcWsSetMode('cont')" data-i18n="qc_cont">Continuous</button>
+            <button type="button" class="mode-seg-btn" id="ws-mode-bolus" style="flex:1" aria-pressed="false" onclick="calcWsSetMode('bolus')" data-i18n="qc_bolus">Bolus</button>
+          </div>
+        </div>
+        <div class="field hidden" id="ws-feeds-field">
+          <div class="ws-lbl" data-i18n="ws_feeds">Feeds a day</div>
+          <div class="ws-hours" id="ws-feeds-chips" role="group"></div>
+          <input type="number" id="ws-feed-feeds" class="hidden" min="1" max="24" step="1" value="6" aria-label="Feeds a day" oninput="CALC.ws.rateTouched=false;calcWsRun()" style="margin-top:8px">
+        </div>
+        <div class="field" id="ws-hours-field">
           <div class="ws-lbl" data-i18n="ws_hours">Hours / day</div>
           <div class="ws-hours" id="ws-hours-chips" role="group"></div>
           <input type="number" id="ws-feed-hours" class="hidden" min="1" max="24" value="24" aria-label="Hours / day" oninput="calcWsRun()" style="margin-top:8px">
@@ -1681,14 +1695,19 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
         </div>
         <div class="ws-feed-out" id="ws-feed-out"></div>
         <div class="field hidden" id="ws-feed-rate-field" style="margin-top:12px;margin-bottom:0">
-          <label for="ws-feed-rate" data-i18n="ws_feed_rate_rx">Prescribed rate (mL/hr)</label>
+          <label for="ws-feed-rate" id="ws-feed-rate-lbl" data-i18n="ws_feed_rate_rx">Prescribed rate (mL/hr)</label>
           <input type="number" id="ws-feed-rate" min="0" step="1" oninput="CALC.ws.rateTouched=true;calcWsRun()">
           <div class="ws-sub" id="ws-feed-rate-note"></div>
+        </div>
+        <div class="field hidden" id="ws-flush-field" style="margin-top:12px;margin-bottom:0">
+          <label for="ws-feed-flush" data-i18n="qc_flush">Water flush before and after each feed (mL)</label>
+          <input type="number" id="ws-feed-flush" min="0" value="30" oninput="calcWsRun()">
         </div>
         <div class="ws-feed-out" id="ws-feed-vol"></div>
         <div class="ws-tl" style="margin-top:16px" data-i18n="ws_add_title">Modulars given with the feed</div>
         <div id="ws-add-lines"></div>
         <button type="button" class="ws-add-btn" onclick="calcWsAddLine('add')" data-i18n="ws_add_btn">+ Add modular</button>
+        <div id="ws-feed-prot"></div>
         <div class="ws-tl" style="margin-top:16px" data-i18n="ws_deliv_title">Delivered per day</div>
         <div id="ws-feed-deliv"></div>
         <div id="ws-feed-cmp"></div>
@@ -3738,6 +3757,15 @@ const T = {
   ws_feed_rate_rx:['Prescribed rate (mL/hr)','المعدل الموصوف (مل/ساعة)'],
   ws_feed_rate_note:['Rounded to a whole mL/hr. Change it to what you prescribe — the table below follows it.','مقرّب لأقرب مل/ساعة. غيّره إلى ما تصفه — يتبعه الجدول أدناه.'],
   ws_feed_rate_own:['Your prescribed rate is kept while this patient is open.','يُحتفظ بالمعدل الموصوف طوال فتح هذا المريض.'],
+  ws_mode:['How it is given','طريقة الإعطاء'], ws_feeds:['Feeds a day','عدد الوجبات في اليوم'],
+  ws_feed_need_target_b:['Set an energy target in Needs to work out the volume.','حدّد هدف الطاقة في الاحتياجات لحساب الحجم.'],
+  ws_feed_need_density_b:['Enter the density to work out the volume.','أدخل الكثافة لحساب الحجم.'],
+  ws_bol_calc:['Calculated volume per feed','الحجم المحسوب لكل وجبة'], ws_bol_rx:['Volume you will give (mL per feed)','الحجم الذي ستعطيه (مل لكل وجبة)'],
+  ws_bol_note:['Rounded to the nearest 5 mL. Change it to what you will give. The table below follows it.','مقرّب لأقرب 5 مل. غيّره إلى ما ستعطيه. يتبعه الجدول أدناه.'],
+  ws_bol_own:['Your own volume is kept until you change the feeds a day or the formula.','يُحتفظ بالحجم الذي أدخلته حتى تغيّر عدد الوجبات أو التركيبة.'],
+  ws_bol_times:['{n} times a day','{n} مرات في اليوم'], ws_bol_total:['Feed plus flushes','التغذية مع ماء الشطف'],
+  ws_with_flush:['With {f} mL of flushes: {t} mL','مع {f} مل ماء شطف: {t} مل'],
+  ws_prot_short:['Protein is {g} g short of the target.','البروتين أقل من الهدف بمقدار {g} غ.'], ws_prot_add:['Add a protein modular','أضف مكمّل بروتين'],
   ws_feed_rate_reset:['Use calculated','استخدم المحسوب'],
   ws_feed_packs:['≈ {n} × {p} mL packs/day','≈ {n} × عبوة {p} مل/يوم'], ws_feed_powder:['≈ {g} g powder/day','≈ {g} غ مسحوق/يوم'],
   ws_add_title:['Modulars given with the feed','المكمّلات المضافة مع التغذية'],
@@ -7890,6 +7918,7 @@ function calcWsFresh() {
     rangesSrc: null, rangesEdited: false,      // which guideline row set the ranges
     tTouched: { e:false, p:false, f:false },   // a target the dietitian typed is never overwritten
     rateTouched: false, densityTouched: false,
+    mode: 'cont', feedsOther: false,           // tube feed: continuous (mL/hr) or bolus (mL per feed)
     feedId: '',
     lines: { ons: [{ key:1, id:'', serv:'', per:'', perTouched:false }], add: [], mod: [] },
     seq: 1,
@@ -8193,6 +8222,88 @@ function calcWsSetHours(h) {
   if (h === 'other') { CALC.ws.hoursOther = true; calcWsRun(); setTimeout(() => { inp?.focus(); inp?.select?.(); }, 30); return; }
   CALC.ws.hoursOther = false; inp.value = String(h); calcWsRun();
 }
+// Bolus (2026-12-23): the same feed, given as separate feeds. Hours become
+// feeds a day, mL/hr becomes mL per feed; everything after that is shared.
+// Changing the number of feeds works the volume out again.
+const CALC_FEEDS = [4, 5, 6, 8];
+function calcWsRenderFeeds() {
+  const W = CALC.ws, box = el('ws-feeds-chips'), inp = el('ws-feed-feeds');
+  const bolus = W.mode === 'bolus';
+  ['cont', 'bolus'].forEach(m => {
+    const b = el('ws-mode-' + m); if (!b) return;
+    b.classList.toggle('on', W.mode === m); b.setAttribute('aria-pressed', String(W.mode === m));
+  });
+  el('ws-feeds-field')?.classList.toggle('hidden', !bolus);
+  el('ws-hours-field')?.classList.toggle('hidden', bolus);
+  if (!box || !inp) return;
+  const v = parseFloat(inp.value);
+  const other = W.feedsOther || (isFinite(v) && CALC_FEEDS.indexOf(v) === -1);
+  box.innerHTML = CALC_FEEDS.map(h => `<button type="button" class="cpill${!other && v === h ? ' on' : ''}" aria-pressed="${!other && v === h}" onclick="calcWsSetFeeds(${h})" dir="ltr">${h}</button>`).join('')
+    + `<button type="button" class="cpill${other ? ' on' : ''}" aria-pressed="${!!other}" onclick="calcWsSetFeeds('other')">${escapeHtml(t('ws_hours_other'))}</button>`;
+  inp.classList.toggle('hidden', !other);
+}
+function calcWsSetFeeds(h) {
+  const W = CALC.ws, inp = el('ws-feed-feeds');
+  if (h === 'other') { W.feedsOther = true; calcWsRun(); setTimeout(() => { inp?.focus(); inp?.select?.(); }, 30); return; }
+  W.feedsOther = false; W.rateTouched = false; inp.value = String(h); calcWsRun();
+}
+function calcWsSetMode(m) {
+  const W = CALC.ws;
+  if (W.mode === m) return;
+  W.mode = m === 'bolus' ? 'bolus' : 'cont'; W.rateTouched = false;   // mL/hr and mL per feed are not the same number
+  calcWsRun();
+}
+// Same adult limits as Quick check (QC_LIMITS). Not applied to a children's
+// product or a patient under 18.
+function calcWsFeedWarn(p, rx, count) {
+  const L = QC_LIMITS, bolus = CALC.ws.mode === 'bolus', age = CALC.patient.age;
+  if (!bolus && count > 24) return { txt: t('qc_w_hours'), red:true };
+  if (!p || !rx || (age && age < 18) || p.category === 'Infant' || p.category === 'Pediatric') return null;
+  if (bolus) return rx > L.feedHigh ? { txt: tf('qc_w_feed_hi', { n: L.feedHigh }), red:true } : rx > L.feed ? { txt: tf('qc_w_feed', { n: L.feed }) } : null;
+  return rx > L.rateHigh ? { txt: tf('qc_w_rate_hi', { n: L.rateHigh }), red:true } : rx > L.rate ? { txt: tf('qc_w_rate', { n: L.rate }) } : null;
+}
+// "Add a protein modular": offered while the plan is under 90% of the protein
+// target. It picks a real protein powder or liquid from the hospital's list
+// (in stock first, then the most units on hand) and fills the servings that
+// close the gap. It is an ordinary modular line, so everything can be changed;
+// picking another product on it works the servings out again.
+function calcWsProteinPer(p) {          // g protein in one serving, or 0 if not a protein modular
+  const n = p ? getProductNutrition(p) : null;
+  if (!n || !calcPickIsModular(p)) return 0;
+  const pr = nsNutVal(n.pro), k = nsNutVal(n.kcal100), size = calcWsLineDefaultPer(n);
+  if (pr.kind !== 'exact' || k.kind !== 'exact' || !size || !k.v || pr.v * 4 / k.v < 0.8) return 0;
+  // Added amino acids for a purpose (arginine, wound care) are not a plain protein source.
+  if (/argini|argiment|amino|citrull|isoleuc|valine/i.test(p.name)) return 0;
+  return pr.v * size / 100;
+}
+function calcWsProteinPick() {
+  const units = p => (p.batchSummary && p.batchSummary.totalValid) || 0;
+  return (S.products || []).filter(p => (p.status === 'available' || p.status === 'low') && calcWsProteinPer(p) > 0)
+    .sort((a, b) => calcWsStockGroup(a) - calcWsStockGroup(b) || units(b) - units(a))[0] || null;
+}
+function calcWsProteinGap(exceptKey) {
+  const T = CALC.ws.target.protein, cur = CALC.ws.feedProtein || 0;
+  let other = 0;
+  CALC.ws.lines.add.forEach(l => {
+    if (l.key === exceptKey || !l.id) return;
+    const n = getProductNutrition(calcWsProduct(l.id)), v = n ? nsNutVal(n.pro) : { kind:'na' };
+    const amt = parseFloat(l.serv) * parseFloat(l.per);
+    if (v.kind === 'exact' && amt > 0) other += v.v * amt / 100;
+  });
+  return T ? T - cur - other : 0;
+}
+function calcWsProteinServ(p, key) {
+  const per = calcWsProteinPer(p), gap = calcWsProteinGap(key);
+  return per && gap > 0 ? String(Math.max(1, Math.round(gap / per))) : '1';
+}
+function calcWsAddProtein() {
+  const p = calcWsProteinPick(), W = CALC.ws;
+  if (!p) { calcWsAddLine('add'); return; }
+  W.seq += 1;
+  W.lines.add.push({ key: W.seq, id: p.id, serv: calcWsProteinServ(p, W.seq), per: String(calcWsLineDefaultPer(getProductNutrition(p))), perTouched:false, protein:true });
+  calcWsRenderLines('add'); calcWsRun();
+}
+
 // The badge under a picked product: the SAME status pill and units pill the
 // product list uses (sbadge + units-pill), so stock reads the same everywhere.
 function calcWsStockBadge(p) {
@@ -8306,6 +8417,7 @@ function calcWsLinePick(list, key, id) {
   const p = calcWsProduct(id), n = p ? getProductNutrition(p) : null;
   const per = calcWsLineDefaultPer(n);
   l.per = per === null ? '' : String(per);
+  if (id && l.protein && calcWsProteinPer(p)) l.serv = calcWsProteinServ(p, l.key);
   if (id && l.serv === '') l.serv = '1';
   calcWsRenderLines(list); calcWsRun();
 }
@@ -8393,8 +8505,10 @@ function calcWsDeliveredHtml(sum, tgt, opts) {
   // Free water beside the fluid target — the input for flush volumes.
   const xs = sum.extras || {};
   if (xs.water) {
+    const fl = xs.water.kind !== 'na' ? (opts.flush || 0) : 0, wTot = fl ? Object.assign({}, xs.water, { v: xs.water.v + fl }) : xs.water;
     html += row(t('nx_water'), nsFmtVal(xs.water, 'mL') || t('ws_not_stated'),
-      bar(xs.water, tgt && tgt.fluid, tgt && tgt.fluid ? Math.round(tgt.fluid) + ' mL' : ''), subsFor(xs.water));
+      bar(wTot, tgt && tgt.fluid, tgt && tgt.fluid ? Math.round(tgt.fluid) + ' mL' : ''),
+      [fl ? escapeHtml(tf('ws_with_flush', { f: Math.round(fl), t: Math.round(wTot.v) })) : ''].concat(subsFor(xs.water)));
   }
   // Everything else on the sheets, grouped, always shown.
   let grid = '';
@@ -8512,6 +8626,8 @@ function calcWsRunFeed() {
   const isPowder = !!(n && nsFormOf(n).form === 'powder');
   el('ws-feed-pick').innerHTML = calcWsPickTriggerHtml(W.feedId, `calcPickOpen('feed')`);
   calcWsRenderHours();
+  calcWsRenderFeeds();
+  const bolus = W.mode === 'bolus', unitRx = bolus ? ' mL' : ' mL/hr';
   el('ws-feed-info').innerHTML = W.feedId
     ? (p ? calcWsProductInfoHtml(p, n, 'feed') : `<div class="ws-warn">${escapeHtml(t('ws_missing_product'))}</div>`)
     : '';
@@ -8535,30 +8651,36 @@ function calcWsRunFeed() {
   const adds = calcWsLinePortions('add');
   const tgt = W.target.kcal;
   const feedKcal = tgt ? Math.max(0, tgt - W.propofol) : null;
-  const hours = calcNum('ws-feed-hours');
+  // Hours a day, or on bolus the number of feeds: volume ÷ this = mL/hr or mL per feed.
+  const hours = calcNum(bolus ? 'ws-feed-feeds' : 'ws-feed-hours');
   const r = (p && feedKcal && d) ? calcFeedingRate({ kcalTarget: feedKcal, density: d, hours }) : null;
 
   // The PRESCRIBED rate drives the table — what the pump is set to is what the
   // patient gets. It starts as the calculated rate, rounded to a whole mL/hr.
-  if (!W.rateTouched) el('ws-feed-rate').value = r ? String(Math.round(r.rate)) : '';
+  if (!W.rateTouched) el('ws-feed-rate').value = r ? String(bolus ? Math.round(r.rate / 5) * 5 : Math.round(r.rate)) : '';
+  el('ws-feed-rate-lbl').textContent = t(bolus ? 'ws_bol_rx' : 'ws_feed_rate_rx');
+  el('ws-feed-rate-lbl').dataset.i18n = bolus ? 'ws_bol_rx' : 'ws_feed_rate_rx';
   const showRate = !!(p && d && hours && (r || W.rateTouched));
   el('ws-feed-rate-field').classList.toggle('hidden', !showRate);
+  el('ws-flush-field').classList.toggle('hidden', !(showRate && bolus));
   el('ws-feed-rate-note').innerHTML = W.rateTouched
-    ? `${escapeHtml(t('ws_feed_rate_own'))} <button type="button" class="ws-link" onclick="calcWsRateReset()">${escapeHtml(t('ws_feed_rate_reset'))}</button>`
-    : escapeHtml(t('ws_feed_rate_note'));
+    ? `${escapeHtml(t(bolus ? 'ws_bol_own' : 'ws_feed_rate_own'))} <button type="button" class="ws-link" onclick="calcWsRateReset()">${escapeHtml(t('ws_feed_rate_reset'))}</button>`
+    : escapeHtml(t(bolus ? 'ws_bol_note' : 'ws_feed_rate_note'));
   const rx = showRate ? calcNum('ws-feed-rate') : null;
   const vol = (rx && hours) ? rx * hours : null;
+  const flush = (bolus && vol) ? (calcNum('ws-feed-flush') || 0) * 2 * hours : 0;
+  W.flush = flush;
 
   const kv = (lbl, val, sub, subLtr) => `<div class="ws-kv"><span>${escapeHtml(lbl)}${sub ? `<br><small${subLtr ? ' dir="ltr"' : ''}>${escapeHtml(sub)}</small>` : ''}</span><b dir="ltr">${escapeHtml(val)}</b></div>`;
   let out = '';
-  if (p && !tgt) out += kv(t('ws_feed_energy'), '—', t('ws_feed_need_target'));
-  else if (p && !d) out += kv(t('ws_feed_energy'), '—', t('ws_feed_need_density'));
+  if (p && !tgt) out += kv(t('ws_feed_energy'), '—', t(bolus ? 'ws_feed_need_target_b' : 'ws_feed_need_target'));
+  else if (p && !d) out += kv(t('ws_feed_energy'), '—', t(bolus ? 'ws_feed_need_density_b' : 'ws_feed_need_density'));
   else if (p && feedKcal !== null) {
     let expl = tf('ws_feed_energy_expl', { t: Math.round(tgt) });
     if (W.propofol) expl += ' ' + tf('ws_feed_minus_pf', { p: Math.round(W.propofol) });
     out += kv(t('ws_feed_energy'), Math.round(feedKcal) + ' kcal', expl);
   }
-  if (r) out += kv(t('ws_feed_rate_calc'), nsRound1(r.rate) + ' mL/hr', Math.round(r.volume) + ' mL ÷ ' + hours + ' h', true);
+  if (r) out += kv(t(bolus ? 'ws_bol_calc' : 'ws_feed_rate_calc'), nsRound1(r.rate) + unitRx, Math.round(r.volume) + ' mL ÷ ' + hours + (bolus ? '' : ' h'), true);
   el('ws-feed-out').innerHTML = out ? `<div class="ws-dl">${out}</div>` : '';
   // The volume follows the PRESCRIBED rate, so it sits under that field.
   let volHtml = '';
@@ -8566,8 +8688,11 @@ function calcWsRunFeed() {
     let sub = '';
     if (n && !isPowder) { const pm = nsParsePackMl(n.pack); if (pm) sub = tf('ws_feed_packs', { n: nsRound1(vol / pm), p: pm }); }
     if (n && isPowder) { const k = nsNutVal(n.kcal100); if (k.kind === 'exact' && k.v > 0) sub = tf('ws_feed_powder', { g: Math.round(vol * d / (k.v / 100)) }); }
-    volHtml = `<div class="ws-dl">${kv(t('ws_feed_volume'), Math.round(vol) + ' mL', sub)}</div>`;
+    volHtml = `<div class="ws-dl">${bolus ? `<div class="ws-rx"><bdi dir="ltr">${nsRound1(rx)} mL</bdi><small>${escapeHtml(tf('ws_bol_times', { n: nsRound1(hours) }))}</small></div>` : ''}${kv(t('ws_feed_volume'), Math.round(vol) + ' mL', sub)}${
+      flush ? kv(t('ws_bol_total'), Math.round(vol + flush) + ' mL', Math.round(vol) + ' + ' + Math.round(flush) + ' mL', true) : ''}</div>`;
   }
+  const fw = calcWsFeedWarn(p, rx, hours);
+  if (fw) volHtml = `<div class="ws-warn${fw.red ? ' red' : ''}" role="alert" style="margin:0 0 10px">${ALERT_TRI_ICON} ${escapeHtml(fw.txt)}</div>` + volHtml;
   el('ws-feed-vol').innerHTML = volHtml;
 
   const items = [];
@@ -8576,13 +8701,18 @@ function calcWsRunFeed() {
     if (!n) portion = nsPortion(null, { kcal: vol * d, ml: vol });
     else if (isPowder) portion = nsPortion(n, { kcal: vol * d });
     else { portion = nsPortion(n, { ml: vol }); if (manual) portion.energy = { kind:'exact', v: vol * d }; }
-    items.push({ portion, from: p.name, amount: `${nsRound1(rx)} mL/hr × ${hours} h` });
+    items.push({ portion, from: p.name, amount: bolus ? `${nsRound1(rx)} mL × ${hours}` : `${nsRound1(rx)} mL/hr × ${hours} h` });
   }
+  const fp = items.length ? items[0].portion.nutrients.pro : null;
+  W.feedProtein = fp && fp.kind === 'exact' ? fp.v : 0;
   adds.forEach(a => items.push(a));
+  const tp = W.target.protein, sp = items.length ? nsSumPortions(items).nutrients.pro : null;
+  el('ws-feed-prot').innerHTML = (vol && tp && sp && sp.kind === 'exact' && Math.round(sp.v / tp * 100) < 90)
+    ? `<div class="ws-warn">${escapeHtml(tf('ws_prot_short', { g: Math.round(tp - sp.v) }))} <button type="button" class="ws-link" onclick="calcWsAddProtein()">${escapeHtml(t('ws_prot_add'))}</button></div>` : '';
   const skipped = calcWsLineSkipped('add');
   if (CALC.route === 'enteral') calcCmpSetCurrent(items);
   el('ws-feed-deliv').innerHTML = items.length
-    ? calcWsDeliveredHtml(nsSumPortions(items), { kcal: W.target.kcal, protein: W.target.protein, fluid: W.target.fluid }, { propofol: W.propofol, parts: items, skipped })
+    ? calcWsDeliveredHtml(nsSumPortions(items), { kcal: W.target.kcal, protein: W.target.protein, fluid: W.target.fluid }, { propofol: W.propofol, flush, parts: items, skipped })
     : calcWsDeliveredHtml(null, null, { skipped });
 }
 
@@ -8611,6 +8741,7 @@ function calcCmpSetCurrent(items) {
     parts: items.map(i => ({ from: i.from, amount: i.amount || '', energy: i.portion.energy })),
     sum: nsSumPortions(items),
     propofol: CALC.route === 'enteral' ? (W.propofol || 0) : 0,
+    flush: CALC.route === 'enteral' ? (W.flush || 0) : 0,
     // The targets this plan was built against travel WITH it: the patient's
     // needs can change between the old plan and the new (owner 2026-10-27).
     target: { kcal: calcCmpTarget('kcal'), protein: calcCmpTarget('protein'), fluid: calcCmpTarget('fluid') },
@@ -8623,6 +8754,8 @@ function calcCmpState() {
     rate: el('ws-feed-rate') ? el('ws-feed-rate').value : '', rateTouched: W.rateTouched,
     hours: el('ws-feed-hours') ? el('ws-feed-hours').value : '24',
     density: el('ws-feed-density') ? el('ws-feed-density').value : '', densityTouched: W.densityTouched,
+    mode: W.mode, feedsOther: W.feedsOther, hoursOther: W.hoursOther,
+    feeds: el('ws-feed-feeds') ? el('ws-feed-feeds').value : '6', flush: el('ws-feed-flush') ? el('ws-feed-flush').value : '30',
     lines: JSON.parse(JSON.stringify(W.lines)), seq: W.seq,
   };
 }
@@ -8630,6 +8763,9 @@ function calcCmpRestore(st) {
   const W = CALC.ws;
   W.feedId = st.feedId; W.rateTouched = st.rateTouched; W.densityTouched = st.densityTouched;
   W.lines = JSON.parse(JSON.stringify(st.lines)); W.seq = Math.max(W.seq, st.seq);
+  W.mode = st.mode; W.feedsOther = st.feedsOther; W.hoursOther = st.hoursOther;
+  if (el('ws-feed-feeds')) el('ws-feed-feeds').value = st.feeds;
+  if (el('ws-feed-flush')) el('ws-feed-flush').value = st.flush;
   if (el('ws-feed-rate')) el('ws-feed-rate').value = st.rate;
   if (el('ws-feed-hours')) el('ws-feed-hours').value = st.hours;
   if (el('ws-feed-density')) el('ws-feed-density').value = st.density;
@@ -8670,7 +8806,9 @@ function calcCmpRows(oldPlan, newPlan) {
   const ox = oldSum.extras || {}, nx = newSum.extras || {};
   NS_EXTRA_SCALED.forEach(d => {
     if (!ox[d.k] && !nx[d.k]) return;
-    rows.push({ k:d.k, lbl: t('nx_' + d.k), unit:d.u, o: ox[d.k] || { kind:'na' }, n: nx[d.k] || { kind:'na' }, tgt: d.k === 'water' ? 'fluid' : null, smart:true });
+    // Water includes the flushes, as the delivered table's percentage does.
+    const w = (x, plan) => (d.k === 'water' && plan.flush && x && x.kind !== 'na') ? Object.assign({}, x, { v: x.v + plan.flush }) : x || { kind:'na' };
+    rows.push({ k:d.k, lbl: t('nx_' + d.k), unit:d.u, o: w(ox[d.k], oldPlan), n: w(nx[d.k], newPlan), tgt: d.k === 'water' ? 'fluid' : null, smart:true });
   });
   return rows;
 }
@@ -8832,7 +8970,7 @@ function calcWsReset() {
   CALC.ws = calcWsFresh();
   const def = { 'ws-e-min':'25', 'ws-e-max':'30', 'ws-p-min':'1.2', 'ws-p-max':'1.5', 'ws-f-min':'25', 'ws-f-max':'35',
                 'ws-t-e':'', 'ws-t-p':'', 'ws-t-f':'', 'ws-pf-rate':'', 'ws-pf-hours':'24', 'ws-pf-dens':'1.1',
-                'ws-feed-hours':'24', 'ws-feed-density':'', 'ws-feed-rate':'',
+                'ws-feed-hours':'24', 'ws-feed-density':'', 'ws-feed-rate':'', 'ws-feed-feeds':'6', 'ws-feed-flush':'30',
                 'ws-dry-sev':'0', 'dw-severity':'0' };
   Object.keys(def).forEach(id => { const n = el(id); if (n) n.value = def[id]; });
   calcWsRenderLines('ons'); calcWsRenderLines('add'); calcWsRenderLines('mod');
