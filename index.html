@@ -891,6 +891,30 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .ws-dl{border:1px solid var(--border2);border-radius:var(--rs);background:var(--surface2);padding:2px 12px}
 .ws-dl-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:8px 0;align-items:baseline}
 .ws-dl-row+.ws-dl-row{border-top:1px solid var(--border)}
+/* Quick check (2026-12-23): product + amount → what it gives, no patient. */
+#pane-calculators:not(.qc-on) > #qc-pane{display:none}
+#pane-calculators.qc-on > :not(.qc-keep){display:none!important}
+.qc-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.qc-modes button{min-height:60px;border-radius:12px;border:2px solid var(--border);background:transparent;color:var(--text);text-align:start;padding:8px 14px;font-weight:800;font-size:.9375rem}
+.qc-modes button span{display:block;font-size:.75rem;font-weight:500;color:var(--text2);margin-top:2px}
+.qc-modes button.on{border-color:var(--accent);background:var(--surface2)}
+.qc-sum{font-size:.875rem;color:var(--text2)}
+.qc-big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.qc-big b{display:block;font-size:2.5rem;font-weight:800;line-height:1;letter-spacing:-.02em}
+.qc-big span,.qc-three span{font-size:.8125rem;color:var(--text2)}
+.qc-big span{display:block;margin-top:6px}
+.qc-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border2)}
+.qc-three b{display:block;font-size:1.0625rem}
+.qc-none{color:var(--amber-t)!important}
+.qc-more{width:100%;min-height:44px;margin-top:14px;border-radius:var(--rs);border:1px solid var(--border2);background:none;color:var(--accent);font-weight:700;font-size:.875rem}
+.qc-min{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:.875rem;color:var(--text2)}
+.qc-min:last-child{border-bottom:0}
+.qc-min b{color:var(--text)}
+.row2.qc-in{grid-template-columns:repeat(2,minmax(0,1fr))}
+.qc-in input{font-size:1.5rem;font-weight:800;min-height:58px}
+.qc-step{display:grid;grid-template-columns:58px minmax(0,1fr) 58px;gap:8px}
+.qc-step input{text-align:center}
+.qc-step button{border-radius:var(--rs);border:1.5px solid var(--border2);background:var(--surface2);color:var(--text);font-size:1.5rem;font-weight:700}
 .ws-stock{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 6px}
 .ws-cmp-keep{margin-top:10px;width:100%;min-height:44px}
 .ws-lbl{font-size:.75rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
@@ -1428,6 +1452,52 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 
     <!-- ═══ CLINICAL CALCULATORS (reached via its own nav tab) ═══ -->
     <div id="pane-calculators" class="hidden">
+
+      <!-- ═══ QUICK CHECK (2026-12-23) ═══════════════════════════════════
+           "How much does this feed give?" with no patient details. The two
+           buttons switch between it and everything below (the patient plan),
+           which is only hidden, never cleared. Nothing here is stored except
+           which of the two was open last (a habit, not a patient). -->
+      <div class="qc-modes qc-keep" role="group">
+        <button type="button" id="qc-tab-quick" aria-pressed="false" onclick="qcOpen(true)"><b data-i18n="qc_title">Quick check</b><span data-i18n="qc_title_sub">No patient details</span></button>
+        <button type="button" id="qc-tab-plan" class="on" aria-pressed="true" onclick="qcOpen(false)"><b data-i18n="qc_plan">Patient plan</b><span data-i18n="qc_plan_sub">Works from needs</span></button>
+      </div>
+      <div id="qc-pane" class="qc-keep">
+        <div class="card" id="qc-out" aria-live="polite"></div>
+        <div id="qc-warn"></div>
+        <div class="card">
+          <div class="field">
+            <div class="ws-lbl" data-i18n="qc_product">Product</div>
+            <div id="qc-pick"></div>
+            <div class="ws-info" id="qc-info"></div>
+          </div>
+          <div class="mode-seg calc-route-seg" role="group" style="display:flex;width:100%;margin-bottom:14px">
+            <button type="button" class="mode-seg-btn on" id="qc-m-cont" style="flex:1" aria-pressed="true" onclick="qcSetMode('cont')" data-i18n="qc_cont">Continuous</button>
+            <button type="button" class="mode-seg-btn" id="qc-m-bolus" style="flex:1" aria-pressed="false" onclick="qcSetMode('bolus')" data-i18n="qc_bolus">Bolus</button>
+            <button type="button" class="mode-seg-btn" id="qc-m-oral" style="flex:1" aria-pressed="false" onclick="qcSetMode('oral')" data-i18n="qc_oral">Oral</button>
+          </div>
+          <div class="row2 qc-in" id="qc-f-cont">
+            <div class="field" style="margin-bottom:0"><label for="qc-rate" data-i18n="qc_rate">Rate (mL/hr)</label><input type="number" id="qc-rate" min="0" inputmode="decimal" oninput="qcRun()"></div>
+            <div class="field" style="margin-bottom:0"><label for="qc-hours" data-i18n="qc_hours">Hours a day</label><input type="number" id="qc-hours" min="0" max="24" inputmode="decimal" oninput="qcRun()"></div>
+          </div>
+          <div class="hidden" id="qc-f-bolus">
+            <div class="row2 qc-in">
+              <div class="field" style="margin-bottom:0"><label for="qc-vol" data-i18n="qc_vol">mL per feed</label><input type="number" id="qc-vol" min="0" inputmode="decimal" oninput="qcRun()"></div>
+              <div class="field" style="margin-bottom:0"><label for="qc-feeds" data-i18n="qc_feeds">Feeds a day</label><input type="number" id="qc-feeds" min="0" inputmode="numeric" oninput="qcRun()"></div>
+            </div>
+            <div class="field" style="margin:12px 0 0"><label for="qc-flush" data-i18n="qc_flush">Water flush before and after each feed (mL)</label><input type="number" id="qc-flush" min="0" value="30" inputmode="numeric" oninput="qcRun()"></div>
+          </div>
+          <div class="field qc-in hidden" id="qc-f-oral">
+            <label for="qc-qty" id="qc-qty-lbl">Bottles a day</label>
+            <div class="qc-step">
+              <button type="button" id="qc-less" onclick="qcStep(-1)">−</button>
+              <input type="number" id="qc-qty" min="0" step="any" inputmode="decimal" oninput="qcRun()">
+              <button type="button" id="qc-plus" onclick="qcStep(1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
 
       <!-- ═══ PATIENT STRIP ═══════════════════════════════════════════════
            Entered ONCE and pushed into every card that needs it (15 inputs
@@ -3583,6 +3653,31 @@ const T = {
   calc_pn_coming_title:['TPN / PPN calculator','حاسبة التغذية الوريدية'],
   calc_pn_coming_body:['Coming in a later step. Set the patient\'s needs above; the tools below cover energy equations, water deficit, dry weight and amputation.','قيد الإعداد في مرحلة لاحقة. حدّد احتياجات المريض أعلاه؛ وتغطي الأدوات أدناه معادلات الطاقة وعجز الماء والوزن الجاف والبتر.'],
   // ── Calculator worksheet (2026-10-18) ──
+  qc_title:['Quick check','فحص سريع'], qc_title_sub:['No patient details','بدون بيانات المريض'],
+  qc_plan:['Patient plan','خطة المريض'], qc_plan_sub:['Works from needs','حسب الاحتياجات'],
+  qc_product:['Product','المنتج'], qc_cont:['Continuous','مستمر'], qc_bolus:['Bolus','جرعات'], qc_oral:['Oral','فموي'],
+  qc_rate:['Rate (mL/hr)','المعدل (مل/ساعة)'], qc_hours:['Hours a day','ساعات في اليوم'],
+  qc_vol:['mL per feed','مل لكل وجبة'], qc_feeds:['Feeds a day','عدد الوجبات في اليوم'],
+  qc_flush:['Water flush before and after each feed (mL)','ماء الشطف قبل وبعد كل وجبة (مل)'],
+  qc_kcal:['kcal a day','سعرة في اليوم'], qc_pro:['g protein a day','غ بروتين في اليوم'],
+  qc_cho:['Carbohydrate','الكربوهيدرات'], qc_fib:['Fibre','الألياف'], qc_fat:['Fat','الدهون'],
+  qc_na:['Sodium','الصوديوم'], qc_k:['Potassium','البوتاسيوم'], qc_p:['Phosphorus','الفوسفور'], qc_ca:['Calcium','الكالسيوم'],
+  qc_show:['Show minerals','عرض المعادن'], qc_hide:['Hide minerals','إخفاء المعادن'],
+  qc_nolabel:['Not on label','غير مذكور على الملصق'],
+  qc_start:['Choose a product and enter the amount.','اختر منتجاً وأدخل الكمية.'],
+  qc_day:['a day','في اليوم'],
+  qc_total:['Total volume {t}, including {f} of flushes','الحجم الكلي {t}، منها {f} ماء شطف'],
+  qc_u_bottle:['Bottles a day','عدد الزجاجات في اليوم'], qc_u_pack:['Packs a day','عدد العبوات في اليوم'],
+  qc_u_sachet:['Sachets a day','عدد الأكياس في اليوم'], qc_u_scoop:['Scoops a day','عدد الملاعق في اليوم'],
+  qc_u_ml:['mL a day','مل في اليوم'], qc_u_g:['Grams a day','غرامات في اليوم'],
+  qc_less:['Less','أقل'], qc_plus:['More','أكثر'],
+  qc_w_hours:['A day has 24 hours.','اليوم 24 ساعة.'],
+  qc_w_child:['This is a children’s product. The rate and feed limits here are for adults, so they are not checked.','هذا منتج للأطفال. حدود المعدل والوجبات هنا للبالغين، لذلك لا يتم فحصها.'],
+  qc_w_rate_hi:['High rate, above {n} mL/hr.','معدل مرتفع، أعلى من {n} مل/ساعة.'],
+  qc_w_rate:['Rate is above {n} mL/hr. Check tolerance and tube position.','المعدل أعلى من {n} مل/ساعة. تحقق من التحمل وموضع الأنبوب.'],
+  qc_w_feed_hi:['High volume, above {n} mL in one feed.','حجم مرتفع، أعلى من {n} مل في الوجبة الواحدة.'],
+  qc_w_feed:['More than {n} mL in one feed. Check tolerance.','أكثر من {n} مل في الوجبة الواحدة. تحقق من التحمل.'],
+  qc_w_max:['The label says no more than {n} bottles a day.','الملصق يحدد {n} زجاجات في اليوم كحد أقصى.'],
   ws_needs_title:['Needs','الاحتياجات'], ws_feed_title:['Formula & rate','التركيبة والمعدل'],
   ws_ons_title:['Supplements (ONS)','المكمّلات الفموية (ONS)'], ws_tools_head:['Other tools','أدوات أخرى'],
   ws_guide_btn:['Guidelines','الإرشادات'],
@@ -6952,6 +7047,7 @@ function calcReorderCards() {
 // no collapse at all.
 function calcInitRoutes() {
   calcSetRoute(CALC.route);   // syncs the stars, shows/orders/numbers the cards
+  qcOpen(QC.open);
 }
 
 // ══ Supervisor Dashboard — collapsible sections ═════════════════════════
@@ -7854,6 +7950,7 @@ function calcPickProducts(f) {
   const tags = f.tags || new Set();
   return (S.products || []).filter(p => {
     if (st && st.indexOf(p.status || '') === -1) return false;
+    if (f.target === 'qc' && QC.mode !== 'oral' && !qcTubeOk(p)) return false;
     if (f.modOnly && !calcPickIsModular(p)) return false;
     if (!productHasAllTags(p, tags)) return false;
     if (q && (p.name + ' ' + (p.tags || []).join(' ')).toLowerCase().indexOf(q) === -1) return false;
@@ -7889,9 +7986,9 @@ function calcWsPickTriggerHtml(id, onclickJs) {
 // target: 'feed', or a line list ('ons' | 'add' | 'mod') with its key.
 function calcPickOpen(target, key) {
   const mod = target === 'add' || target === 'mod';
-  const cur = target === 'feed' ? CALC.ws.feedId : ((calcWsLine(target, key) || {}).id || '');
+  const cur = target === 'feed' ? CALC.ws.feedId : target === 'qc' ? QC.id : ((calcWsLine(target, key) || {}).id || '');
   CALC.pick = { target, key, q:'', stock:'all', tags: new Set(), modOnly: mod, selected: cur, tagsOpen: false };
-  const title = t(target === 'feed' ? 'pk_title_feed' : mod ? 'pk_title_mod' : 'pk_title_line');
+  const title = t(target === 'qc' ? 'ws_pick_none' : target === 'feed' ? 'pk_title_feed' : mod ? 'pk_title_mod' : 'pk_title_line');
   el('qa-sheet').innerHTML = `
     <div class="sheet-backdrop" onclick="if(event.target===this) calcPickClose()">
       <div class="sheet-panel ws-pick-panel" role="dialog" aria-label="${escapeHtml(title)}">
@@ -7956,8 +8053,129 @@ function calcPickChoose(id) {
   const P = CALC.pick;
   if (!P) return;
   calcPickClose();
-  if (P.target === 'feed') calcWsFeedPick(id);
+  if (P.target === 'qc') qcPick(id);
+  else if (P.target === 'feed') calcWsFeedPick(id);
   else calcWsLinePick(P.target, P.key, id);
+}
+// ══ QUICK CHECK (2026-12-23) ═════════════════════════════════════════════
+// Product + amount → what it gives in a day. Same engine as the worksheet
+// (nsPortion on the live panel), so the two can never disagree. A value the
+// panel does not hold reads "Not on label", never 0.
+//
+// Adult limits, agreed with the department 2026-12-23. Published practice, not
+// trial-proven maxima: 150 mL/hr is the PEP uP protocol's ceiling (Heyland,
+// Crit Care 2010;14:R78), 125 the usual jejunal maximum (Merck Manual), 500 mL
+// the largest single bolus in the UK nurses' bolus-feeding guide (NNNG 2017).
+const QC_LIMITS = { rate:125, rateHigh:150, feed:400, feedHigh:500 };
+const QC_LABEL_MAX = [{ re:/ensure\s*plus\s*advance/i, max:3 }];   // printed on the label
+const QC = {
+  open: (() => { try { return localStorage.getItem('ns_calc_view') === 'quick'; } catch (e) { return false; } })(),
+  mode: 'cont', id: '', more: false,
+};
+function qcOpen(on) {
+  QC.open = !!on;
+  try { localStorage.setItem('ns_calc_view', on ? 'quick' : 'plan'); } catch (e) {}
+  el('pane-calculators')?.classList.toggle('qc-on', QC.open);
+  [['quick', QC.open], ['plan', !QC.open]].forEach(([k, v]) => {
+    const b = el('qc-tab-' + k); if (!b) return;
+    b.classList.toggle('on', v); b.setAttribute('aria-pressed', String(v));
+  });
+  qcRender();
+}
+// A tube feed is a liquid formula. Powders need a dilution (the patient plan
+// asks for it); modulars and oils (above 3 kcal/mL) are never the feed itself.
+function qcTubeOk(p) {
+  const n = getProductNutrition(p);
+  if (!n || nsFormOf(n).form !== 'liquid') return false;
+  if ((p.tags || []).some(x => x === 'modular' || x === 'supplements' || x === 'thickener')) return false;
+  const d = nsLiquidDensity(n);
+  return !!d && d.d <= 3;
+}
+// How this product is counted by mouth: the word, and the size of one.
+function qcServing(n) {
+  const powder = nsFormOf(n).form === 'powder', d = powder ? null : nsLiquidDensity(n);
+  const size = calcWsLineDefaultPer(n), unit = powder ? 'g' : 'mL';
+  if (!size || (d && d.d > 3)) return { size:1, unit, word: powder ? 'g' : 'ml', loose:true };
+  const word = powder ? (/sachet/i.test(String(n.scoop)) ? 'sachet' : 'scoop') : size >= 1000 ? 'pack' : size < 50 ? 'sachet' : 'bottle';
+  return { size, unit, word, loose:false };
+}
+function qcSetMode(m) {
+  QC.mode = m;
+  if (m !== 'oral' && QC.id) { const p = calcWsProduct(QC.id); if (p && !qcTubeOk(p)) QC.id = ''; }
+  qcRender();
+}
+function qcPick(id) { if (id !== QC.id && el('qc-qty')) el('qc-qty').value = ''; QC.id = id; qcRender(); }
+function qcStep(dir) {
+  const p = calcWsProduct(QC.id), n = p ? getProductNutrition(p) : null, inp = el('qc-qty');
+  const by = n && qcServing(n).loose ? 10 : 1;
+  inp.value = String(Math.max(0, nsRound2((parseFloat(inp.value) || 0) + dir * by)));
+  qcRun();
+}
+function qcRender() {
+  if (!el('qc-pick')) return;
+  const p = calcWsProduct(QC.id), n = p ? getProductNutrition(p) : null;
+  el('qc-pick').innerHTML = calcWsPickTriggerHtml(QC.id, "calcPickOpen('qc')");
+  el('qc-info').innerHTML = p ? calcWsProductInfoHtml(p, n, 'line') : '';
+  ['cont', 'bolus', 'oral'].forEach(m => {
+    const on = m === QC.mode, b = el('qc-m-' + m);
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    el('qc-f-' + m).classList.toggle('hidden', !on);
+  });
+  el('qc-qty-lbl').textContent = t('qc_u_' + (n ? qcServing(n).word : 'bottle'));
+  el('qc-less').setAttribute('aria-label', t('qc_less')); el('qc-plus').setAttribute('aria-label', t('qc_plus'));
+  qcRun();
+}
+function qcNum(id) { const v = parseFloat(el(id)?.value); return isFinite(v) && v > 0 ? v : 0; }
+function qcFmt(x, unit) {
+  if (!x || x.kind === 'na') return null;
+  const a = Math.abs(x.v), v = a > 0 && a < 10 ? nsRound1(x.v) : Math.round(x.v);
+  return nsValPrefix(x) + v.toLocaleString('en-US') + (unit ? ' ' + unit : '');
+}
+// The warning for what is typed: { txt, red, stop }. stop = no result shown.
+function qcWarning(p, a) {
+  const L = QC_LIMITS;
+  if (QC.mode === 'cont' && a.hours > 24) return { txt: t('qc_w_hours'), red:true, stop:true };
+  if (!p) return null;
+  if (QC.mode === 'oral') {
+    const m = QC_LABEL_MAX.find(x => x.re.test(p.name));
+    return m && a.qty > m.max ? { txt: tf('qc_w_max', { n: m.max }), red:true } : null;
+  }
+  if (p.category === 'Infant' || p.category === 'Pediatric') return { txt: t('qc_w_child') };
+  if (QC.mode === 'cont') {
+    if (a.rate > L.rateHigh) return { txt: tf('qc_w_rate_hi', { n: L.rateHigh }), red:true };
+    if (a.rate > L.rate) return { txt: tf('qc_w_rate', { n: L.rate }) };
+  } else {
+    if (a.vol > L.feedHigh) return { txt: tf('qc_w_feed_hi', { n: L.feedHigh }), red:true };
+    if (a.vol > L.feed) return { txt: tf('qc_w_feed', { n: L.feed }) };
+  }
+  return null;
+}
+function qcRun() {
+  const out = el('qc-out'); if (!out) return;
+  const p = calcWsProduct(QC.id), n = p ? getProductNutrition(p) : null;
+  const a = { rate:qcNum('qc-rate'), hours:qcNum('qc-hours'), vol:qcNum('qc-vol'), feeds:qcNum('qc-feeds'), flush:qcNum('qc-flush'), qty:qcNum('qc-qty') };
+  const w = qcWarning(p, a);
+  el('qc-warn').innerHTML = w ? `<div class="ws-warn${w.red ? ' red' : ''}" role="alert" style="margin:0 0 14px">${ALERT_TRI_ICON} ${escapeHtml(w.txt)}</div>` : '';
+  const sv = n ? qcServing(n) : null;
+  const unit = QC.mode === 'oral' && sv ? sv.unit : 'mL';
+  const amount = QC.mode === 'cont' ? a.rate * a.hours : QC.mode === 'bolus' ? a.vol * a.feeds : sv ? a.qty * sv.size : 0;
+  if (!n || !amount || (w && w.stop)) { out.innerHTML = `<div class="qc-sum">${escapeHtml(t('qc_start'))}</div>`; return; }
+  const r = nsPortion(n, unit === 'g' ? { g: amount } : { ml: amount });
+  const amt = (amount < 100 ? nsRound1(amount) : Math.round(amount)).toLocaleString('en-US') + ' ' + unit;
+  const sum = QC.mode === 'cont' ? `${a.rate} mL/hr × ${a.hours} h = ${amt}` : QC.mode === 'bolus' ? `${a.vol} mL × ${a.feeds} = ${amt}`
+    : sv.loose ? amt : `${a.qty} × ${sv.size} ${unit} = ${amt}`;
+  const val = (x, u) => { const s = qcFmt(x, u); return s ? `<b><bdi dir="ltr">${escapeHtml(s)}</bdi></b>` : `<b class="qc-none">${escapeHtml(t('qc_nolabel'))}</b>`; };
+  const N = r.nutrients;
+  const big = x => { const s = qcFmt(x, ''); return `<b><bdi dir="ltr">${s ? escapeHtml(s.trim()) : '—'}</bdi></b>`; };
+  const fl = a.flush * 2 * a.feeds;
+  out.innerHTML = `<div class="qc-sum"><bdi dir="ltr">${escapeHtml(sum)}</bdi> ${escapeHtml(t('qc_day'))}</div>
+    <div class="qc-big"><div>${big(r.energy)}<span>${escapeHtml(t('qc_kcal'))}</span></div><div>${big(N.pro)}<span>${escapeHtml(t('qc_pro'))}</span></div></div>
+    <div class="qc-three">${[['cho', 'cho'], ['fib', 'fiber'], ['fat', 'fat']].map(([l, k]) => `<div><span>${escapeHtml(t('qc_' + l))}</span>${val(N[k], 'g')}</div>`).join('')}</div>`
+    + (QC.mode === 'bolus' && fl ? `<div class="qc-sum" style="margin-top:12px">${escapeHtml(tf('qc_total', { t: Math.round(amount + fl).toLocaleString('en-US') + ' mL', f: Math.round(fl).toLocaleString('en-US') + ' mL' }))}</div>` : '')
+    + `<button type="button" class="qc-more" aria-expanded="${QC.more}" onclick="QC.more=!QC.more;qcRun()">${escapeHtml(t(QC.more ? 'qc_hide' : 'qc_show'))}</button>`
+    + (QC.more ? `<div style="margin-top:8px">${[['na', 22.99], ['k', 39.10], ['p', 0], ['ca', 0]].map(([k, div]) => {
+        const mm = div ? nsFmtMmol(N[k], div) : null;
+        return `<div class="qc-min"><span>${escapeHtml(t('qc_' + k))}</span><span>${val(N[k], 'mg')}${mm ? ` <bdi dir="ltr">(${escapeHtml(mm)})</bdi>` : ''}</span></div>`; }).join('')}</div>` : '');
 }
 // Hours: one tap for the usual regimens; "Other" opens the number box.
 const CALC_HOURS = [12, 16, 18, 20, 24];
@@ -8028,6 +8246,7 @@ function calcWsRefreshPickers() {
   CALC.wsBuiltFrom = S.products;
   calcWsRenderLines('ons'); calcWsRenderLines('add'); calcWsRenderLines('mod');
   calcWsRun();
+  qcRender();
 }
 // Cheap enough to call from renderProducts(): it does nothing unless the
 // product ARRAY was replaced (a reload), so search keystrokes never touch the
