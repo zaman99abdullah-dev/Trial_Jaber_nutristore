@@ -915,6 +915,35 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .qc-step{display:grid;grid-template-columns:58px minmax(0,1fr) 58px;gap:8px}
 .qc-step input{text-align:center}
 .qc-step button{border-radius:var(--rs);border:1.5px solid var(--border2);background:var(--surface2);color:var(--text);font-size:1.5rem;font-weight:700}
+/* Floating Compare: lives inside the products pane, so it hides with it, and
+   sits under every sheet and overlay. The pane keeps room for it at the end. */
+#pane-products{padding-bottom:64px}
+.cmp-fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));inset-inline-end:max(16px,calc((100vw - 820px)/2 + 16px));z-index:60;display:flex;align-items:center;gap:8px;min-height:50px;padding:0 20px;border-radius:100px;background:var(--grad);color:#fff;font-size:.9375rem;font-weight:700;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.cmp-fab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.cmp-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+.cmp-two button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--border2);background:var(--surface2);color:var(--text);text-align:start}
+.cmp-two small{font-size:.75rem;color:var(--text2)}
+.cmp-two b{font-size:.875rem;line-height:1.3;overflow-wrap:anywhere}
+.cmp-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:var(--surface2);border-radius:var(--rs);padding:3px}
+.cmp-seg button{min-height:44px;border-radius:6px;background:none;color:var(--text2);font-size:.8125rem;font-weight:700}
+.cmp-seg button.on{background:var(--grad);color:#fff}
+.cmp-seg button:disabled{opacity:.45}
+.cmp-bar{display:flex;gap:2px;border-radius:8px;overflow:hidden;margin:4px 0 10px;direction:ltr}
+.cmp-bar span{padding:7px 0;text-align:center;font-size:.75rem;font-weight:700;color:#071122;white-space:nowrap;overflow:hidden}
+.cmp-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.75rem;color:var(--text2)}
+.cmp-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:5px}
+.cmp-t{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.875rem;margin-top:14px}
+.cmp-t th,.cmp-t td{padding:9px 4px;border-bottom:1px solid var(--border);text-align:end}
+.cmp-t th:first-child{text-align:start;width:37%;font-weight:500}
+.cmp-t thead th{font-size:.75rem;font-weight:700;color:var(--text2)}
+.cmp-t th:last-child,.cmp-t td:last-child{width:23%;font-weight:800}
+.cmp-t .ns{font-size:.6875rem;color:var(--amber-t)}
+.pt-ask{margin-top:12px;padding:12px 14px;border-radius:var(--rs);background:var(--amber-bg);border:1px solid rgba(245,158,11,.35);color:var(--amber-t);font-size:.8125rem;line-height:1.5}
+.pt-ask+.pt-ask{margin-top:8px}
+.pt-ask b{display:block;font-size:.9375rem;color:var(--text)}
+.pt-ask-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pt-ask-acts button{flex:1 1 auto;min-height:44px;padding:8px 14px;border-radius:var(--rs);border:1.5px solid var(--border2);background:var(--surface2);color:var(--text);font-weight:700;font-size:.8125rem}
+.pt-ask-acts button.main{background:var(--grad);border-color:transparent;color:#fff}
 .ws-rx{font-size:1.5rem;font-weight:800;line-height:1.2;letter-spacing:-.01em;padding:10px 0}
 .ws-rx small{display:block;font-size:.8125rem;font-weight:500;letter-spacing:0;color:var(--text2)}
 .ws-stock{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 6px}
@@ -1416,6 +1445,7 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 
     <!-- ═══ PRODUCTS ═══ -->
     <div id="pane-products">
+      <button type="button" class="cmp-fab" onclick="cmpStart()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><span data-i18n="cmp_title">Compare</span></button>
       <div class="pull-indicator" id="pull-indicator">↓ Pull to refresh</div>
       <div class="card">
         <div class="last-synced" id="last-synced"></div>
@@ -1488,6 +1518,7 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
               <div class="field" style="margin-bottom:0"><label for="qc-feeds" data-i18n="qc_feeds">Feeds a day</label><input type="number" id="qc-feeds" min="0" inputmode="numeric" oninput="qcRun()"></div>
             </div>
             <div class="field" style="margin:12px 0 0"><label for="qc-flush" data-i18n="qc_flush">Water flush before and after each feed (mL)</label><input type="number" id="qc-flush" min="0" value="30" inputmode="numeric" oninput="qcRun()"></div>
+            <div class="ws-sub" data-i18n="bolus_gastric">For gastric tubes only, not jejunal.</div>
           </div>
           <div class="field qc-in hidden" id="qc-f-oral">
             <label for="qc-qty" id="qc-qty-lbl">Bottles a day</label>
@@ -1533,19 +1564,20 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
           </div>
           <div class="field" style="margin-bottom:0">
             <label for="pt-age" data-i18n="lbl_age">Age (years)</label>
-            <input type="number" id="pt-age" min="0" placeholder="e.g. 55" oninput="calcPatientChanged()">
+            <input type="number" id="pt-age" min="0" placeholder="e.g. 55" oninput="calcPatientChanged()" onchange="calcEntryShow()">
           </div>
         </div>
         <div class="row2" style="margin-top:12px">
           <div class="field" style="margin-bottom:0">
             <label for="pt-weight" data-i18n="calc_lbl_weight">Weight (kg)</label>
-            <input type="number" id="pt-weight" min="0" step="0.1" placeholder="e.g. 70" oninput="calcPatientChanged()">
+            <input type="number" id="pt-weight" min="0" step="0.1" placeholder="e.g. 70" oninput="calcPatientChanged()" onchange="calcEntryShow()">
           </div>
           <div class="field" style="margin-bottom:0">
             <label for="pt-height" data-i18n="calc_lbl_height">Height (cm)</label>
-            <input type="number" id="pt-height" min="0" placeholder="e.g. 170" oninput="calcPatientChanged()">
+            <input type="number" id="pt-height" min="0" placeholder="e.g. 170" oninput="calcPatientChanged()" onchange="calcEntryShow()">
           </div>
         </div>
+        <div id="calc-pt-ask" aria-live="polite"></div>
         <div class="calc-pt-summary hidden" id="calc-pt-summary"></div>
       </div>
 
@@ -1683,6 +1715,7 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
         <div class="field hidden" id="ws-feeds-field">
           <div class="ws-lbl" data-i18n="ws_feeds">Feeds a day</div>
           <div class="ws-hours" id="ws-feeds-chips" role="group"></div>
+          <div class="ws-sub" data-i18n="bolus_gastric">For gastric tubes only, not jejunal.</div>
           <input type="number" id="ws-feed-feeds" class="hidden" min="1" max="24" step="1" value="6" aria-label="Feeds a day" oninput="CALC.ws.rateTouched=false;calcWsRun()" style="margin-top:8px">
         </div>
         <div class="field" id="ws-hours-field">
@@ -3757,6 +3790,24 @@ const T = {
   ws_feed_rate_rx:['Prescribed rate (mL/hr)','المعدل الموصوف (مل/ساعة)'],
   ws_feed_rate_note:['Rounded to a whole mL/hr. Change it to what you prescribe — the table below follows it.','مقرّب لأقرب مل/ساعة. غيّره إلى ما تصفه — يتبعه الجدول أدناه.'],
   ws_feed_rate_own:['Your prescribed rate is kept while this patient is open.','يُحتفظ بالمعدل الموصوف طوال فتح هذا المريض.'],
+  cmp_title:['Compare','مقارنة'], cmp_pick1:['Choose the first product','اختر المنتج الأول'], cmp_pick2:['Compare {n} with…','قارن {n} مع…'],
+  cmp_first:['First','الأول'], cmp_second:['Second','الثاني'], cmp_diff:['Difference','الفرق'], cmp_same:['Same','متساوٍ'],
+  cmp_kcal:['100 kcal','100 سعرة'], cmp_ml:['100 mL','100 مل'], cmp_g:['100 g','100 غ'], cmp_serv:['One serving','حصة واحدة'],
+  cmp_in:['In {b}','في {b}'], cmp_mixed:['One is a liquid and one is a powder, so 100 mL and 100 g can’t be compared.','أحدهما سائل والآخر مسحوق، لذلك لا يمكن مقارنة 100 مل مع 100 غ.'],
+  cmp_noserv:['One serving is off because a serving size is missing.','خيار الحصة الواحدة غير متاح لأن حجم الحصة غير مسجل.'],
+  cmp_from:['Where the calories come from','مصدر السعرات'], cmp_cho:['Carb. with fibre','الكربوهيدرات مع الألياف'],
+  cmp_amount:['Amount','الكمية'], cmp_energy:['Energy, kcal','الطاقة، سعرة'],
+  cmp_key:['▲ the second has more. ▼ the second has less.','▲ الثاني أكثر. ▼ الثاني أقل.'],
+  pc_right:['Is {v} right?','هل {v} صحيح؟'], pc_age:['{v} years','{v} سنة'],
+  pc_paused:['Results are paused until you check it.','النتائج متوقفة حتى تتحقق منه.'],
+  pc_bmi:['Are {w} kg and {h} cm right?','هل {w} كغ و {h} سم صحيحان؟'], pc_bmi_sub:['Together they give a BMI of {b}. Results are paused until you check them.','يعطيان معاً مؤشر كتلة جسم {b}. النتائج متوقفة حتى تتحقق منهما.'],
+  pc_change:['Change to {v}','غيّر إلى {v}'], pc_swap:['Swap: {w} kg and {h} cm','بدّل: {w} كغ و {h} سم'],
+  pc_retype:['Type it again','أعد الكتابة'], pc_yes:['Yes, it is right','نعم، صحيح'], pc_yes2:['Yes, they are right','نعم، صحيحان'],
+  pc_child:['This plan is for adults','هذه الخطة للبالغين'],
+  pc_child_sub:['The patient is {a} years old. The plan is paused.','عمر المريض {a} سنة. الخطة متوقفة.'],
+  pc_child_age:['Change the age','غيّر العمر'], pc_child_go:['Continue with the adult plan','تابع بخطة البالغين'],
+  pc_basis:['Paused. Answer the question in the patient card above.','متوقف. أجب عن السؤال في بطاقة المريض أعلاه.'],
+  bolus_gastric:['For gastric tubes only, not jejunal.','لأنابيب المعدة فقط، وليس الأنابيب الصائمية.'],
   ws_mode:['How it is given','طريقة الإعطاء'], ws_feeds:['Feeds a day','عدد الوجبات في اليوم'],
   ws_feed_need_target_b:['Set an energy target in Needs to work out the volume.','حدّد هدف الطاقة في الاحتياجات لحساب الحجم.'],
   ws_feed_need_density_b:['Enter the density to work out the volume.','أدخل الكثافة لحساب الحجم.'],
@@ -4271,6 +4322,7 @@ function toggleLang(){
     // Outpatient segment (Ledger 6/10) — same refresh-if-visible pattern
     calcOutpatientRun();
     calcRenderPatient();   // strip summary + stale bar are built with t()/tf()
+    calcEntryRender();
     // Ledger 9b/8 — new outpatient cards
     calcOpQuickRun(); calcMacroOpRun(); calcPedRun(); calcInsRun();
     // Food & Drug Interactions (Ledger 5/6/7) — picker + results rebuild their
@@ -6861,12 +6913,88 @@ function calcSetPatientSex(sex) {
   calcPatientChanged();
 }
 
+// ── Entry checks (2026-12-23) ─────────────────────────────────────────────
+// A slip such as 700 kg must not become a feeding plan. A figure outside the
+// usual range is held back from every calculator (they read it as empty) until
+// the dietitian corrects it or says it is right. Ranges are the department's
+// choice, not a guideline. The low limits are for adults, so they are not
+// applied once an age under 18 is entered.
+const PT_LIMITS = { weight:[30, 200], height:[130, 210], age:[0, 105], bmi:[12, 60] };
+const PT_CHECK = { ok:{}, issues:[], child:false, show:false, timer:null };
+function calcEntryIssues(raw, ok) {
+  const child = raw.age !== null && raw.age < 18 && raw.age > 0, out = [];
+  const inside = (k, v) => v !== null && v <= PT_LIMITS[k][1] && (child || v >= PT_LIMITS[k][0]);
+  ['weight', 'height', 'age'].forEach(k => {
+    const v = raw[k];
+    if (v === null || inside(k, v) || ok[k] === v) return;
+    // One obvious correction: a slipped decimal or extra zero, or metres.
+    let fix = null;
+    if (k === 'height' && v < 3) fix = Math.round(v * 100);
+    else if (v > PT_LIMITS[k][1]) fix = nsRound1(v / 10);
+    if (fix !== null && (!inside(k, fix) || (k === 'age' && (fix < 18 || fix % 1)))) fix = null;
+    out.push({ k, v, fix });
+  });
+  const w = raw.weight, h = raw.height, bmi = (w && h) ? calcBMI(w, h) : null;
+  const okBoth = ok.bmi === w + 'x' + h;
+  // Weight and height in each other's boxes: offered when swapping makes sense.
+  if (!child && w >= PT_LIMITS.height[0] && h && h < PT_LIMITS.height[0] && !okBoth) {
+    const sb = calcBMI(h, w);
+    if (inside('weight', h) && inside('height', w) && sb >= PT_LIMITS.bmi[0] && sb <= PT_LIMITS.bmi[1])
+      return out.filter(i => i.k === 'age').concat([{ k:'bmi', w, h, bmi, swap:true }]);
+  }
+  if (!child && bmi !== null && !out.some(i => i.k !== 'age') && !okBoth && !(ok.weight === w || ok.height === h)
+      && (bmi < PT_LIMITS.bmi[0] || bmi > PT_LIMITS.bmi[1])) out.push({ k:'bmi', w, h, bmi, swap:false });
+  return out;
+}
+function calcEntryRender() {
+  const box = el('calc-pt-ask'); if (!box) return;
+  const C = PT_CHECK;
+  if (!C.show || (!C.issues.length && !C.child)) { box.innerHTML = ''; return; }
+  const val = (k, v) => k === 'age' ? tf('pc_age', { v }) : v + (k === 'weight' ? ' kg' : ' cm');
+  const btn = (js, txt, main) => `<button type="button"${main ? ' class="main"' : ''} onclick="${js}">${escapeHtml(txt)}</button>`;
+  const card = (title, sub, btns) => `<div class="pt-ask" role="alert"><b>${escapeHtml(title)}</b>${escapeHtml(sub)}<div class="pt-ask-acts">${btns.join('')}</div></div>`;
+  let html = C.issues.map(i => i.k === 'bmi'
+    ? card(tf('pc_bmi', { w: i.w, h: i.h }), tf('pc_bmi_sub', { b: calcBmiDisplay(i.bmi).toFixed(1) }), [
+        i.swap ? btn('calcEntrySwap()', tf('pc_swap', { w: i.h, h: i.w }), true) : '',
+        btn("calcEntryRetype('weight')", t('pc_retype'), !i.swap), btn("calcEntryOk('bmi')", t('pc_yes2')) ])
+    : card(tf('pc_right', { v: val(i.k, i.v) }), t('pc_paused'), [
+        i.fix !== null ? btn(`calcEntryFix('${i.k}',${i.fix})`, tf('pc_change', { v: val(i.k, i.fix) }), true) : '',
+        btn(`calcEntryRetype('${i.k}')`, t('pc_retype'), i.fix === null), btn(`calcEntryOk('${i.k}')`, t('pc_yes')) ])).join('');
+  if (C.child && !C.issues.length) html += card(t('pc_child'), tf('pc_child_sub', { a: nsRound1(CALC.patient.age) }),
+    [btn("calcEntryRetype('age')", t('pc_child_age'), true), btn("calcEntryOk('child')", t('pc_child_go'))]);
+  box.innerHTML = html;
+}
+// Asked when the field is left, or after a short pause: "7" on the way to "70"
+// is never questioned, though nothing is calculated from it either.
+function calcEntryShow() { clearTimeout(PT_CHECK.timer); PT_CHECK.show = true; calcEntryRender(); }
+function calcEntryFix(k, v) { el('pt-' + k).value = String(v); calcPatientChanged(); calcEntryShow(); }
+function calcEntrySwap() {
+  const w = el('pt-weight').value; el('pt-weight').value = el('pt-height').value; el('pt-height').value = w;
+  calcPatientChanged(); calcEntryShow();
+}
+function calcEntryRetype(k) { const n = el('pt-' + k); n.value = ''; calcPatientChanged(); n.focus(); }
+function calcEntryOk(k) {
+  const v = id => calcNum('pt-' + id), ok = PT_CHECK.ok;
+  if (k === 'bmi') { ok.bmi = v('weight') + 'x' + v('height'); ok.weight = v('weight'); ok.height = v('height'); }
+  else if (k === 'child') ok.child = v('age');
+  else ok[k] = v(k);
+  calcPatientChanged(); calcEntryShow();
+}
+
 function calcPatientChanged() {
-  const P = CALC.patient;
-  P.age    = calcNum('pt-age');
-  P.weight = calcNum('pt-weight');
-  P.height = calcNum('pt-height');
-  P.at     = (P.age || P.weight || P.height) ? Date.now() : null;
+  const P = CALC.patient, C = PT_CHECK;
+  const raw = { age: calcNum('pt-age'), weight: calcNum('pt-weight'), height: calcNum('pt-height') };
+  C.issues = calcEntryIssues(raw, C.ok);
+  const held = k => C.issues.some(i => i.k === k || (i.k === 'bmi' && k !== 'age'));
+  P.age    = held('age') ? null : raw.age;
+  P.weight = held('weight') ? null : raw.weight;
+  P.height = held('height') ? null : raw.height;
+  C.child  = P.age !== null && P.age < 18 && C.ok.child !== raw.age;
+  P.paused = C.issues.length > 0 || C.child;
+  C.show = false; clearTimeout(C.timer);
+  if (P.paused) C.timer = setTimeout(calcEntryShow, 900);
+  calcEntryRender();
+  P.at     = (raw.age || raw.weight || raw.height) ? Date.now() : null;
   calcSyncPatient();
   calcRenderPatient();
   calcWsRun();
@@ -6911,8 +7039,9 @@ function calcRenderPatient() {
   let derived = '';
   if (bmi) {
     const band = calcBmiBand(bmi);
-    derived = `${t('calc_pt_bmi')} ${calcBmiDisplay(bmi).toFixed(1)} · ${t('calc_bmi_'+band)}`;
-    if (ibw) {
+    // Adult BMI bands and ideal weight mean nothing for a child.
+    derived = `${t('calc_pt_bmi')} ${calcBmiDisplay(bmi).toFixed(1)}` + (PT_CHECK.child ? '' : ` · ${t('calc_bmi_'+band)}`);
+    if (ibw && !PT_CHECK.child) {
       derived += ` <span class="pt-sep">·</span> ${t('calc_pt_ibw')} ${nsRound1(ibw)} kg (${escapeHtml(calcIbwMethodShort())})`;
       // Adjusted BW is only meaningful above IBW; below it, it is misleading.
       if (P.weight > ibw) derived += ` <span class="pt-sep">·</span> ${t('calc_pt_adjbw')} ${nsRound1(calcAdjBW(ibw, P.weight, CALC.prefs.factor))} kg (${Math.round(CALC.prefs.factor * 100)}%)`;
@@ -6944,6 +7073,7 @@ function calcPatientStaleCheck() {
 // linked field, every touched flag and every result box.
 function calcNextPatient() {
   CALC.patient = { sex:'male', age:null, weight:null, height:null, at:null };
+  clearTimeout(PT_CHECK.timer); Object.assign(PT_CHECK, { ok:{}, issues:[], child:false, show:false }); calcEntryRender();
   ['pt-age','pt-weight','pt-height'].forEach(id => { const n=el(id); if (n) n.value=''; });
   el('pt-g-male')?.classList.add('picked');
   el('pt-g-female')?.classList.remove('picked');
@@ -7979,6 +8109,7 @@ function calcPickProducts(f) {
   const tags = f.tags || new Set();
   return (S.products || []).filter(p => {
     if (st && st.indexOf(p.status || '') === -1) return false;
+    if (f.target === 'cmp' && (!getProductNutrition(p) || p.id === CMP[f.key === 'a' ? 'b' : 'a'])) return false;
     if (f.target === 'qc' && QC.mode !== 'oral' && !qcTubeOk(p)) return false;
     if (f.modOnly && !calcPickIsModular(p)) return false;
     if (!productHasAllTags(p, tags)) return false;
@@ -8015,9 +8146,9 @@ function calcWsPickTriggerHtml(id, onclickJs) {
 // target: 'feed', or a line list ('ons' | 'add' | 'mod') with its key.
 function calcPickOpen(target, key) {
   const mod = target === 'add' || target === 'mod';
-  const cur = target === 'feed' ? CALC.ws.feedId : target === 'qc' ? QC.id : ((calcWsLine(target, key) || {}).id || '');
+  const cur = target === 'feed' ? CALC.ws.feedId : target === 'qc' ? QC.id : target === 'cmp' ? CMP[key] : ((calcWsLine(target, key) || {}).id || '');
   CALC.pick = { target, key, q:'', stock:'all', tags: new Set(), modOnly: mod, selected: cur, tagsOpen: false };
-  const title = t(target === 'qc' ? 'ws_pick_none' : target === 'feed' ? 'pk_title_feed' : mod ? 'pk_title_mod' : 'pk_title_line');
+  const title = target === 'cmp' ? cmpPickTitle(key) : t(target === 'qc' ? 'ws_pick_none' : target === 'feed' ? 'pk_title_feed' : mod ? 'pk_title_mod' : 'pk_title_line');
   el('qa-sheet').innerHTML = `
     <div class="sheet-backdrop" onclick="if(event.target===this) calcPickClose()">
       <div class="sheet-panel ws-pick-panel" role="dialog" aria-label="${escapeHtml(title)}">
@@ -8077,12 +8208,17 @@ function calcPickClearFilters() {
   if (el('pk-q')) el('pk-q').value = '';
   calcPickRender();
 }
-function calcPickClose() { CALC.pick = null; closeQuickActions(); }
+function calcPickClose() {
+  const P = CALC.pick;
+  CALC.pick = null; closeQuickActions();
+  if (P && P.target === 'cmp' && CMP.a && CMP.b) cmpRender();   // back to the comparison it was opened from
+}
 function calcPickChoose(id) {
   const P = CALC.pick;
   if (!P) return;
   calcPickClose();
-  if (P.target === 'qc') qcPick(id);
+  if (P.target === 'cmp') { CMP[P.key] = id; if (CMP.b) cmpRender(); else calcPickOpen('cmp', 'b'); }
+  else if (P.target === 'qc') qcPick(id);
   else if (P.target === 'feed') calcWsFeedPick(id);
   else calcWsLinePick(P.target, P.key, id);
 }
@@ -8206,6 +8342,90 @@ function qcRun() {
         const mm = div ? nsFmtMmol(N[k], div) : null;
         return `<div class="qc-min"><span>${escapeHtml(t('qc_' + k))}</span><span>${val(N[k], 'mg')}${mm ? ` <bdi dir="ltr">(${escapeHtml(mm)})</bdi>` : ''}</span></div>`; }).join('')}</div>` : '');
 }
+// ══ COMPARE TWO PRODUCTS (2026-12-23) ════════════════════════════════════
+// Two panels side by side on one basis: 100 kcal (opens first: the fair one
+// when energy differs), 100 mL / 100 g, or one serving. Values come from the
+// live panel; one the label does not state says so and has no difference.
+// Arrows mean more or less, never good or bad.
+const CMP = { a:'', b:'', by:'kcal' };
+function cmpStart() { Object.assign(CMP, { a:'', b:'', by:'kcal' }); calcPickOpen('cmp', 'a'); }
+function cmpPickTitle(key) {
+  const o = calcWsProduct(CMP[key === 'a' ? 'b' : 'a']);
+  return o ? tf('cmp_pick2', { n: o.name }) : t('cmp_pick1');
+}
+function cmpInfo(id) {
+  const p = calcWsProduct(id), n = p ? getProductNutrition(p) : null;
+  if (!n) return null;
+  const powder = nsFormOf(n).form === 'powder', d = powder ? null : nsLiquidDensity(n), k = nsNutVal(n.kcal100);
+  return { p, n, unit: powder ? 'g' : 'mL', serv: qcServing(n),
+           kcal: powder ? (k.kind === 'exact' && k.v > 0 ? k.v : null) : d ? d.d * 100 : null };
+}
+function cmpVal(raw, factor) { const x = nsNutVal(raw); return x.kind === 'na' ? x : { kind:x.kind, v:x.v * factor }; }
+function cmpNum(v) { return Math.abs(v) >= 100 ? Math.round(v) : nsRound1(v); }
+// Share of calories. Fibre is counted with carbohydrate (2 kcal/g), as the
+// department reads it; the table keeps them apart. Rounded to add up to 100.
+function cmpShares(n) {
+  const g = k => nsNutVal(n[k]), v = x => x.kind === 'exact' ? x.v : 0;
+  if (['pro', 'cho', 'fat'].some(k => g(k).kind === 'na')) return null;
+  const e = [v(g('pro')) * 4, v(g('cho')) * 4 + v(g('fiber')) * 2, v(g('fat')) * 9], tot = e[0] + e[1] + e[2];
+  if (!tot) return null;
+  const raw = e.map(x => x / tot * 100), out = raw.map(Math.floor);
+  let left = 100 - out.reduce((a, b) => a + b, 0);
+  raw.map((x, i) => [x - out[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { out[i]++; left--; } });
+  return out;
+}
+function cmpRender() {
+  const A = cmpInfo(CMP.a), B = cmpInfo(CMP.b);
+  if (!A || !B) return;
+  const mixed = A.unit !== B.unit, noServ = A.serv.loose || B.serv.loose, noKcal = !A.kcal || !B.kcal;
+  const off = { kcal: noKcal, per: mixed, serv: noServ };
+  let by = CMP.by; if (off[by]) by = ['kcal', 'per', 'serv'].find(k => !off[k]) || 'per';
+  const lbl = { kcal: t('cmp_kcal'), per: t(A.unit === 'g' && !mixed ? 'cmp_g' : 'cmp_ml'), serv: t('cmp_serv') };
+  const f = X => by === 'per' ? 1 : by === 'kcal' ? 100 / X.kcal : X.serv.size / 100;
+  const cell = x => x.kind === 'na' ? `<td class="ns">${escapeHtml(t('qc_nolabel'))}</td>` : `<td><bdi dir="ltr">${escapeHtml(nsValPrefix(x) + cmpNum(x.v).toLocaleString('en-US'))}</bdi></td>`;
+  const row = (name, x, y) => {
+    let d = '–';
+    if (x.kind === 'exact' && y.kind === 'exact') { const v = cmpNum(cmpNum(y.v) - cmpNum(x.v)); d = v === 0 ? escapeHtml(t('cmp_same')) : `<bdi dir="ltr">${v > 0 ? '▲' : '▼'} ${Math.abs(v).toLocaleString('en-US')}</bdi>`; }
+    return `<tr><th scope="row">${escapeHtml(name)}</th>${cell(x)}${cell(y)}<td>${d}</td></tr>`;
+  };
+  const txt = (name, x, y) => `<tr><th scope="row">${escapeHtml(name)}</th><td><bdi dir="ltr">${escapeHtml(x)}</bdi></td><td><bdi dir="ltr">${escapeHtml(y)}</bdi></td><td></td></tr>`;
+  let rows = '';
+  if (by === 'kcal') rows += txt(t('cmp_amount'), cmpNum(10000 / A.kcal) + ' ' + A.unit, cmpNum(10000 / B.kcal) + ' ' + B.unit);
+  else {
+    if (by === 'serv') rows += txt(t('cmp_amount'), A.serv.size + ' ' + A.unit, B.serv.size + ' ' + B.unit);
+    const e = X => X.kcal ? { kind:'exact', v: X.kcal * f(X) } : { kind:'na' };
+    rows += row(t('cmp_energy'), e(A), e(B));
+  }
+  [['pro', 'ws_n_pro', 'g'], ['cho', 'qc_cho', 'g'], ['fiber', 'qc_fib', 'g'], ['fat', 'qc_fat', 'g'], ['na', 'qc_na', 'mg'], ['k', 'qc_k', 'mg'], ['p', 'qc_p', 'mg'], ['ca', 'qc_ca', 'mg']]
+    .forEach(([k, l, u]) => { rows += row(t(l) + ', ' + u, cmpVal(A.n[k], f(A)), cmpVal(B.n[k], f(B))); });
+  const COL = ['#2dd4bf', '#a9c7f5', '#f0b6fa'];
+  const bar = X => { const s = cmpShares(X.n); return `<div style="font-size:.8125rem;font-weight:600">${escapeHtml(X.p.name)}</div>` + (s
+    ? `<div class="cmp-bar">${s.map((v, i) => v ? `<span style="width:${v}%;background:${COL[i]}">${v >= 8 ? v + '%' : ''}</span>` : '').join('')}</div>` : `<div class="ws-info" style="margin:2px 0 10px">${escapeHtml(t('qc_nolabel'))}</div>`); };
+  const card = (X, k, l) => { const cfg = STATUS_CFG[X.p.status || ''] || STATUS_CFG[''];
+    return `<button type="button" onclick="calcPickOpen('cmp','${k}')"><small>${escapeHtml(t(l))}</small><b>${escapeHtml(X.p.name)}</b><small dir="auto">${X.unit === 'g' ? (X.kcal ? nsRound1(X.kcal) + ' kcal/100 g' : '') : (X.kcal ? nsRound2(X.kcal / 100) + ' kcal/mL' : '')}</small><span class="sbadge ${cfg.cls}">${escapeHtml(cfg.label)}</span></button>`; };
+  // A panel marked for review, or one whose two energy figures disagree, says so here too.
+  const warn = X => { const r = (X.n.extras || {}).review, d = X.unit === 'mL' ? nsLiquidDensity(X.n) : null;
+    return (r ? `<div class="ws-warn">${escapeHtml(X.p.name)}: ${escapeHtml(tf('ws_review_warn', { s: String(r) }))}</div>` : '')
+      + (d && d.conflict ? `<div class="ws-warn">${escapeHtml(X.p.name)}: ${escapeHtml(tf('ws_density_conflict', { a: d.conflict.kcalMl, b: d.conflict.kcal100 }))}</div>` : ''); };
+  el('qa-sheet').innerHTML = `
+    <div class="sheet-backdrop" onclick="if(event.target===this) closeQuickActions()">
+      <div class="sheet-panel" style="max-height:92vh" role="dialog" aria-label="${escapeHtml(t('cmp_title'))}">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">${escapeHtml(t('cmp_title'))}</div>
+        <div class="cmp-two">${card(A, 'a', 'cmp_first')}${card(B, 'b', 'cmp_second')}</div>
+        ${warn(A)}${warn(B)}
+        <div class="cmp-seg" role="group">${['kcal', 'per', 'serv'].map(k => `<button type="button" class="${by === k ? 'on' : ''}" aria-pressed="${by === k}"${off[k] ? ' disabled' : ''} onclick="CMP.by='${k}';cmpRender()">${escapeHtml(lbl[k])}</button>`).join('')}</div>
+        ${mixed ? `<div class="ws-info">${escapeHtml(t('cmp_mixed'))}</div>` : ''}${noServ ? `<div class="ws-info">${escapeHtml(t('cmp_noserv'))}</div>` : ''}
+        <div class="ws-tl">${escapeHtml(t('cmp_from'))}</div>
+        ${bar(A)}${bar(B)}
+        <div class="cmp-key">${[['ws_n_pro', 0], ['cmp_cho', 1], ['qc_fat', 2]].map(([l, i]) => `<span><i style="background:${COL[i]}"></i>${escapeHtml(t(l))}</span>`).join('')}</div>
+        <table class="cmp-t"><thead><tr><th scope="col">${escapeHtml(by === 'serv' ? t('cmp_serv') : tf('cmp_in', { b: lbl[by] }))}</th><th scope="col">${escapeHtml(t('cmp_first'))}</th><th scope="col">${escapeHtml(t('cmp_second'))}</th><th scope="col">${escapeHtml(t('cmp_diff'))}</th></tr></thead><tbody>${rows}</tbody></table>
+        <div class="ws-info" style="margin-top:10px">${escapeHtml(t('cmp_key'))}</div>
+        <button class="btn-submit" style="margin-top:12px" onclick="closeQuickActions()">${escapeHtml(t('btn_close'))}</button>
+      </div>
+    </div>`;
+}
+
 // Hours: one tap for the usual regimens; "Other" opens the number box.
 const CALC_HOURS = [12, 16, 18, 20, 24];
 function calcWsRenderHours() {
@@ -8534,6 +8754,7 @@ function calcWsDeliveredHtml(sum, tgt, opts) {
 
 // ── 8. Running the worksheet ──────────────────────────────────────────────
 function calcWsBasisLine(wb, basis, P) {
+  if (wb.kg === null && P.paused) return `<span style="color:var(--amber-t)">${escapeHtml(t('pc_basis'))}</span>`;
   if (wb.kg === null) return `<span style="color:var(--amber-t)">${escapeHtml(t(wb.need === 'height' ? 'ws_need_height' : 'ws_need_weight'))}</span>`;
   const m = calcIbwMethodShort();
   let expl;
@@ -8547,7 +8768,7 @@ function calcWsBasisLine(wb, basis, P) {
 }
 
 function calcWsRun() {
-  const W = CALC.ws, P = CALC.patient;
+  const W = CALC.ws, P = CALC.patient.paused ? Object.assign({}, CALC.patient, { weight:null, height:null }) : CALC.patient;
   if (!el('ws-e-min')) return;
   ['actual','adjusted','ideal','dry'].forEach(b => {
     const btn = el('ws-basis-' + b); if (!btn) return;
