@@ -1309,6 +1309,24 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .foot-ar{                     /* fixed Arabic hospital/MOH line             */
   display:none;
 }
+
+/* ── Product rows (2026-12-23): one compact layout for every role ─────────
+   Name + status on top; category, tags and strength under it; then, for
+   complete formulas only, where the calories come from. Buttons keep 44px.
+   The bar column is the same width on every row, so bars line up. */
+.l-row.l-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:center;padding:11px 0}
+.l-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.l-row .l-top>.pi-name,.l-row .l-top>.d-name{min-width:0;white-space:normal;overflow:visible;line-height:1.3;font-weight:700}
+.l-row.l-row .sbadge{order:0;margin:0;font-size:.6875rem;padding:5px 10px}
+.l-main{min-width:0}
+.l-row .pi-sub,.l-row .d-sub{margin-top:0;gap:5px 6px}
+.l-row .ptags{display:contents}
+.l-kcal{font-size:.75rem;color:var(--text2);white-space:nowrap}
+.l-act{display:flex;align-items:center;gap:4px}
+.l-row.l-row .l-act>*{order:0}
+.l-bar{display:flex;gap:2px;max-width:440px;margin-top:6px;border-radius:5px;overflow:hidden;direction:ltr}
+.l-bar span{height:18px;line-height:18px;text-align:center;font-size:.6875rem;font-weight:700;color:#071122;white-space:nowrap;overflow:hidden}
+#prod-key{margin:4px 0 6px}
 </style>
 </head>
 <body>
@@ -1478,6 +1496,7 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
           </button>
           <div class="tag-row" id="prod-tag-row" role="group" aria-label="Filter by clinical tag"></div>
         </div>
+        <div id="prod-key"></div>
         <div id="prod-list"></div>
       </div>
     </div>
@@ -3790,6 +3809,7 @@ const T = {
   ws_feed_rate_rx:['Prescribed rate (mL/hr)','المعدل الموصوف (مل/ساعة)'],
   ws_feed_rate_note:['Rounded to a whole mL/hr. Change it to what you prescribe — the table below follows it.','مقرّب لأقرب مل/ساعة. غيّره إلى ما تصفه — يتبعه الجدول أدناه.'],
   ws_feed_rate_own:['Your prescribed rate is kept while this patient is open.','يُحتفظ بالمعدل الموصوف طوال فتح هذا المريض.'],
+  nd_fibre_sep:['Listed without fibre','بدون الألياف'],
   cmp_title:['Compare','مقارنة'], cmp_pick1:['Choose the first product','اختر المنتج الأول'], cmp_pick2:['Compare {n} with…','قارن {n} مع…'],
   cmp_first:['First','الأول'], cmp_second:['Second','الثاني'], cmp_diff:['Difference','الفرق'], cmp_same:['Same','متساوٍ'],
   cmp_kcal:['100 kcal','100 سعرة'], cmp_ml:['100 mL','100 مل'], cmp_g:['100 g','100 غ'], cmp_serv:['One serving','حصة واحدة'],
@@ -5878,6 +5898,7 @@ function renderProducts() {
     return;
   }
 
+  if (el('prod-key')) el('prod-key').innerHTML = list.some(listShares) ? cmpKeyHtml() : '';
   el('prod-list').innerHTML = S.isStorage ? renderStorageRows(list) : renderDietitianRows(list);
 }
 
@@ -5935,7 +5956,12 @@ function toggleTagChips(id, ev){
 // already means "show me alternatives" in the dietitian view, and the chip is
 // both the thing that advertises there is more and a target the user's eye is
 // already on. Its hit area is expanded to a real touch target in CSS.
+// Tags are not shown on products while they are still being entered (owner's
+// decision 2026-12-23). They still filter and still count in search. Set this
+// to true to bring the chips back everywhere: list, pickers and all roles.
+const SHOW_ROW_TAGS = false;
 function productTagsHtml(p){
+  if (!SHOW_ROW_TAGS) return '';
   // Drop the tag that merely repeats the category badge already on this row.
   // Seen live 2026-09-09: Osmolite showed a badge reading "Adult" and then a
   // single chip reading "ADULT" — a whole extra line of row height saying the
@@ -5964,12 +5990,37 @@ function productTagsHtml(p){
   return `<span class="ptags">${chips}${more}</span>`;
 }
 
+// Where a formula's calories come from, for the list. Complete formulas only:
+// modulars, supplements, thickeners and single amino acids get no bar, and a
+// product with no nutrition panel yet simply has none.
+function listShares(p) {
+  const n = getProductNutrition(p);
+  if (!n || (p.tags || []).some(x => x === 'modular' || x === 'supplements' || x === 'thickener')) return null;
+  const s = cmpShares(n);
+  return s && Math.min(...s) >= 3 && s[0] <= 45 ? s : null;
+}
+function listBarHtml(p) {
+  const s = listShares(p);
+  if (!s) return '';
+  const a = `${t('ws_n_pro')} ${s[0]}%, ${t('cmp_cho')} ${s[1]}%, ${t('qc_fat')} ${s[2]}%`;
+  return `<div class="l-bar" role="img" aria-label="${escapeHtml(a)}">${s.map((v, i) => `<span style="width:${v}%;background:${CMP_COL[i]}">${v >= 9 ? v + '%' : v >= 5 ? v : ''}</span>`).join('')}</div>`;
+}
+function listSrcHtml(p) {
+  const k = listKcalHtml(p);
+  return k ? productSrcHtml({ manufacturer:p.manufacturer, variant:p.variant }) + k : productSrcHtml(p);
+}
+function listKcalHtml(p) {
+  if (!listShares(p)) return '';
+  const I = cmpInfo(p.id);
+  return I && I.kcal ? `<span class="l-kcal" dir="ltr">${I.unit === 'mL' ? nsRound2(I.kcal / 100) + ' kcal/mL' : Math.round(I.kcal) + ' kcal/100 g'}</span>` : '';
+}
+
 function renderStorageRows(list) {
   return list.map(p=>{
     const cfg=STATUS_CFG[p.status||''];
     const bs=p.batchSummary;
     let sub=`<span class="pi-cat">${escapeHtml(p.category)}</span>`;
-    sub+=productSrcHtml(p);
+    sub+=listSrcHtml(p);
     if (p.dispenseFirst) sub+=`<span class="df-badge sm">${REFRESH_ICON} Dispense First</span>`;
     if (p.inpatientOnly) sub+=`<span class="io-badge sm">${HOSPITAL_ICON} In-Patient Only</span>`;
     if (p.lifeline) sub+=`<span class="ll-badge sm">${ALERT_TRI_ICON} Lifeline</span>`;
@@ -5983,11 +6034,12 @@ function renderStorageRows(list) {
         if (bs.hasExpired) sub+=`<span class="pi-batch">${t('some_expired')}</span>`;
       }
     }
-    return `<div class="pitem">
-      <div class="pi-info"><div class="pi-name">${escapeHtml(p.name)}</div><div class="pi-sub">${sub}</div>${productTagsHtml(p)}</div>
-      <span class="sbadge ${cfg.cls}">${cfg.label}</span>
+    return `<div class="pitem l-row">
+      <div class="l-top"><div class="pi-name">${escapeHtml(p.name)}</div><span class="sbadge ${cfg.cls}">${cfg.label}</span></div>
+      <div class="l-main"><div class="pi-sub">${sub}${productTagsHtml(p)}</div>${listBarHtml(p)}</div>
+      <div class="l-act">
       <button class="qa-btn ns-info-btn" onclick="openNsDetailForProduct('${p.id}')" title="Formulary details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
-      <button class="qa-btn" onclick="openQuickActions('${p.id}')">⋮</button>
+      <button class="qa-btn" onclick="openQuickActions('${p.id}')">⋮</button></div>
     </div>`;
   }).join('');
 }
@@ -6009,21 +6061,21 @@ function dietitianRowHTML(p) {
   const canShowAlts = p.status==='low' || p.status==='unavailable';
   const pinned = S.pinnedIds.has(p.id);
   const hasNut = !!getProductNutrition(p);
-  return `<div class="d-row" ${canShowAlts?`role="button" tabindex="0" onclick="openAlternatives('${p.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();openAlternatives('${p.id}')}"`:''}>
-    <span class="sbadge ${cfg.cls}">${cfg.label}</span>
-    <div class="d-info">
-      <div class="d-name">${escapeHtml(p.name)}</div>
+  return `<div class="d-row l-row" ${canShowAlts?`role="button" tabindex="0" onclick="openAlternatives('${p.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();openAlternatives('${p.id}')}"`:''}>
+    <div class="l-top"><div class="d-name">${escapeHtml(p.name)}</div><span class="sbadge ${cfg.cls}">${cfg.label}</span></div>
+    <div class="l-main">
       <div class="d-sub">
         <span class="pi-cat">${escapeHtml(p.category)}</span>
-        ${productSrcHtml(p)}
+        ${listSrcHtml(p)}
         ${p.dispenseFirst?`<span class="df-badge">${REFRESH_ICON} Dispense First</span>`:''}
         ${p.inpatientOnly?`<span class="io-badge">${HOSPITAL_ICON} In-Patient Only</span>`:''}
         ${p.lifeline?`<span class="ll-badge">${ALERT_TRI_ICON} Lifeline</span>`:''}
-      </div>
-      ${productTagsHtml(p)}
+        ${productTagsHtml(p)}
+      </div>${listBarHtml(p)}
     </div>
+    <div class="l-act">
     ${hasNut?`<button class="qa-btn ns-info-btn" onclick="event.stopPropagation();openNsDetailForProduct('${p.id}')" title="Formulary details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>`:''}
-    <button class="pin-star ${pinned?'pinned':''}" onclick="event.stopPropagation();togglePin('${p.id}')">${pinned?STAR_FILLED:STAR_OUTLINE}</button>
+    <button class="pin-star ${pinned?'pinned':''}" onclick="event.stopPropagation();togglePin('${p.id}')">${pinned?STAR_FILLED:STAR_OUTLINE}</button></div>
   </div>`;
 }
 
@@ -8374,6 +8426,19 @@ function cmpShares(n) {
   raw.map((x, i) => [x - out[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { out[i]++; left--; } });
   return out;
 }
+const CMP_COL = ['#2dd4bf', '#a9c7f5', '#f0b6fa'];
+function cmpBarHtml(n) {
+  const s = cmpShares(n);
+  return s ? `<div class="cmp-bar">${s.map((v, i) => v ? `<span style="width:${v}%;background:${CMP_COL[i]}">${v >= 9 ? v + '%' : v >= 5 ? v : ''}</span>` : '').join('')}</div>` : '';
+}
+function cmpKeyHtml() {
+  return `<div class="cmp-key">${[['ws_n_pro', 0], ['cmp_cho', 1], ['qc_fat', 2]].map(([l, i]) => `<span><i style="background:${CMP_COL[i]}"></i>${escapeHtml(t(l))}</span>`).join('')}</div>`;
+}
+// The top of a product's details. Nothing at all when the panel cannot give it.
+function nsShareHtml(n) {
+  const b = n ? cmpBarHtml(n) : '';
+  return b ? `<div style="margin:4px 0 14px"><div class="ws-tl" style="margin:0 0 6px">${escapeHtml(t('cmp_from'))}</div>${b}${cmpKeyHtml()}</div>` : '';
+}
 function cmpRender() {
   const A = cmpInfo(CMP.a), B = cmpInfo(CMP.b);
   if (!A || !B) return;
@@ -8398,9 +8463,7 @@ function cmpRender() {
   }
   [['pro', 'ws_n_pro', 'g'], ['cho', 'qc_cho', 'g'], ['fiber', 'qc_fib', 'g'], ['fat', 'qc_fat', 'g'], ['na', 'qc_na', 'mg'], ['k', 'qc_k', 'mg'], ['p', 'qc_p', 'mg'], ['ca', 'qc_ca', 'mg']]
     .forEach(([k, l, u]) => { rows += row(t(l) + ', ' + u, cmpVal(A.n[k], f(A)), cmpVal(B.n[k], f(B))); });
-  const COL = ['#2dd4bf', '#a9c7f5', '#f0b6fa'];
-  const bar = X => { const s = cmpShares(X.n); return `<div style="font-size:.8125rem;font-weight:600">${escapeHtml(X.p.name)}</div>` + (s
-    ? `<div class="cmp-bar">${s.map((v, i) => v ? `<span style="width:${v}%;background:${COL[i]}">${v >= 8 ? v + '%' : ''}</span>` : '').join('')}</div>` : `<div class="ws-info" style="margin:2px 0 10px">${escapeHtml(t('qc_nolabel'))}</div>`); };
+  const bar = X => `<div style="font-size:.8125rem;font-weight:600">${escapeHtml(X.p.name)}</div>` + (cmpBarHtml(X.n) || `<div class="ws-info" style="margin:2px 0 10px">${escapeHtml(t('qc_nolabel'))}</div>`);
   const card = (X, k, l) => { const cfg = STATUS_CFG[X.p.status || ''] || STATUS_CFG[''];
     return `<button type="button" onclick="calcPickOpen('cmp','${k}')"><small>${escapeHtml(t(l))}</small><b>${escapeHtml(X.p.name)}</b><small dir="auto">${X.unit === 'g' ? (X.kcal ? nsRound1(X.kcal) + ' kcal/100 g' : '') : (X.kcal ? nsRound2(X.kcal / 100) + ' kcal/mL' : '')}</small><span class="sbadge ${cfg.cls}">${escapeHtml(cfg.label)}</span></button>`; };
   // A panel marked for review, or one whose two energy figures disagree, says so here too.
@@ -8418,7 +8481,7 @@ function cmpRender() {
         ${mixed ? `<div class="ws-info">${escapeHtml(t('cmp_mixed'))}</div>` : ''}${noServ ? `<div class="ws-info">${escapeHtml(t('cmp_noserv'))}</div>` : ''}
         <div class="ws-tl">${escapeHtml(t('cmp_from'))}</div>
         ${bar(A)}${bar(B)}
-        <div class="cmp-key">${[['ws_n_pro', 0], ['cmp_cho', 1], ['qc_fat', 2]].map(([l, i]) => `<span><i style="background:${COL[i]}"></i>${escapeHtml(t(l))}</span>`).join('')}</div>
+        ${cmpKeyHtml()}
         <table class="cmp-t"><thead><tr><th scope="col">${escapeHtml(by === 'serv' ? t('cmp_serv') : tf('cmp_in', { b: lbl[by] }))}</th><th scope="col">${escapeHtml(t('cmp_first'))}</th><th scope="col">${escapeHtml(t('cmp_second'))}</th><th scope="col">${escapeHtml(t('cmp_diff'))}</th></tr></thead><tbody>${rows}</tbody></table>
         <div class="ws-info" style="margin-top:10px">${escapeHtml(t('cmp_key'))}</div>
         <button class="btn-submit" style="margin-top:12px" onclick="closeQuickActions()">${escapeHtml(t('btn_close'))}</button>
@@ -9566,21 +9629,31 @@ function nsEmphChipsHtml(p) {
 // `arrowNote` string (live rows have no such field) — the Note row is
 // derived instead from the same emphasis/DM/Tube-feed tags the pills use,
 // so it can never disagree with them.
-function nsDetailBody(nut) {
+function nsDetailBody(nut, isFallback) {
+  // A missing value says so: a dash next to potassium reads as "none". The
+  // built-in reference figures did not come from a label, so they say "not stated".
+  const none = `<span class="qc-none" style="font-size:.8125rem">${escapeHtml(t(isFallback ? 'ws_not_stated' : 'qc_nolabel'))}</span>`;
+  const row = (key, unit, k, note) => {
+    const v = nut[k], has = !(v === null || v === undefined || String(v).trim() === '');
+    return nsDetailRow(`${escapeHtml(t(key))} <span style="color:var(--text3b)">(${unit})</span>${note ? `<br><small style="color:var(--text3b)">${escapeHtml(note)}</small>` : ''}`, has ? escapeHtml(String(v)) : none);
+  };
+  const fib = nsNutVal(nut.fiber);
+  const sepFibre = fib.kind === 'exact' && fib.v > 0 ? t('nd_fibre_sep') : '';
   const noteTags = [...nsEmphTags(nut), ...nsOtherTags(nut)];
   const noteLine = noteTags.length ? noteTags.join(' / ') : null;
   return `
+        ${nsShareHtml(nut)}
         ${nsEmphChipsHtml(nut)}
         ${nsDetailRow(t('calc_detail_kcalml'), nsDash(nut.kcalMl))}
         ${nsDetailRow(t('calc_detail_kcal100'), nsDash(nut.kcal100))}
-        ${nsDetailRow('Pro.', nsDash(nut.pro))}
-        ${nsDetailRow('CHO', nsDash(nut.cho))}
-        ${nsDetailRow('Fat', nsDash(nut.fat))}
-        ${nsDetailRow('Fiber', nsDash(nut.fiber))}
-        ${nsDetailRow('Na', nsDash(nut.na))}
-        ${nsDetailRow('K', nsDash(nut.k))}
-        ${nsDetailRow('Ca', nsDash(nut.ca))}
-        ${nsDetailRow('P', nsDash(nut.p))}
+        ${row('ws_n_pro', 'g', 'pro')}
+        ${row('qc_cho', 'g', 'cho', sepFibre)}
+        ${row('qc_fib', 'g', 'fiber')}
+        ${row('qc_fat', 'g', 'fat')}
+        ${row('qc_na', 'mg', 'na')}
+        ${row('qc_k', 'mg', 'k')}
+        ${row('qc_ca', 'mg', 'ca')}
+        ${row('qc_p', 'mg', 'p')}
         ${nsDetailRow('Hydro', nsDash(nut.hydro))}
         ${nsDetailRow('Lacto', nsDash(nut.lacto))}
         ${nsDetailRow(t('calc_detail_pack'), nsDash(nut.pack))}
@@ -9615,7 +9688,7 @@ function openNsReadOnly(p, nut) {
         <div class="sheet-handle"></div>
         <div class="sheet-title">${escapeHtml(p.name)}</div>
         <div class="sheet-sub">${formLbl} · ${basis}</div>
-        ${nsDetailBody(nut)}
+        ${nsDetailBody(nut, isFallback)}
         ${isFallback ? `<div class="sheet-sub" style="margin-top:10px;margin-bottom:0">${t('calc_detail_source')}</div>` : ''}
         <button class="btn-submit" style="margin-top:12px" onclick="closeNsDetail()">${t('btn_close')}</button>
       </div>
@@ -9658,6 +9731,7 @@ function openNsEditForm(p, nut) {
         <div class="sheet-handle"></div>
         <div class="sheet-title">${escapeHtml(p.name)}</div>
         <div class="sheet-sub">${t('nut_edit_title')}</div>
+        ${nsShareHtml(nut)}
         <div class="row2" style="margin-top:12px">
           <div class="field" style="margin-bottom:0"><label>${t('calc_detail_kcalml')}</label><input type="text" inputmode="decimal" dir="ltr" id="nut-kcalml" value="${v('kcalMl')}"></div>
           <div class="field" style="margin-bottom:0"><label>${t('calc_detail_kcal100')}</label><input type="text" inputmode="decimal" dir="ltr" id="nut-kcal100" value="${v('kcal100')}"></div>
