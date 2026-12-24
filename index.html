@@ -1122,21 +1122,39 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .qty-step-btn:active{background:var(--border2)}
 
 /* V12 P3.2: weekly count mode */
-.count-overlay{position:fixed;inset:0;background:var(--bg);z-index:600;display:flex;flex-direction:column;padding:20px;overflow-y:auto}
-.count-progress{font-size:.75rem;color:var(--text2);text-align:center;margin-bottom:10px}
-.count-progress-bar{height:4px;background:var(--surface2);border-radius:100px;overflow:hidden;margin-bottom:24px}
-.count-progress-fill{height:100%;background:var(--grad);transition:width .2s}
-.count-card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 0}
-.count-cat{font-size:.8125rem;color:var(--text2);margin-bottom:6px}
-.count-name{font-size:1.375rem;font-weight:800;margin-bottom:24px;max-width:340px}
-.count-current-lbl{font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
-.count-input{font-size:3rem;font-weight:800;text-align:center;width:160px;background:var(--surface2);border:2px solid var(--border2);border-radius:var(--r);padding:12px;color:var(--text)}
-.count-input:focus{border-color:var(--accent)}
-.count-actions{display:flex;flex-wrap:wrap;gap:10px;width:100%;max-width:340px;margin-top:28px}
-.count-expired-row{margin-top:16px;padding:10px 12px;border:1px solid var(--red-t);border-radius:var(--rs);text-align:start}
-.count-close{position:absolute;top:20px;right:20px;width:36px;height:36px;border-radius:50%;background:var(--surface2);color:var(--text2);font-size:1.1rem}
-.count-summary-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
-.count-summary-row:last-child{border-bottom:none}
+.count-overlay{position:fixed;inset:0;background:var(--bg);z-index:600;display:flex;flex-direction:column}
+.ct-w{max-width:640px;margin:0 auto;width:100%}.ct-row{display:flex;gap:8px;align-items:center}
+.ct-head{background:var(--bg2);border-bottom:1px solid var(--border);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.ct-title{flex:1;font-size:1.125rem}.ct-x{width:44px;height:44px;border-radius:50%;background:var(--surface2);color:var(--text);flex:none}
+#ct-find{margin-top:8px}#ct-find .btn-toggle{flex:none}.ct-head .btn-toggle,.ct-sum .btn-toggle,.ct-row>.btn-toggle{min-height:44px}
+.ct-bar{height:4px;background:var(--surface2);border-radius:4px;margin-top:10px;overflow:hidden}.ct-bar i{display:block;height:100%;width:0;background:var(--green)}
+.ct-mid{flex:1;min-height:0;position:relative}.ct-body{height:100%;overflow-y:auto;padding:8px 16px 32px;overscroll-behavior:contain}.ct-body.railed{padding-inline-end:46px}
+.ct-foot{background:var(--bg2);border-top:1px solid var(--border);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}#ct-cnt{font-size:.875rem;color:var(--text2)}
+.ct-az{position:absolute;inset-inline-end:max(4px,calc(50% - 372px));top:8px;bottom:8px;width:36px;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.ct-az span{flex:1;min-height:0;display:grid;place-items:center;font-size:.8125rem;line-height:1;font-weight:700;color:var(--blue-t);border-radius:8px}.ct-az .on{background:var(--accent);color:#04121f}
+.ct-l{font-weight:700;font-size:.875rem;color:var(--blue-t);padding:14px 0 2px}.ct-m{color:var(--text2);font-size:.875rem;font-weight:400}
+.ct-it{border-bottom:1px solid var(--border)}.ct-h{display:flex;width:100%;gap:8px;align-items:center;min-height:52px;padding:6px 0;background:none;color:var(--text);text-align:start;font-size:1rem}
+.ct-nm{flex:1;min-width:0;overflow-wrap:anywhere}.ct-tag{font-size:.8125rem;color:var(--text2);white-space:nowrap}.ct-tot{white-space:nowrap}
+.count-overlay .ok{color:var(--green-t)}.count-overlay .am{color:var(--amber-t)}.count-overlay .rd{color:var(--red-t)}
+.ct-it.open{background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:2px 12px 12px;margin:6px 0;scroll-margin-top:4px}.ct-it.open .ct-nm{font-weight:700}
+.ct-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}.count-overlay label,.ct-lb{display:block;font-size:.8125rem;font-weight:600;color:var(--text2);margin-bottom:5px;text-transform:none;letter-spacing:0;line-height:1.3}
+.ct-2.big input{font-size:1.625rem;font-weight:800;text-align:center;padding:10px 4px}.ct-sec{margin-top:14px}
+.ct-rec{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;margin-top:6px}.ct-rec .ct-cal{grid-column:1/-1}
+.ct-date{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;width:100%;border:1.5px solid var(--border2);border-radius:var(--rs);background:var(--surface2);color:var(--text);font-weight:700;font-size:.9375rem;padding:6px}.ct-date.empty{color:var(--blue-t)}.ct-date svg{flex:none}
+.ct-ch,.ct-why{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.ct-ch button,.ct-why button,.ct-st button{min-height:44px;border:1px solid var(--border2);border-radius:10px;background:var(--surface2);color:var(--text);padding:6px 12px;font-size:.8125rem;font-weight:600}.ct-why button{flex:1 1 auto;font-size:.875rem}
+.ct-marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.ct-marks button{padding:4px;line-height:1.2}
+.ct-link{background:none;color:var(--blue-t);font-weight:700;font-size:.875rem;min-height:44px;padding:0}
+.ct-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ct-st button{padding:4px;line-height:1.2}.ct-st i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:5px;outline:1px solid rgba(255,255,255,.35)}
+.ct-st button[aria-pressed=true],.ct-ch button[aria-pressed=true],#ct-all[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#04121f;font-weight:700}
+.ct-bal{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:.9375rem;line-height:1.5}
+.ct-exp{border:1px solid var(--red-t);border-radius:10px;padding:8px 12px;margin:4px 0 10px;font-size:.875rem;color:var(--text2)}.ct-exp b{color:var(--red-t)}
+.ct-note{background:var(--blue-bg);color:var(--blue-t);border-radius:10px;padding:10px 12px;font-size:.875rem;margin:4px 0}
+.ct-cal{background:var(--bg);border:1px solid var(--accent);border-radius:12px;padding:10px;margin-top:8px}.ct-cal select{flex:1;min-width:0;padding:8px 6px;font-size:1rem;text-align:center;min-height:44px}.ct-cal .ct-row button{width:44px;height:44px;flex:none;border-radius:10px;background:var(--surface2);color:var(--text);font-size:1.3rem}
+.ct-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0;text-align:center}.ct-days span{font-size:.75rem;color:var(--text2);padding:4px 0}.ct-days button{min-height:42px;border-radius:8px;background:var(--surface);color:var(--text);font-size:.9375rem;padding:0}.ct-days .on{background:var(--accent);color:#04121f;font-weight:800}.ct-cal button:disabled{opacity:.3}
+.ct-last{width:100%;min-height:44px;border-radius:10px;background:var(--surface2);color:var(--blue-t);font-weight:700;font-size:.875rem}
+.ct-h2{font-size:1.25rem;margin:8px 0}.ct-kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.ct-kp div{background:var(--surface);border-radius:12px;padding:10px;font-size:.8125rem;color:var(--text2)}.ct-kp b{display:block;font-size:1.5rem;color:var(--text)}
+.ct-sum{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}.ct-sum>div:first-child{flex:1;min-width:0}
 
 /* V12 P4: professional data visualization */
 .donut-row{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
@@ -3392,37 +3410,84 @@ const T = {
   rm_expired:['Expired','منتهية الصلاحية'],
   rm_damaged:['Damaged or lost','تالفة أو مفقودة'],
   rm_mistake:['Entered by mistake','أُدخلت بالخطأ'],
-  wc_in_date:['In-date units on the shelf','الوحدات السارية على الرف'],
-  wc_batch:['Batch','الدفعة'],
-  wc_auto:['Auto ({n} batches)','تلقائي ({n} دفعات)'],
+  wc_rec:['recorded','المسجل'], wc_e_disp:['dispensed','المصروف'], wc_e_recv:['received','المستلم'],
+  ct_title:['Start Count','بدء الجرد'],
+  ct_loading:['Loading batches…','جارٍ تحميل الدفعات…'],
+  ct_reset:['Start over','البدء من جديد'],
+  ct_reset_q:['Clear everything entered in this count?','مسح كل ما أُدخل في هذا الجرد؟'],
+  ct_close:['Close','إغلاق'],
+  ct_search:['Search a product','ابحث عن منتج'],
+  ct_all:['In stock only','المتوفر فقط'],
+  ct_nomatch:['No product with that name','لا يوجد منتج بهذا الاسم'],
+  ct_none:['Out','نفد'],
+  ct_expired:['Expired','منتهٍ'],
+  ct_total:['Total','المجموع'],
+  ct_checked:['{a} of {b} checked','تم فحص {a} من {b}'],
+  ct_review:['Review ({n})','مراجعة ({n})'],
+  ct_restored:['Unfinished count from {w} restored.','تمت استعادة جرد غير مكتمل من {w}.'],
+  ct_out:['Dispensed, not yet recorded','المصروف ولم يُسجل بعد'],
+  ct_shelf:['On the shelf now','الموجود على الرف الآن'],
+  ct_recv:['New batch received','دفعة جديدة مستلمة'],
+  ct_qty:['Quantity','الكمية'],
+  ct_pick:['Choose expiry','اختر تاريخ الانتهاء'],
+  ct_pick_arr:['Expected arrival (optional)','تاريخ الوصول المتوقع (اختياري)'],
+  ct_same:['Same expiry as:','نفس تاريخ انتهاء:'],
+  ct_add:['+ Another batch','+ دفعة أخرى'],
+  ct_status:['Status','الحالة'],
+  ct_auto:['Automatic','تلقائي'],
+  ct_auto_h:['Follows the stock. Now: {s}.','تتبع المخزون. الآن: {s}.'],
+  ct_man_h:['Set by hand. It stays until someone changes it.','محددة يدوياً. تبقى حتى يغيّرها أحد.'],
+  ct_m_df:['Dispense First','يُصرف أولاً'],
+  ct_m_io:['In-Patient Only','للمرضى الداخليين فقط'],
+  ct_m_ll:['Lifeline','منتج حيوي'],
+  ct_on:['on','مفعّل'],
+  ct_off:['off','متوقف'],
+  ct_next:['Next product','المنتج التالي'],
+  ct_nothing:['Nothing entered yet. The shelf number follows what you enter until you type it yourself.','لم يُدخل شيء بعد. رقم الرف يتبع ما تدخله حتى تكتبه بنفسك.'],
+  ct_ok:['Matches the shelf.','مطابق للرف.'],
+  ct_need_date:['Choose the expiry date of the new batch.','اختر تاريخ انتهاء الدفعة الجديدة.'],
+  ct_more:['{n} more on the shelf than expected. Why?','على الرف {n} أكثر من المتوقع. السبب؟'],
+  ct_less:['{n} fewer on the shelf than expected. Why?','على الرف {n} أقل من المتوقع. السبب؟'],
+  ct_over:['{n} more dispensed than we had recorded. Why?','صُرف {n} أكثر من المسجل لدينا. السبب؟'],
+  ct_arrived:['New batch arrived','وصلت دفعة جديدة'],
+  ct_also:['Also dispensed','صُرفت أيضاً'],
+  ct_mistake:['count mistake','خطأ في العدد'],
+  ct_mistake_b:['Count mistake','خطأ في العدد'],
+  ct_why_more:['{n} extra: {w}.','{n} زيادة: {w}.'],
+  ct_why_less:['{n} missing: {w}.','{n} ناقصة: {w}.'],
+  ct_change:['Change','تغيير'],
+  ct_moved:['Stock changed since you entered this: {a} → {b}. Check your numbers.','تغيّر المخزون منذ إدخالك: {a} ← {b}. راجع أرقامك.'],
+  ct_moved_ok:['My numbers are right','أرقامي صحيحة'],
+  ct_moved_t:['Someone changed the stock while you were counting. Check the marked products.','غيّر شخص المخزون أثناء الجرد. راجع المنتجات المحددة.'],
+  ct_from:['Taken from','أُخذت من'],
+  ct_fefo:['Earliest expiry first','الأقرب انتهاءً أولاً'],
+  ct_batch:['exp {d} · {n} units','تنتهي {d} · {n} وحدة'],
+  ct_month:['Month','الشهر'],
+  ct_year:['Year','السنة'],
+  ct_prev_m:['Previous month','الشهر السابق'],
+  ct_next_m:['Next month','الشهر التالي'],
+  ct_last:['Last day of month: {d}','آخر يوم في الشهر: {d}'],
+  ct_bad_date:['Expiry needed','يلزم تاريخ الانتهاء'],
+  ct_bad_why:['Reason needed','يلزم السبب'],
+  ct_bad_moved:['Stock changed','تغيّر المخزون'],
+  ct_l_recv:['{n} received, expires {d}','استُلم {n}، تنتهي {d}'],
+  ct_rev_t:['Review','المراجعة'],
+  ct_back:['Back to products','العودة للمنتجات'],
+  ct_edit:['Edit','تعديل'],
+  ct_st_ch:['status changed','تغيّرت حالتها'],
+  ct_unfinished:['{n} still to finish before you submit.','{n} تحتاج إكمالاً قبل الإرسال.'],
+  ct_finish:['Finish the marked products first','أكمل المنتجات المحددة أولاً'],
+  ct_saving:['Saving…','جارٍ الحفظ…'],
+  ct_done_n:['{n} product(s) updated','تم تحديث {n} منتج'],
+  ct_done:['Count submitted','تم إرسال الجرد'],
+  ct_failed:['Not fully saved. Check these in Update & Batches:','لم تُحفظ بالكامل. راجعها في التحديث والدفعات:'],
   wc_expired_warn:['Expired {d} · {n} units','منتهية {d} · {n} وحدة'],
   wc_expired_how:['Not counted. Clear it with the bin in Update & Batches.','لا تُحسب. أزلها بزر الحذف في التحديث والدفعات.'],
-  wc_skip:['Skip','تخطي'],
-  wc_next:['Next →','التالي ←'],
-  wc_more:['{n} more than recorded — why?','{n} أكثر من المسجل — السبب؟'],
-  wc_less:['{n} fewer than recorded — why?','{n} أقل من المسجل — السبب؟'],
-  wc_where:['Where do the {n} received units go?','أين تذهب الوحدات المستلمة ({n})؟'],
-  wc_into:['Add to batch exp {d} ({n} units)','أضف إلى دفعة تنتهي {d} ({n} وحدة)'],
-  wc_new_batch:['New batch','دفعة جديدة'],
-  wc_new_expiry:['Expiry date of the new batch','تاريخ انتهاء الدفعة الجديدة'],
-  wc_save_new:['Save as new batch','حفظ كدفعة جديدة'],
-  wc_back:['Back','رجوع'],
-  wc_need_future:['Enter an expiry date from today onwards','أدخل تاريخ انتهاء من اليوم فصاعداً'],
-  wc_r_into:['received into exp {d}','استُلم إلى دفعة {d}'],
-  wc_r_new:['received · new batch exp {d}','استُلم · دفعة جديدة {d}'],
-  wc_complete:['Count complete','اكتمل الجرد'],
-  wc_summary:['{c} changed · {n} units dispensed','{c} تغيّرت · صُرف {n} وحدة'],
   wc_none:['No changes recorded','لا توجد تغييرات'],
   wc_r_dispensed:['dispensed','صُرف'],
   wc_r_received:['received','استُلم'],
-  wc_r_mistake:['count fix','تصحيح'],
   wc_r_damaged:['damaged or lost','تالفة أو مفقودة'],
-  wc_still_row:['expired {d} — {n} on shelf','منتهية {d} — {n} على الرف'],
-  wc_discard:['Discard','تجاهل'],
   wc_submit:['Submit count','إرسال الجرد'],
-  wc_done:['Count submitted — {n} product(s) updated','تم إرسال الجرد — تحديث {n} منتج'],
-  wc_failed:['{ok} saved · failed: {names} — check them in Update & Batches','حُفظ {ok} · فشل: {names} — راجعها في التحديث والدفعات'],
-  wc_short:['couldn’t fully apply: {names}','تعذّر التطبيق بالكامل: {names}'],
   wc_still_toast:['{n} expired batch(es) to clear in Update & Batches','{n} دفعة منتهية للإزالة في التحديث والدفعات'],
   correct_lbl_expiry:['Expiry date','تاريخ الانتهاء'],
   correct_cancel:['Cancel','إلغاء'],
@@ -4686,14 +4751,7 @@ const S = {
   suDfAuto: true,
   svReorder: null,
   svReportMfr: '',
-  countProducts: [],
-  countIdx: 0,
-  countBatches: {},
-  // productId -> batchUuid the counter explicitly picked, or absent for "auto"
-  // (deduct earliest-expiry-first). Persisted in the count draft so a resumed
-  // count keeps the choices already made.
-  countBatchChoice: {},
-  countChanges: {},
+  ctP: [], ctD: {}, ctDone: {}, ctCur: null, ctCal: null, ctView: 'list',   // Start Count
   countBusy: false,
   srcProduct: null,
   pdProduct: null,   // Products Admin Part 3 (delete) — own picker, decoupled from srcProduct
@@ -11612,438 +11670,395 @@ async function confirmRemoveBatch(batchIdEnc, reason) {
   } catch(e){toast(t('t_failed')+e.message,'err');}
 }
 
-// ══ Weekly Count Mode ════════════════════════════════════════════
-// ══ Weekly Count draft (survives an accidental back-navigation / app exit —
-// this app has no History API, so in the installed PWA a back-gesture exits
-// the app outright rather than navigating within it; without this, a
-// multi-minute weekly count would be silently discarded) ══
-function countDraftKey() { return 'ns_weeklyCountDraft'; }
+// ══ Start Count (redesigned 2026-12-24, owner's design A) ═════════
+// EVERY product is on the list, in stock or not (owner, 2026-12-24: all daily work
+// goes through here). One scrolling alphabetical list; products are opened in any order and nothing
+// reaches the server until Submit. For each product the counter enters what LEFT
+// and what ARRIVED separately. The shelf total alone shows only the difference,
+// so 30 out and 50 in used to be saved as "received 20" and the 30 never reached
+// the usage reports.
+//   recorded - dispensed + received = what should be there
+// Anything else on the shelf needs a reason: damaged/lost, or a count mistake.
+// The draft is kept on the device after every change (iOS can close the app).
+function countDraftKey() { return 'ns_countDraft2'; }
+function clearCountDraft() { localStorage.removeItem(countDraftKey()); localStorage.removeItem('ns_weeklyCountDraft'); }
 function saveCountDraft() {
-  const draft = { productIds: S.countProducts.map(p=>p.id), idx: S.countIdx, changes: S.countChanges,
-                  picks: S.countBatchChoice, savedAt: Date.now() };
-  localStorage.setItem(countDraftKey(), JSON.stringify(draft));
+  try { localStorage.setItem(countDraftKey(), JSON.stringify({ d:S.ctD, done:S.ctDone, savedAt:Date.now() })); } catch(e) {}
 }
-
-// ══ Weekly count — which batch did the stock come out of? ═════════
-// A product often holds several batches. The count screen records ONE number
-// (units physically on the shelf), so something has to decide which batch the
-// difference comes out of.
-//
-// Default is FEFO — earliest expiry first, SPREADING across batches when the
-// difference is bigger than any single one. That matches the app's whole
-// rotation policy (Dispense First / Rotate Now) and is right the overwhelming
-// majority of the time, so the fast path stays one tap per product.
-// The picker below exists for when staff know they took from a different batch.
-function countBatchLabel(b) {
-  const exp = b.expiryDate
-    ? new Date(b.expiryDate+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})
-    : 'no expiry';
-  // batchId is the human batch_code when there is one, otherwise a raw uuid —
-  // never show the uuid, it means nothing to storage staff.
-  const code = (b.batchId && !/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(b.batchId)) ? b.batchId + ' · ' : '';
-  return `${code}exp ${exp} · ${b.quantity} units`;
-}
-function countValidBatches(productId) {
-  return (S.countBatches[productId]||[]).filter(b=>!b.expired);   // already FEFO-sorted
-}
-// Expired batches still holding units. They are NOT part of the number typed on
-// the card (that is in-date stock only) and the count NEVER removes them: each
-// one is shown as a warning, on the card and on the summary, and clearing it is
-// done by hand with the bin on Update & Batches (owner's decision 2026-10-23).
-function countExpiredBatches(productId) {
-  return (S.countBatches[productId]||[]).filter(b=>b.expired && b.quantity>0);
-}
-function countExpiredHtml(productId) {
-  return countExpiredBatches(productId).map(b => {
-    const d = countShortDate(b.expiryDate);
-    return `<div class="count-expired-row">
-      <div style="font-size:.875rem;font-weight:700;color:var(--red-t)">${ALERT_TRI_ICON} ${tf('wc_expired_warn',{d:`<span dir="ltr">${escapeHtml(d)}</span>`, n:`<span dir="ltr">${b.quantity}</span>`})}</div>
-      <div style="font-size:.8125rem;color:var(--text2);margin-top:2px">${t('wc_expired_how')}</div>
-    </div>`;
-  }).join('');
-}
-function countPickBatch(productId, val) {
-  if (val) S.countBatchChoice[productId] = val;
-  else delete S.countBatchChoice[productId];
-  saveCountDraft();
-}
-
-// Work out exactly which batches absorb a count difference.
-// delta > 0 => stock went DOWN (dispensed). delta < 0 => went UP (received, or
-// a count fix — the counter picks which on the card; see submitCount).
-// Returns {moves:[{b,newQty}], leftover} — leftover > 0 means the difference
-// exceeded everything on hand, which must be REPORTED, never silently clamped.
-function allocateCount(productId, delta) {
-  const valid = countValidBatches(productId);
-  if (!valid.length) return { moves: [], leftover: Math.abs(delta) };
-  const chosenId = S.countBatchChoice[productId];
-  const chosen = valid.find(b => b.batchUuid === chosenId);
-
-  if (delta < 0) {
-    // An increase means a miscount or unrecorded delivery. Put it on the batch
-    // the counter chose; under auto, on the LATEST-expiring one, so a correction
-    // never inflates stock that is about to expire and skew rotation.
-    const t = chosen || valid[valid.length-1];
-    return { moves: [{ b: t, newQty: t.quantity + Math.abs(delta) }], leftover: 0 };
-  }
-  // Decrease: chosen batch first if there is one, then the rest in FEFO order.
-  const order = chosen ? [chosen, ...valid.filter(b=>b!==chosen)] : valid;
-  let remaining = delta;
-  const moves = [];
-  for (const b of order) {
-    if (remaining <= 0) break;
-    const take = Math.min(remaining, b.quantity);
-    if (take > 0) { moves.push({ b, newQty: b.quantity - take }); remaining -= take; }
-  }
-  return { moves, leftover: remaining };
-}
-function clearCountDraft() { localStorage.removeItem(countDraftKey()); }
-
-async function startWeeklyCount() {
-  toast('Loading batches…','ok');
-  try {
-    const d = await api({action:'getAllBatches'});
-    const byProduct = {};
-    (d.batches||[]).forEach(b=>{
-      if(!byProduct[b.productId]) byProduct[b.productId]=[];
-      byProduct[b.productId].push(b);
-    });
-    Object.values(byProduct).forEach(arr=>arr.sort((a,b)=>{
-      if(a.daysLeft===null) return 1;
-      if(b.daysLeft===null) return -1;
-      return a.daysLeft-b.daysLeft;
-    }));
-    S.countBatches = byProduct;
-    // Ledger 11-FE: derive from the live S.products (not the static PRODUCTS
-    // seed list) so newly added products are countable immediately.
-    //
-    // ORDER: alphabetical, inherited from S.products — .filter and .map both
-    // preserve it, and S.products is sorted where products are born (see
-    // sortProductsByName). Counting 30-40 products off a shelf means walking
-    // the shelf, so the queue has to follow a predictable order; before
-    // 2026-09-20 it followed Postgres heap order and reshuffled whenever a
-    // supervisor saved anything. Anything added here that reorders the list —
-    // grouping by category, "most urgent first" — must keep it predictable, and
-    // must keep it STABLE across a session: the draft-resume check below
-    // compares saved ids to fresh ids POSITIONALLY, so an order that changes
-    // mid-count silently discards the counter's unfinished work.
-    // A product with ONLY expired stock is still on the list: its card asks
-    // nothing but the expired-batch question.
-    S.countProducts = S.products
-      .filter(p=>byProduct[p.id] && byProduct[p.id].some(b=>!b.expired || b.quantity>0))
-      .map(p=>{
-        const live = S.products.find(x=>x.id===p.id);
-        const total = live?.batchSummary?.totalValid ?? byProduct[p.id].filter(b=>!b.expired).reduce((s,b)=>s+b.quantity,0);
-        return { id:p.id, name:p.name, cat:p.category, total };
-      });
-    if (!S.countProducts.length) { toast('No products with active batches to count','warn'); return; }
-    let resumed = false;
-    const rawDraft = localStorage.getItem(countDraftKey());
-    if (rawDraft) {
-      try {
-        const draft = JSON.parse(rawDraft);
-        const freshIds = S.countProducts.map(p=>p.id);
-        const sameSet = draft.productIds && draft.productIds.length===freshIds.length && draft.productIds.every((id,i)=>id===freshIds[i]);
-        if (sameSet && draft.idx < freshIds.length && draft.idx >= 0) {
-          const mins = Math.max(1, Math.round((Date.now()-draft.savedAt)/60000));
-          if (confirm(`Resume your unfinished weekly count (${draft.idx}/${freshIds.length} done, saved ${mins} min ago)?\n\nCancel to start a fresh count instead.`)) {
-            S.countIdx = draft.idx;
-            S.countChanges = draft.changes || {};
-            // Restore the batch picks too, or a resumed count silently reverts
-            // to auto-FEFO for products where the counter had chosen otherwise.
-            S.countBatchChoice = draft.picks || {};
-            resumed = true;
-          }
-        }
-      } catch(e) {}
-    }
-    if (!resumed) {
-      S.countIdx = 0;
-      S.countChanges = {};
-      S.countBatchChoice = {};
-      clearCountDraft();
-    }
-    show('count-overlay');
-    renderCountCard();
-  } catch(e) { toast('Failed to load: '+e.message,'err'); }
-}
-
-// Only shown when there is genuinely a choice to make: with one batch there is
-// nothing to pick, and adding a control would just slow down a flow that is
-// deliberately one tap per product across 30-40 products.
-function countBatchPickerHtml(productId) {
-  const valid = countValidBatches(productId);
-  if (valid.length < 2) return '';
-  const chosen = S.countBatchChoice[productId] || '';
-  const opts = valid.map(b =>
-    `<option value="${escapeHtml(b.batchUuid)}"${b.batchUuid===chosen?' selected':''}>${escapeHtml(countBatchLabel(b))}</option>`
-  ).join('');
-  return `
-    <div class="count-current-lbl" style="margin-top:14px">${t('wc_batch')}</div>
-    <select id="count-batch" onchange="countPickBatch('${escapeHtml(productId)}', this.value)"
-            style="width:100%;margin-top:4px">
-      <option value=""${chosen?'':' selected'}>${tf('wc_auto',{n:valid.length})}</option>
-      ${opts}
-    </select>`;
-}
-
-// The buttons under the number follow its direction, like Update & Batches:
-// same -> Next; lower -> Dispensed (N) / Damaged or lost / Mistake; higher ->
-// Received (N) / Mistake. An increase through updateBatch would record NEGATIVE
-// dispensing, and a loss through it would record dispensing that never
-// happened (owner's decisions 2026-10-23). Re-rendered on every keystroke,
-// without touching the input, so focus and the keyboard stay put.
-function countActionsHtml() {
-  const p = S.countProducts[S.countIdx];
-  const typed = parseInt(el('count-input')?.value);
-  const diff = countValidBatches(p.id).length && !isNaN(typed) && typed >= 0 ? typed - p.total : 0;
-  const skip = `<button class="btn-toggle" style="flex:1" onclick="countSkip()">${t('wc_skip')}</button>`;
-  if (!diff) return `${skip}<button class="btn-submit" style="flex:1;margin-top:0" onclick="countNext()">${t('wc_next')}</button>`;
-  const n = Math.abs(diff);
-  if (diff > 0) return `<div style="width:100%;font-size:.8125rem;color:var(--text2);margin-bottom:6px">${tf('wc_more',{n:`<span dir="ltr">${n}</span>`})}</div>
-    <button class="btn-submit" style="flex:1;margin-top:0" onclick="countAskWhere()">${tf('br_received',{n})}</button>
-    <button class="btn-toggle" style="flex:1" onclick="countNext('mistake')">${t('br_mistake')}</button>`;
-  return `<div style="width:100%;font-size:.8125rem;color:var(--text2);margin-bottom:6px">${tf('wc_less',{n:`<span dir="ltr">${n}</span>`})}</div>
-    <button class="btn-submit" style="flex:1 1 100%;margin-top:0" onclick="countNext('dispensed')">${tf('br_dispensed',{n})}</button>
-    <button class="btn-toggle" style="flex:1" onclick="countNext('damaged')">${t('rm_damaged')}</button>
-    <button class="btn-toggle" style="flex:1" onclick="countNext('mistake')">${t('br_mistake')}</button>`;
-}
-function countTyped() {
-  const box = el('count-actions');
-  if (box) box.innerHTML = countActionsHtml();
-}
-
-// Received -> WHERE did the units go? Into one of the batches already on the
-// shelf (same expiry date: receiveIntoBatch), or a NEW batch with its own
-// expiry date (addBatch). Owner's request 2026-10-23. Every valid batch is
-// offered, even when there is only one, because a delivery with a new date
-// is exactly the case a single existing batch cannot hold.
-function countAskWhere() {
-  const p = S.countProducts[S.countIdx];
-  const typed = parseInt(el('count-input')?.value);
-  if (isNaN(typed) || typed <= p.total) { countTyped(); return; }
-  const n = typed - p.total;
-  const box = el('count-actions');
-  if (!box) return;
-  const into = countValidBatches(p.id).slice().reverse().map(b => {
-    const u = encodeURIComponent(b.batchUuid);
-    return `<button class="btn-toggle" style="flex:1 1 100%" onclick="countNext('received', decodeURIComponent('${u}'))">${tf('wc_into',{d:`<span dir="ltr">${escapeHtml(countShortDate(b.expiryDate))}</span>`, n:`<span dir="ltr">${b.quantity}</span>`})}</button>`;
-  }).join('');
-  box.innerHTML = `<div style="width:100%;font-size:.8125rem;color:var(--text2);margin-bottom:6px">${tf('wc_where',{n:`<span dir="ltr">${n}</span>`})}</div>
-    ${into}
-    <div style="flex:1 1 100%;text-align:start;margin-top:4px">
-      <div style="font-size:.75rem;color:var(--text2);margin-bottom:4px">${t('wc_new_expiry')}</div>
-      <input type="date" id="count-new-expiry" style="width:100%" dir="ltr">
-    </div>
-    <button class="btn-submit" style="flex:1;margin-top:0" onclick="countNext('received', '', el('count-new-expiry')?.value)">${t('wc_save_new')}</button>
-    <button class="btn-toggle" style="flex:1" onclick="countTyped()">${t('wc_back')}</button>`;
-}
-
-function renderCountCard() {
-  if (S.countIdx >= S.countProducts.length) { renderCountSummary(); return; }
-  const p = S.countProducts[S.countIdx];
-  const hasValid = countValidBatches(p.id).length > 0;
-  el('count-overlay').innerHTML = `
-    <button class="count-close" onclick="closeCount()">✕</button>
-    <div class="count-progress" dir="ltr">${S.countIdx+1} / ${S.countProducts.length}</div>
-    <div class="count-progress-bar"><div class="count-progress-fill" style="width:${Math.round((S.countIdx)/S.countProducts.length*100)}%"></div></div>
-    <div class="count-card">
-      <div class="count-cat">${escapeHtml(p.cat)}</div>
-      <div class="count-name">${escapeHtml(p.name)}</div>
-      ${hasValid ? `
-      <div class="count-current-lbl">${t('wc_in_date')}</div>
-      <input type="number" class="count-input" id="count-input" min="0" value="${p.total}" inputmode="numeric" dir="ltr" oninput="countTyped()">
-      ${countBatchPickerHtml(p.id)}` : ''}
-      <div id="count-expired" style="width:100%;max-width:400px">${countExpiredHtml(p.id)}</div>
-      <div class="count-actions" id="count-actions"></div>
-    </div>`;
-  el('count-actions').innerHTML = countActionsHtml();
-  setTimeout(()=>el('count-input')?.focus(), 50);
-}
-
-// reason: lower -> 'dispensed' | 'damaged' | 'mistake'; higher -> 'received' | 'mistake'.
-// For 'received', exactly one of intoBatch (an existing batchUuid) or
-// newExpiry (YYYY-MM-DD, today or later) says where the units went.
-function countNext(reason, intoBatch, newExpiry) {
-  const p = S.countProducts[S.countIdx];
-  const newTotal = parseInt(el('count-input')?.value);
-  if (!isNaN(newTotal) && newTotal >= 0 && newTotal !== p.total) {
-    // Every change must come with a reason that fits its direction; the
-    // buttons guarantee it, this guards a stale tap (the number was retyped
-    // the other way after the buttons were drawn).
-    const fits = newTotal < p.total ? ['dispensed','damaged','mistake'] : ['received','mistake'];
-    if (!fits.includes(reason)) { countTyped(); return; }
-    const kind = reason;
-    const change = { name:p.name, oldTotal:p.total, newTotal, delta:p.total-newTotal, reason:kind };
-    if (kind === 'received') {
-      if (intoBatch) {
-        if (!countValidBatches(p.id).some(b => b.batchUuid === intoBatch)) { countTyped(); return; }
-        change.intoBatch = intoBatch;
-      } else {
-        if (!newExpiry || newExpiry < localISODate(new Date())) { toast(t('wc_need_future'),'warn'); return; }
-        change.newExpiry = newExpiry;
-      }
-    }
-    S.countChanges[p.id] = change;
-  } else {
-    delete S.countChanges[p.id];
-  }
-  S.countIdx++;
-  saveCountDraft();
-  renderCountCard();
-}
-// Skip means "not counted": drop a number already recorded for this card.
-function countSkip() {
-  const p = S.countProducts[S.countIdx];
-  if (p) delete S.countChanges[p.id];
-  S.countIdx++;
-  saveCountDraft();
-  renderCountCard();
-}
-
-function countExpiredAll() {
-  const out = [];
-  S.countProducts.forEach(p => countExpiredBatches(p.id).forEach(b => out.push({ p, b })));
-  return out;
-}
+const ctNum = x => Math.max(0, parseInt(x, 10) || 0);
+const ctLtr = x => `<span dir="ltr">${escapeHtml(String(x))}</span>`;
 function countShortDate(iso) {
   return new Date(iso+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
 }
+function ctEntry(id) { return S.ctD[id] || (S.ctD[id] = { out:'', rec:[{q:'',e:''}], shelf:null, why:'' }); }
+function ctProduct(id) { return S.ctP.find(p => p.id === id); }
+// Alphabetical, inherited from S.products (see sortProductsByName).
+function ctBuild(batches) {
+  const by = {};
+  (batches || []).forEach(b => { (by[b.productId] = by[b.productId] || []).push(b); });
+  S.ctP = S.products.map(p => {
+    const all = (by[p.id] || []).sort((a,b) => (a.daysLeft === null) - (b.daysLeft === null) || a.daysLeft - b.daysLeft);
+    const valid = all.filter(b => !b.expired);          // earliest expiry first
+    return { id:p.id, name:p.name, cat:p.category, valid, expired:all.filter(b => b.expired && b.quantity > 0),
+             total:valid.reduce((s,b) => s + b.quantity, 0) };
+  });
+}
+// Everything the screen and the save need to know about one product.
+function ctCalc(p) {
+  const d = S.ctD[p.id], live = S.products.find(x => x.id === p.id) || {};
+  const auto = live.manualStatus ? (live.status || '') : 'auto';
+  if (!d) return { out:0, rec:0, should:p.total, shelf:p.total, diff:0, st:auto, stCh:false, marks:[], ch:false, stock:false, bad:'' };
+  const out = ctNum(d.out), rec = d.rec.reduce((s,r) => s + ctNum(r.q), 0), should = p.total - out + rec;
+  const shelf = d.shelf === null || d.shelf === '' ? Math.max(0, should) : ctNum(d.shelf), diff = shelf - should;
+  const st = d.st === undefined ? auto : d.st;
+  const stCh = st !== auto || (st === 'coming' && d.exp !== undefined && d.exp !== (live.expectedDate || ''));
+  const marks = CT_MARKS.map(m => m[0]).filter(k => d[k] !== undefined && d[k] !== !!live[k]);
+  const stock = !!(out || rec || diff), today = localISODate(new Date());
+  const noDate = d.rec.some(r => ctNum(r.q) && (!r.e || r.e < today));
+  // Someone else changed this product's stock after it was counted here.
+  const moved = stock && d.base !== undefined && d.base !== p.total;
+  const bad = moved ? 'ct_bad_moved' : noDate ? 'ct_bad_date' : diff && !d.why ? 'ct_bad_why' : '';
+  return { out, rec, should, shelf, diff, st, stCh, marks, stock, moved, ch: stock || stCh || marks.length > 0, bad };
+}
+const CT_MARKS = [['dispenseFirst','ct_m_df'],['inpatientOnly','ct_m_io'],['lifeline','ct_m_ll']];
+const CT_STATUSES = ['auto','available','low','coming','unavailable','unlisted'];
+function ctStatusName(k) { return k === 'auto' ? t('ct_auto') : STATUS_CFG[k].label; }
 
-function countReasonLabel(productId, c, reasonKey) {
-  if (c.reason === 'received' && c.newExpiry)
-    return tf('wc_r_new', {d:`<span dir="ltr">${escapeHtml(countShortDate(c.newExpiry))}</span>`});
-  if (c.reason === 'received' && c.intoBatch) {
-    const b = countValidBatches(productId).find(x => x.batchUuid === c.intoBatch);
-    if (b) return tf('wc_r_into', {d:`<span dir="ltr">${escapeHtml(countShortDate(b.expiryDate))}</span>`});
-  }
-  return t(reasonKey[c.reason] || 'wc_r_dispensed');
+function ctList() {
+  const q = (S.ctQ || '').toLowerCase();
+  return S.ctP.filter(p => q ? p.name.toLowerCase().includes(q)
+    : !S.ctStock || p.total > 0 || p.expired.length || p.id === S.ctCur || ctCalc(p).ch);
+}
+function ctLetter(p) { const c = (p.name.trim()[0] || '#').toUpperCase(); return /[A-Z\u0600-\u06FF]/.test(c) ? c : '#'; }
+
+async function startWeeklyCount() {
+  toast(t('ct_loading'),'ok');
+  try {
+    const d = await api({action:'getAllBatches'});
+    ctBuild(d.batches);
+    S.ctD = {}; S.ctDone = {}; S.ctCur = null; S.ctStock = false; S.ctQ = ''; S.ctView = 'list'; S.ctCal = null; S.ctNote = '';
+    try {
+      const dr = JSON.parse(localStorage.getItem(countDraftKey()) || 'null');
+      if (dr && dr.d) {
+        const known = new Set(S.ctP.map(p => p.id));
+        Object.keys(dr.d).forEach(id => { if (known.has(id)) S.ctD[id] = dr.d[id]; });
+        S.ctDone = dr.done || {};
+        if (Object.keys(S.ctDone).length || S.ctP.some(p => ctCalc(p).ch))
+          S.ctNote = tf('ct_restored', { w:new Date(dr.savedAt).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) });
+      }
+    } catch(e) {}
+    ctFrame();
+    show('count-overlay');
+    ctDraw();
+  } catch(e) { toast(t('t_failed')+e.message,'err'); }
+}
+function ctFrame() {
+  el('count-overlay').innerHTML = `<div class="ct-head"><div class="ct-w">
+      <div class="ct-row"><b class="ct-title">${t('ct_title')}</b><button class="btn-toggle" data-ct="reset">${t('ct_reset')}</button><button class="ct-x" data-ct="close" aria-label="${escapeHtml(t('ct_close'))}">✕</button></div>
+      <div class="ct-row" id="ct-find"><input type="search" id="ct-q" placeholder="${escapeHtml(t('ct_search'))}" aria-label="${escapeHtml(t('ct_search'))}" autocomplete="off"><button class="btn-toggle" id="ct-all" data-ct="all" aria-pressed="false">${t('ct_all')}</button></div>
+      <div class="ct-bar"><i id="ct-bar"></i></div></div></div>
+    <div class="ct-mid"><div class="ct-body" id="ct-body"><div class="ct-w" id="ct-view"></div></div><div id="ct-rail"></div></div>
+    <div class="ct-foot"><div class="ct-w ct-row"><span id="ct-cnt" aria-live="polite"></span><button class="btn-submit" id="ct-go" data-ct="go" style="flex:1;margin:0"></button></div></div>`;
+}
+function closeCount() { hide('count-overlay'); el('count-overlay').innerHTML = ''; }
+
+function ctTag(p) {
+  const c = ctCalc(p), done = S.ctDone[p.id];
+  if (c.bad) return `<span class="ct-tag am">${t(c.bad)}</span>`;
+  if (c.ch) return `<span class="ct-tag ok">${ctLtr(c.stock && p.total !== c.shelf ? `${p.total} → ${c.shelf}` : p.total)} ✓</span>`;
+  return `${p.expired.length ? `<span class="ct-tag rd">${t('ct_expired')}</span>` : ''}<span class="ct-tag${done ? ' ok' : ''}">${p.total ? ctLtr(p.total) : p.expired.length ? ctLtr(0) : t('ct_none')}${done ? ' ✓' : ''}</span>`;
+}
+function ctItem(p) {
+  const o = p.id === S.ctCur;
+  return `<div class="ct-it${o ? ' open' : ''}" id="ct-i-${p.id}"><button class="ct-h" data-open="${p.id}" aria-expanded="${o}"><span class="ct-nm">${escapeHtml(p.name)}</span>${o ? `<b class="ct-tot">${t('ct_total')} ${ctLtr(p.total)}</b>` : ctTag(p)}</button>${o ? ctForm(p) : ''}</div>`;
+}
+function ctDraw(go) {
+  el('ct-find').classList.toggle('hidden', S.ctView !== 'list');
+  if (S.ctView !== 'list') { ctReview(); return; }
+  const L = ctList(); let last = '';
+  el('ct-view').innerHTML = (S.ctNote ? `<div class="ct-note">${escapeHtml(S.ctNote)}</div>` : '') + (L.length
+    ? L.map(p => { const l = ctLetter(p), h = l !== last ? `<div class="ct-l" data-letter="${escapeHtml(l)}">${escapeHtml(l)}</div>` : ''; last = l; return h + ctItem(p); }).join('')
+    : `<p class="ct-m">${t('ct_nomatch')}</p>`);
+  el('ct-all').setAttribute('aria-pressed', S.ctStock);
+  ctRail(); ctFoot();
+  if (go && S.ctCur) el('ct-i-'+S.ctCur)?.scrollIntoView({block:'start'});
+}
+function ctRail() {
+  const L = S.ctView === 'list' && !S.ctQ ? [...new Set(ctList().map(ctLetter))] : [];
+  const cur = S.ctCur && ctLetter(ctProduct(S.ctCur));
+  el('ct-rail').innerHTML = L.length > 1 ? `<div class="ct-az" id="ct-az" aria-hidden="true">${L.map(l => `<span data-l="${escapeHtml(l)}"${l === cur ? ' class="on"' : ''}>${escapeHtml(l)}</span>`).join('')}</div>` : '';
+  el('ct-body').classList.toggle('railed', L.length > 1);
+}
+function ctFoot() {
+  const L = S.ctQ ? S.ctP : ctList(), k = L.filter(p => { const c = ctCalc(p); return !c.bad && (c.ch || S.ctDone[p.id]); }).length;
+  el('ct-cnt').innerHTML = S.ctView === 'done' ? '' : tf('ct_checked', { a:ctLtr(k), b:ctLtr(L.length) });
+  el('ct-bar').style.width = (L.length ? k / L.length * 100 : 0) + '%';
+  el('ct-go').textContent = S.ctView === 'done' ? t('ct_close') : S.ctView === 'review' ? t('wc_submit') : tf('ct_review', { n:S.ctP.filter(p => ctCalc(p).ch).length });
 }
 
-function renderCountSummary() {
-  const changes = Object.entries(S.countChanges);
-  const still = countExpiredAll();
-  // A change with no reason can only come from a draft saved by an older build,
-  // where every drop was dispensing.
-  const dispensed = changes.reduce((s,[,c])=>s + ((c.reason||'dispensed')==='dispensed' ? Math.max(0,c.delta) : 0), 0);
-  const reasonKey = { dispensed:'wc_r_dispensed', received:'wc_r_received', mistake:'wc_r_mistake', damaged:'wc_r_damaged' };
-  const row = (name, right, color) => `
-    <div class="count-summary-row">
-      <span>${escapeHtml(name)}</span>
-      <span style="font-weight:700;color:${color}">${right}</span>
-    </div>`;
-  const rows = [
-    ...changes.map(([id,c]) => row(c.name,
-      `<span dir="ltr">${c.oldTotal} → ${c.newTotal}</span> · ${countReasonLabel(id, c, reasonKey)}`,
-      c.delta>0?'var(--red-t)':'var(--green-t)')),
-    ...still.map(({p,b}) => row(p.name, ALERT_TRI_ICON + ' ' + tf('wc_still_row',{d:`<span dir="ltr">${countShortDate(b.expiryDate)}</span>`, n:`<span dir="ltr">${b.quantity}</span>`}), 'var(--red-t)')),
-  ];
-  const n = changes.length;
-  el('count-overlay').innerHTML = `
-    <button class="count-close" onclick="closeCount()">✕</button>
-    <div class="count-card" style="justify-content:flex-start;padding-top:40px">
-      <div class="count-name" style="font-size:1.5rem">${t('wc_complete')}</div>
-      <div style="font-size:.9375rem;color:var(--text2);margin-bottom:20px">${tf('wc_summary',{c:n, n:dispensed})}</div>
-      <div style="width:100%;max-width:400px;text-align:start;max-height:40vh;overflow-y:auto">${rows.length ? rows.join('') : `<div class="empty" style="padding:20px"><p>${t('wc_none')}</p></div>`}</div>
-      <div class="count-actions">
-        <button class="btn-toggle" style="flex:1" onclick="discardCount()">${t('wc_discard')}</button>
-        <button class="btn-submit" id="count-submit" style="flex:1;margin-top:0" onclick="submitCount()" ${!n?'disabled':''}>${t('wc_submit')}</button>
-      </div>
-    </div>`;
+// ── One product ──────────────────────────────────────────────
+function ctDateBtn(k, v) {
+  return `<button class="ct-date${v ? '' : ' empty'}" id="ct-d-${k}" data-cal="${k}" aria-expanded="${S.ctCal?.k === k}">${CT_CAL_ICON}<span>${v ? ctLtr(countShortDate(v)) : t(k === 'exp' ? 'ct_pick_arr' : 'ct_pick')}</span></button>${S.ctCal?.k === k ? ctCalHtml(v) : ''}`;
+}
+const CT_CAL_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+function ctForm(p) {
+  const d = S.ctD[p.id] || { out:'', rec:[{q:'',e:''}] }, c = ctCalc(p), live = S.products.find(x => x.id === p.id) || {};
+  const dates = [...new Set(p.valid.map(b => b.expiryDate).filter(Boolean))];
+  return `<div data-p="${p.id}">
+    ${p.expired.map(b => `<div class="ct-exp">${ALERT_TRI_ICON} <b>${tf('wc_expired_warn',{d:ctLtr(countShortDate(b.expiryDate)), n:ctLtr(b.quantity)})}</b><br>${t('wc_expired_how')}</div>`).join('')}
+    <div class="ct-2 big"><div><label for="ct-out">${t('ct_out')}</label><input id="ct-out" inputmode="numeric" autocomplete="off" placeholder="0" dir="ltr" value="${escapeHtml(d.out)}"></div>
+      <div><label for="ct-shelf">${t('ct_shelf')}</label><input id="ct-shelf" inputmode="numeric" autocomplete="off" dir="ltr" value="${c.shelf}"></div></div>
+    <div class="ct-sec"><span class="ct-lb">${t('ct_recv')}</span>
+      ${d.rec.map((r,i) => `<div class="ct-rec"><input id="ct-rq-${i}" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="${escapeHtml(t('ct_qty'))}" aria-label="${escapeHtml(t('ct_qty'))}" value="${escapeHtml(r.q)}">${ctDateBtn('r'+i, r.e)}</div>
+        ${dates.length && !r.e ? `<div class="ct-ch"><span class="ct-m">${t('ct_same')}</span>${dates.map(e => `<button data-ex="${i}|${e}">${ctLtr(countShortDate(e))}</button>`).join('')}</div>` : ''}`).join('')}
+      <button class="ct-link" data-ct="add">${t('ct_add')}</button></div>
+    <div class="ct-bal" id="ct-bal" style="margin-top:4px" aria-live="polite">${ctBalance(p)}</div>
+    <div class="ct-sec"><span class="ct-lb">${t('ct_status')}</span>
+      <div class="ct-st">${CT_STATUSES.map(k => `<button data-st="${k}" aria-pressed="${c.st === k}">${k === 'auto' ? '' : `<i style="background:${STATUS_CFG[k].dot}"></i>`}${escapeHtml(ctStatusName(k))}</button>`).join('')}</div>
+      <div class="ct-m" style="margin-top:6px">${c.st === 'auto' ? tf('ct_auto_h', { s:escapeHtml(STATUS_CFG[live.status || ''].label) }) : t('ct_man_h')}</div>
+      ${c.st === 'coming' ? `<div style="margin-top:8px">${ctDateBtn('exp', d.exp !== undefined ? d.exp : (live.expectedDate || ''))}</div>` : ''}
+      <div class="ct-ch ct-marks">${CT_MARKS.map(([k,w]) => `<button data-mark="${k}" aria-pressed="${d[k] !== undefined ? d[k] : !!live[k]}">${t(w)}</button>`).join('')}</div></div>
+    <button class="btn-submit" data-ct="next" style="margin-top:12px">${t('ct_next')}</button></div>`;
+}
+function ctBalance(p) {
+  const c = ctCalc(p), d = S.ctD[p.id];
+  if (!c.stock) return `<span class="ct-m">${t('ct_nothing')}</span>`;
+  const n = Math.abs(c.diff), more = c.diff > 0, over = c.should < 0;
+  let h = `<div><span dir="ltr">${p.total}${c.out ? ' − ' + c.out : ''}${c.rec ? ' + ' + c.rec : ''} = <b>${c.should}</b></span> <span class="ct-m">(${t('wc_rec')}${c.out ? ' − ' + t('wc_e_disp') : ''}${c.rec ? ' + ' + t('wc_e_recv') : ''})</span></div>`;
+  if (over) h = '';
+  if (c.moved) return h + `<b class="am">${tf('ct_moved', { a:ctLtr(d.base), b:ctLtr(p.total) })}</b><div class="ct-why"><button data-ct="ok">${t('ct_moved_ok')}</button></div>`;
+  if (!c.diff) h += c.bad ? `<b class="am">${t('ct_need_date')}</b>` : `<b class="ok">${t('ct_ok')}</b>`;
+  else if (d.why) h += `<b class="ok">${tf(more ? 'ct_why_more' : 'ct_why_less', { n:ctLtr(n), w:t(d.why === 'damaged' ? 'wc_r_damaged' : 'ct_mistake') })}</b><div class="ct-why"><button data-why="">${t('ct_change')}</button></div>`;
+  else h += `<b class="am">${tf(over ? 'ct_over' : more ? 'ct_more' : 'ct_less', { n:ctLtr(n) })}</b><div class="ct-why">
+      ${more ? `<button data-ct="arrived">${t('ct_arrived')}</button>` : `<button data-ct="also">${t('ct_also')}</button><button data-why="damaged">${t('rm_damaged')}</button>`}
+      ${more && !p.valid.length ? '' : `<button data-why="mistake">${t('ct_mistake_b')}</button>`}</div>`;
+  if (p.valid.length > 1 && (c.out || c.diff < 0)) h += `<label for="ct-from" style="margin-top:10px">${t('ct_from')}</label><select id="ct-from"><option value="">${t('ct_fefo')}</option>${p.valid.filter(b => b.quantity > 0).map(b => `<option value="${escapeHtml(b.batchUuid)}"${b.batchUuid === d.from ? ' selected' : ''}>${escapeHtml(tf('ct_batch', { d:b.expiryDate ? countShortDate(b.expiryDate) : '—', n:b.quantity }))}</option>`).join('')}</select>`;
+  return h;
 }
 
-function discardCount() {
-  clearCountDraft();
-  closeCount();
+// ── Calendar ─────────────────────────────────────────────────
+// Month and year jump straight there (expiry dates are often years away), then
+// one tap on the day. Most labels print only month and year: "last day" is for those.
+function ctMonth(m) { return new Date(2026, m, 1).toLocaleDateString(LANG.current === 'ar' ? 'ar-KW' : 'en-GB', { month: LANG.current === 'ar' ? 'long' : 'short' }); }
+function ctCalHtml(v) {
+  const { y, m } = S.ctCal, today = localISODate(new Date()), y0 = +today.slice(0,4), m0 = +today.slice(5,7) - 1;
+  const iso = d => `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`, n = new Date(y, m+1, 0).getDate();
+  const wd = [...Array(7)].map((_,i) => new Date(2026, 1, 1+i).toLocaleDateString(LANG.current === 'ar' ? 'ar-KW' : 'en-GB', { weekday: LANG.current === 'ar' ? 'narrow' : 'short' }).slice(0,2));
+  const first = y === y0 && m === m0, lastM = y === y0 + 10 && m === 11;
+  return `<div class="ct-cal" id="ct-cal"><div class="ct-row">
+      <button data-cm="-1" aria-label="${escapeHtml(t('ct_prev_m'))}"${first ? ' disabled' : ''}>${LANG.current === 'ar' ? '›' : '‹'}</button>
+      <select id="ct-cm" aria-label="${escapeHtml(t('ct_month'))}">${[...Array(12)].map((_,i) => y === y0 && i < m0 ? '' : `<option value="${i}"${i === m ? ' selected' : ''}>${escapeHtml(ctMonth(i))}</option>`).join('')}</select>
+      <select id="ct-cy" aria-label="${escapeHtml(t('ct_year'))}">${[...Array(11)].map((_,i) => `<option${y0+i === y ? ' selected' : ''}>${y0+i}</option>`).join('')}</select>
+      <button data-cm="1" aria-label="${escapeHtml(t('ct_next_m'))}"${lastM ? ' disabled' : ''}>${LANG.current === 'ar' ? '‹' : '›'}</button></div>
+    <div class="ct-days">${wd.map(x => `<span>${escapeHtml(x)}</span>`).join('')}${'<span></span>'.repeat(new Date(y, m, 1).getDay())}${[...Array(n)].map((_,i) => { const e = iso(i+1); return `<button data-day="${e}"${e < today ? ' disabled' : ''}${e === v ? ' class="on"' : ''}>${i+1}</button>`; }).join('')}</div>
+    <button class="ct-last" data-day="${iso(n)}">${tf('ct_last', { d:ctLtr(countShortDate(iso(n))) })}</button></div>`;
+}
+function ctCalOpen(k) {
+  if (S.ctCal?.k === k) { S.ctCal = null; return; }
+  const d = ctEntry(S.ctCur), v = (k === 'exp' ? d.exp || S.products.find(x => x.id === S.ctCur)?.expectedDate : d.rec[+k.slice(1)].e) || '';
+  const today = localISODate(new Date()), at = v && v >= today ? v : today;
+  S.ctCal = { k, y:+at.slice(0,4), m:+at.slice(5,7) - 1 };
 }
 
-// Each change goes down the SAME server path the Update & Batches buttons use
-// (see saveBatchReason) — never merge them:
-//   dispensed -> updateBatch      (new total; writes the dispensing row)
-//   received  -> receiveIntoBatch (the INCREMENT; no dispensing row)
-//   mistake   -> correctBatch     (new total; no dispensing row)
-//   damaged   -> writeOffFromBatch (units LOST; no dispensing row; waste)
-// Expired batches are never touched here — cleared by hand with the bin.
-// receiveIntoBatch and writeOffFromBatch take increments, so a second Submit
-// tap would apply them twice: S.countBusy.
-async function submitCount() {
+// ── What the taps do ─────────────────────────────────────────
+function ctRedraw(focus) {
+  const p = ctProduct(S.ctCur), i = el('ct-i-'+S.ctCur);
+  if (!p || !i) return;
+  i.outerHTML = ctItem(p); ctFoot(); saveCountDraft();
+  if (focus) el(focus)?.focus();
+}
+function ctLive(skipShelf) {
+  const p = ctProduct(S.ctCur), c = ctCalc(p);
+  if (!skipShelf && S.ctD[p.id].shelf === null) el('ct-shelf').value = c.shelf;   // follows until typed by hand
+  el('ct-bal').innerHTML = ctBalance(p); ctFoot(); saveCountDraft();
+}
+function ctOpen(id) { S.ctCur = id; S.ctCal = null; S.ctView = 'list'; ctDraw(!!id); }
+function ctNext() {
+  const L = ctList(), i = L.findIndex(p => p.id === S.ctCur);
+  S.ctDone[S.ctCur] = 1;
+  const n = L[i+1]; saveCountDraft();
+  if (n) ctOpen(n.id); else { S.ctCur = null; S.ctView = 'review'; ctDraw(); el('ct-body').scrollTop = 0; }
+}
+function ctJump(l) { [...document.querySelectorAll('#ct-view .ct-l')].find(x => x.dataset.letter === l)?.scrollIntoView({block:'start'}); }
+function ctInput(e) {
+  const x = e.target;
+  if (x.id === 'ct-q') { S.ctQ = x.value.trim(); S.ctCur = null; S.ctCal = null; ctDraw(); return; }
+  if (x.id === 'ct-cm') { S.ctCal.m = +x.value; ctRedraw('ct-cm'); return; }
+  if (x.id === 'ct-cy') { S.ctCal.y = +x.value; const n = new Date(); if (S.ctCal.y === n.getFullYear()) S.ctCal.m = Math.max(S.ctCal.m, n.getMonth()); ctRedraw('ct-cy'); return; }
+  if (!x.closest('[data-p]')) return;
+  const p = ctProduct(S.ctCur), d = ctEntry(p.id);
+  if (x.id === 'ct-from') { d.from = x.value; saveCountDraft(); return; }
+  // Arabic keyboards type ٠-٩: read them as the same numbers.
+  x.value = x.value.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/\D/g, '').slice(0, 6);
+  d.why = ''; d.base = p.total;
+  if (x.id === 'ct-out') d.out = x.value;
+  else if (x.id === 'ct-shelf') d.shelf = x.value === '' ? null : x.value;
+  else d.rec[+x.id.slice(6)].q = x.value;
+  ctLive(x.id === 'ct-shelf');
+}
+function ctClick(e) {
   if (S.countBusy) return;
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const D = b.dataset, a = D.ct, p = ctProduct(S.ctCur);
+  if (D.open) { ctOpen(D.open === S.ctCur && S.ctView === 'list' ? null : D.open); return; }
+  if (a === 'close') { closeCount(); return; }
+  if (a === 'all') { S.ctStock = !S.ctStock; ctDraw(); return; }
+  if (a === 'back') { S.ctView = 'list'; ctDraw(true); return; }
+  if (a === 'reset') {
+    if (S.ctView !== 'done' && (S.ctP.some(x => ctCalc(x).ch) || Object.keys(S.ctDone).length) && !confirm(t('ct_reset_q'))) return;
+    clearCountDraft(); S.ctD = {}; S.ctDone = {}; S.ctNote = ''; S.ctCur = null; S.ctCal = null; S.ctView = 'list'; ctDraw(); el('ct-body').scrollTop = 0; return;
+  }
+  if (a === 'go') {
+    if (S.ctView === 'done') closeCount();
+    else if (S.ctView === 'review') submitCount();
+    else { S.ctView = 'review'; S.ctCal = null; ctDraw(); el('ct-body').scrollTop = 0; }
+    return;
+  }
+  if (!p) return;
+  if (a === 'next') { ctNext(); return; }
+  const d = ctEntry(p.id), c = ctCalc(p);
+  if (D.cal) { ctCalOpen(D.cal); ctRedraw(); if (S.ctCal) el('ct-cal')?.scrollIntoView({block:'nearest'}); return; }
+  if (D.cm) { const x = new Date(S.ctCal.y, S.ctCal.m + +D.cm, 1); S.ctCal.y = x.getFullYear(); S.ctCal.m = x.getMonth(); ctRedraw(); return; }
+  if (D.day) { const k = S.ctCal.k; if (k === 'exp') d.exp = D.day; else d.rec[+k.slice(1)].e = D.day; S.ctCal = null; ctRedraw('ct-d-'+k); return; }
+  if (D.ex) { const [i, v] = D.ex.split('|'); d.rec[+i].e = v; S.ctCal = null; ctRedraw(ctNum(d.rec[+i].q) ? '' : 'ct-rq-'+i); return; }
+  if (D.st) { d.st = D.st; ctRedraw(); return; }
+  if (D.mark) { d[D.mark] = b.getAttribute('aria-pressed') !== 'true'; ctRedraw(); return; }
+  if (D.why !== undefined) { d.why = D.why; ctLive(); return; }
+  if (a === 'ok') { d.base = p.total; ctRedraw(); return; }
+  if (a === 'also') { d.out = String(c.out - c.diff); d.why = ''; ctRedraw(); return; }
+  if (a === 'add') { d.rec.push({q:'',e:''}); ctRedraw('ct-rq-'+(d.rec.length-1)); return; }
+  if (a === 'arrived') {
+    let r = d.rec.find(r => !ctNum(r.q)); if (!r) d.rec.push(r = {q:'',e:''});
+    // Pin the shelf number: when nothing was typed there, more went out than was
+    // recorded and the shelf is empty.
+    r.q = String(c.diff); d.shelf = String(c.shelf);
+    if (!r.e) { S.ctCal = null; ctCalOpen('r'+d.rec.indexOf(r)); }
+    ctRedraw(); el('ct-cal')?.scrollIntoView({block:'nearest'});
+  }
+}
+(() => {
+  const o = el('count-overlay'); if (!o) return;
+  o.addEventListener('click', ctClick);
+  o.addEventListener('input', ctInput);
+  o.addEventListener('focusin', e => { if (/^ct-(out|shelf|rq)/.test(e.target.id)) e.target.select(); });
+  const drag = e => {
+    const r = el('ct-az'), n = r.children, x = r.getBoundingClientRect();
+    const i = Math.min(n.length-1, Math.max(0, Math.floor((e.clientY - x.top) / x.height * n.length)));
+    if (n[i].classList.contains('at') ) return;
+    for (const s of n) { s.classList.toggle('at', s === n[i]); s.classList.toggle('on', s === n[i]); }
+    ctJump(n[i].dataset.l);
+  };
+  o.addEventListener('pointerdown', e => { const r = el('ct-az'); if (r && r.contains(e.target)) { r.querySelector('.at')?.classList.remove('at'); r.setPointerCapture(e.pointerId); drag(e); } });
+  o.addEventListener('pointermove', e => { if (el('ct-az')?.hasPointerCapture?.(e.pointerId)) drag(e); });
+})();
+
+// ── Review and save ──────────────────────────────────────────
+function ctLines(p, c) {
+  const d = S.ctD[p.id];
+  return [ c.out ? `${ctLtr(c.out)} ${t('wc_r_dispensed')}` : '',
+    ...d.rec.filter(r => ctNum(r.q)).map(r => r.e ? tf('ct_l_recv', { n:ctLtr(ctNum(r.q)), d:ctLtr(countShortDate(r.e)) }) : `${ctLtr(ctNum(r.q))} ${t('wc_r_received')}`),
+    c.diff && d.why ? `${ctLtr((c.diff > 0 ? '+' : '−') + Math.abs(c.diff))} ${t(d.why === 'damaged' ? 'wc_r_damaged' : 'ct_mistake')}` : '',
+    c.stCh ? `${t('ct_status')}: ${escapeHtml(ctStatusName(c.st))}${c.st === 'coming' && d.exp ? ' · ' + ctLtr(countShortDate(d.exp)) : ''}` : '',
+    ...c.marks.map(k => `${t(CT_MARKS.find(m => m[0] === k)[1])}: ${t(d[k] ? 'ct_on' : 'ct_off')}`) ].filter(Boolean).join('<br>');
+}
+function ctReview() {
+  el('ct-rail').innerHTML = ''; el('ct-body').classList.remove('railed');
+  if (S.ctView === 'done') {
+    const r = S.ctResult;
+    el('ct-view').innerHTML = `<h2 class="ct-h2">${t('ct_done')}</h2><p>${tf('ct_done_n', { n:ctLtr(r.ok) })}</p>${r.failed.length ? `<div class="ct-exp"><b>${t('ct_failed')}</b><br>${r.failed.map(escapeHtml).join('<br>')}</div>` : ''}${r.still ? `<p class="ct-m">${tf('wc_still_toast', { n:ctLtr(r.still) })}</p>` : ''}`;
+    ctFoot(); return;
+  }
+  const C = S.ctP.map(p => [p, ctCalc(p)]).filter(x => x[1].ch), sum = k => C.reduce((s,x) => s + x[1][k], 0), bad = C.filter(x => x[1].bad).length;
+  el('ct-view').innerHTML = `<div class="ct-row"><h2 class="ct-h2" style="flex:1">${t('ct_rev_t')}</h2><button class="btn-toggle" data-ct="back">${t('ct_back')}</button></div>
+    <div class="ct-kp"><div><b>${ctLtr(sum('out'))}</b>${t('wc_r_dispensed')}</div><div><b>${ctLtr(sum('rec'))}</b>${t('wc_r_received')}</div><div><b>${ctLtr(C.filter(x => x[1].stCh || x[1].marks.length).length)}</b>${t('ct_st_ch')}</div></div>
+    ${bad ? `<p class="am" id="ct-need"><b>${tf('ct_unfinished', { n:ctLtr(bad) })}</b></p>` : ''}
+    ${C.map(([p,c]) => `<div class="ct-sum"><div><b>${escapeHtml(p.name)}</b><div class="ct-m">${ctLines(p,c)}</div>${c.bad ? `<b class="am">${t(c.bad)}</b>` : ''}</div><div style="flex:none;text-align:end">${c.stock ? `<b dir="ltr">${p.total} → ${c.shelf}</b><br>` : ''}<button class="btn-toggle" data-open="${p.id}">${t('ct_edit')}</button></div></div>`).join('') || `<p class="ct-m">${t('wc_none')}</p>`}`;
+  ctFoot();
+}
+// Take n units: the batch the counter chose first, then earliest expiry first.
+function ctTake(pool, n, from) {
+  const order = from ? [...pool.filter(b => b.batchUuid === from), ...pool.filter(b => b.batchUuid !== from)] : pool, moves = [];
+  for (const b of order) {
+    if (n <= 0) break;
+    const k = Math.min(n, b.quantity);
+    if (k > 0) { b.quantity -= k; n -= k; moves.push({ b, take:k }); }
+  }
+  if (n > 0) throw new Error('not enough stock');   // never clamp silently
+  return moves;
+}
+// Each part goes down the SAME server path the Update & Batches buttons use
+// (see saveBatchReason) — never merge them:
+//   received  -> addBatch / receiveIntoBatch (same expiry); no dispensing row
+//   dispensed -> updateBatch (new total; writes the dispensing row)
+//   mistake   -> correctBatch (new total; no dispensing row)
+//   damaged   -> writeOffFromBatch (units LOST; no dispensing row)
+// Stock in first: an emptied batch may no longer accept a delivery, and on a
+// busy day part of a new delivery goes out the same day. Status last: stock
+// changes recompute an automatic status. Expired batches are never touched.
+async function ctSaveOne(p, by) {
+  const d = S.ctD[p.id], c = ctCalc(p), pool = p.valid.map(b => Object.assign({}, b));
+  const arrivals = {}; let isNew = false;
+  d.rec.forEach(r => { if (ctNum(r.q)) arrivals[r.e] = (arrivals[r.e] || 0) + ctNum(r.q); });
+  for (const [e, q] of Object.entries(arrivals)) {
+    const b = pool.find(x => x.expiryDate === e);
+    if (b) { await api({action:'receiveIntoBatch', batchId:b.batchUuid, quantity:q, updatedBy:by}); b.quantity += q; }
+    else { await api({action:'addBatch', productId:productUuid(p.id), expiryDate:e, quantity:q, addedBy:by}); isNew = true; }
+  }
+  const out = c.out, lost = Math.max(0, -c.diff), fix = Math.max(0, c.diff);
+  if (isNew && (out + lost > pool.reduce((s,b) => s + b.quantity, 0) + fix || (fix && !pool.length))) {
+    const f = await api({action:'getAllBatches'});
+    const have = new Set(pool.map(b => b.batchUuid));
+    (f.batches || []).filter(b => b.productId === p.id && !b.expired && !have.has(b.batchUuid)).sort((a,b) => a.daysLeft - b.daysLeft).forEach(b => pool.push(Object.assign({}, b)));
+  }
+  if (fix) {
+    // On the latest expiry, so a correction never inflates stock about to expire.
+    const b = pool[pool.length-1]; b.quantity += fix;
+    await api({action:'correctBatch', batchId:b.batchUuid, quantity:b.quantity, updatedBy:by});
+  }
+  for (const m of ctTake(pool, out, d.from)) await api({action:'updateBatch', batchId:m.b.batchUuid, quantity:m.b.quantity, updatedBy:by});
+  for (const m of ctTake(pool, lost, d.from)) {
+    if (d.why === 'damaged') await api({action:'writeOffFromBatch', batchId:m.b.batchUuid, quantity:m.take, updatedBy:by});
+    else await api({action:'correctBatch', batchId:m.b.batchUuid, quantity:m.b.quantity, updatedBy:by});
+  }
+  const live = S.products.find(x => x.id === p.id) || {};
+  // A status picked by hand is pinned (statusAuto:false), as in the ⋮ menu.
+  if (c.stCh && c.st === 'auto') await api({action:'update', id:productUuid(p.id), status:live.status || '', statusAuto:true, updatedBy:by});
+  else if (c.stCh) await api({action:'update', id:productUuid(p.id), status:c.st, statusAuto:false, expectedDate:c.st === 'coming' ? (d.exp !== undefined ? d.exp : live.expectedDate || '') : '', updatedBy:by});
+  if (c.marks.includes('dispenseFirst')) await api({action:'update', id:productUuid(p.id), dispenseFirst:d.dispenseFirst, updatedBy:by});
+  if (c.marks.includes('inpatientOnly')) await api({action:'update', id:productUuid(p.id), inpatientOnly:d.inpatientOnly, updatedBy:by});
+  if (c.marks.includes('lifeline')) await api({action:'update', id:productUuid(p.id), lifeline:d.lifeline, updatedBy:by});
+}
+async function submitCount() {
+  if (S.countBusy) return;                       // increments would apply twice
+  const todo = () => S.ctP.filter(p => ctCalc(p).ch);
+  if (!todo().length) { toast(t('wc_none'),'warn'); return; }
+  if (S.ctP.some(p => ctCalc(p).bad)) { toast(t('ct_finish'),'warn'); el('ct-need')?.scrollIntoView({block:'center'}); return; }
   const name = getStorageName();
   if (!name) return;
-  S.countBusy = true;
-  const sb = el('count-submit'); if (sb) sb.disabled = true;
-  const by = encodeURIComponent(name);
-  let ok=0;
-  const short = [], failed = [];
+  const by = encodeURIComponent(name), go = el('ct-go');
+  S.countBusy = true; go.disabled = true; go.textContent = t('ct_saving');
+  const failed = []; let ok = 0;
   try {
-    for (const [productId, c] of Object.entries(S.countChanges)) {
-      // Spread across batches instead of forcing the whole difference onto one.
-      // The old code did `Math.max(0, target.quantity - c.delta)` against a single
-      // batch, so counting 70 dispensed out of a 40-unit earliest batch drove it
-      // to 0 and SILENTLY DISCARDED the other 30 — the count reported success
-      // while the system still disagreed with what was physically counted.
-      // Received units go exactly where the counter said: a new batch, or the
-      // batch they picked. (A draft from an older build has neither and falls
-      // through to allocateCount's latest-expiring batch.)
-      if (c.reason === 'received' && c.newExpiry) {
-        try {
-          await api({action:'addBatch', productId:productUuid(productId), expiryDate:c.newExpiry, quantity:-c.delta, addedBy:by});
-          ok++;
-        } catch(e) { failed.push(c.name); }
-        continue;
-      }
-      if (c.reason === 'received' && c.intoBatch) {
-        const b = countValidBatches(productId).find(x => x.batchUuid === c.intoBatch);
-        if (!b) { failed.push(c.name); continue; }
-        try {
-          await api({action:'receiveIntoBatch', batchId:b.batchUuid, quantity:-c.delta, updatedBy:by});
-          ok++;
-        } catch(e) { failed.push(c.name); }
-        continue;
-      }
-      const { moves, leftover } = allocateCount(productId, c.delta);
-      if (!moves.length) { failed.push(c.name); continue; }
-      let productOk = true;
-      for (const m of moves) {
-        try {
-          if (c.reason === 'received') {
-            await api({action:'receiveIntoBatch', batchId:m.b.batchUuid, quantity:m.newQty - m.b.quantity, updatedBy:by});
-          } else if (c.reason === 'mistake') {
-            await api({action:'correctBatch', batchId:m.b.batchUuid, quantity:m.newQty, updatedBy:by});
-          } else if (c.reason === 'damaged') {
-            await api({action:'writeOffFromBatch', batchId:m.b.batchUuid, quantity:m.b.quantity - m.newQty, updatedBy:by});
-          } else {
-            await api({action:'updateBatch', batchId:m.b.batchUuid, quantity:m.newQty, updatedBy:by});
-          }
-        } catch(e) { productOk = false; }
-      }
-      if (!productOk) { failed.push(c.name); continue; }
-      ok++;
-      // Never swallow an unabsorbed remainder: the whole point of a count is that
-      // the system ends up agreeing with the shelf.
-      if (leftover > 0) short.push(`${c.name} (${leftover})`);
+    // A count can stay open for a while: check the stock is still what was counted.
+    try { ctBuild((await api({action:'getAllBatches'})).batches); }
+    catch(e) { toast(t('t_failed')+e.message,'err'); return; }
+    if (S.ctP.some(p => ctCalc(p).bad)) { toast(t('ct_moved_t'),'warn'); return; }
+    const L = todo();
+    for (let i = 0; i < L.length; i++) {
+      go.textContent = `${t('ct_saving')} ${i+1}/${L.length}`;
+      try { await ctSaveOne(L[i], by); ok++; } catch(e) { failed.push(L[i].name); }
+      // Never send a product twice: what did not finish is checked by hand.
+      delete S.ctD[L[i].id]; saveCountDraft();
     }
-  } finally { S.countBusy = false; }
-  const stillN = countExpiredAll().length;
-  // Failures are NAMED, not counted: the draft is cleared below (the batches
-  // have moved, so re-running it would apply the difference twice), and staff
-  // need to know exactly which products to check by hand.
-  let msg = failed.length ? tf('wc_failed',{ok, names:failed.join(', ')}) : tf('wc_done',{n:ok});
-  if (short.length) msg += ' · ' + tf('wc_short',{names:short.join(', ')});
-  if (stillN) msg += ' · ' + tf('wc_still_toast',{n:stillN});
-  toast(msg, (!failed.length && !short.length) ? 'ok' : 'warn');
-  clearCountDraft();
-  closeCount();
+    clearCountDraft();
+    S.ctResult = { ok, failed, still:S.ctP.reduce((s,p) => s + p.expired.length, 0) };
+    S.ctDone = {}; S.ctView = 'done';
+  } finally { S.countBusy = false; go.disabled = false; if (el('ct-view')) ctDraw(); }
   try {
-    const pd = await api({action:'getAll'});
-    S.products = pd.products||[];
-    renderProducts();
-  } catch(e){}
-}
-
-function closeCount() {
-  hide('count-overlay');
-  el('count-overlay').innerHTML='';
+    S.products = (await api({action:'getAll'})).products || [];
+    renderProducts(); renderExpiring();
+    if (S.suProduct) { applySuCardState(S.products.find(x => x.id === S.suProduct.id)); loadBatches(S.suProduct.id); }
+  } catch(e) {}
 }
 
 // ══ Bulk ═════════════════════════════════════════════════════
