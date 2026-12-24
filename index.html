@@ -1025,6 +1025,10 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .ws-xgrid .ws-xl{color:var(--text2)}
 .ws-xgrid .ws-xv{font-weight:700;color:var(--text);text-align:end;white-space:nowrap}
 .ws-meta{margin-top:6px;padding:7px 10px;border-radius:var(--rs);background:var(--amber-bg);border:1px solid rgba(245,158,11,.35);color:var(--amber-t);font-size:.75rem;line-height:1.5}
+.nd-warn{margin:10px 0;padding:10px 12px;border-radius:var(--rs);background:var(--amber-bg);border:1px solid rgba(245,158,11,.45);font-size:.875rem;line-height:1.55;color:var(--text)}.nd-warn b{color:var(--amber-t)}
+.nd-h{font-weight:700;font-size:.9375rem;margin:16px 0 4px;color:var(--text)}.nd-p{font-size:.875rem;line-height:1.55;color:var(--text);margin:0}
+.nd-fold{border-top:1px solid var(--border);margin-top:14px}.nd-fold summary{cursor:pointer;padding:13px 0;font-weight:700;font-size:.9375rem;min-height:44px}.nd-fold .nd-p{padding-bottom:10px}.nd-p b{color:var(--amber-t)}
+.nx-ed-body textarea{width:100%;font:inherit;font-size:.9375rem;line-height:1.45;color:var(--text);background:var(--surface2);border:1.5px solid var(--border2);border-radius:var(--rs);padding:10px;resize:vertical}
 .nx-ed-group{border:1px solid var(--border2);border-radius:var(--rs);margin-top:10px;overflow:hidden}
 .nx-ed-h{display:flex;justify-content:space-between;align-items:center;width:100%;padding:11px 12px;background:var(--surface2);color:var(--text);font-size:.8125rem;font-weight:700;text-align:start;min-height:44px}
 .nx-ed-h small{color:var(--text3b);font-weight:600}
@@ -3531,6 +3535,9 @@ const T = {
   // Supplements/Gluten Free keys above are now DEAD but deliberately kept —
   // never bulk-edit this dictionary (see the recursive-t() incident), and a
   // tenant that has not migrated still needs them.
+  ag_All:['All','الكل'], ag_Preterm:['Preterm','الخدّج'], ag_Infant:['Infant','الرضّع'], ag_Child:['Child','الأطفال'], ag_Adult:['Adult','البالغون'], ag_Check:['Check age','تحقق من العمر'],
+  ag_all:['Infant to adult','من الرضّع إلى البالغين'], ag_kids:['Infant and child','الرضّع والأطفال'], ag_food:['Ordinary food','غذاء عادي'],
+  ag_y1:['1 year','سنة'], ag_birth:['From birth','منذ الولادة'], ag_from:['From {a}','من عمر {a}'], ag_y:['{n} years','{n} سنوات'], ag_m:['{n} months','{n} أشهر'], ag_range:['{a}–{b}','{a}–{b}'],
   'cat_Any Age':['Any Age','أي عمر'],
   cat_Supplements:['Supplements','المكملات'], 'cat_Gluten Free':['Gluten Free','خالٍ من الغلوتين'],
   empty_products:['No products found','لا توجد منتجات'],
@@ -3973,6 +3980,8 @@ const T = {
   nx_carot:['Carotenoids','الكاروتينات'], nx_water:['Free water','الماء الحر'],
   nx_osmolality:['Osmolality','الأسمولالية'], nx_osmolarity:['Osmolarity','الأسمولارية'],
   nx_allergens:['Allergens','مسببات الحساسية'], nx_age:['Age limits','حدود العمر'],
+  nx_about:['What it is for','دواعي الاستخدام'], nx_notfor:['Not for','غير مناسب لـ'], nx_howto:['How to use','طريقة الاستخدام'], nx_ingr:['Ingredients','المكونات'],
+  nxg_info:['About this product','عن هذا المنتج'], nd_no_allergen:['Not recorded yet. Check the label.','غير مسجلة بعد. راجع الملصق.'], nd_edit:['Edit details','تعديل التفاصيل'], nd_nutrition:['Nutrition','القيم الغذائية'],
   nx_review:['To be reviewed','بحاجة إلى مراجعة'],
   ws_review_warn:['Nutrition data not reviewed yet: {s}','البيانات الغذائية لم تُراجع بعد: {s}'],
   nx_atleast:['{s} means at least this much — not stated by {n}.','{s} تعني «على الأقل» — غير مذكورة لدى {n}.'],
@@ -5281,7 +5290,10 @@ const RESHAPE = {
     // boot it is still {} when this runs (getAll and getProductTags are
     // Promise.all'd), which is why boot ALSO calls applyProductTags() straight
     // after — that pass is what fills tags in for the first render.
-    products.forEach(p => { p.tags = S.tagsByUuid[p.productUuid] || []; });
+    // Fortini 1.5 is "from 1 year" and was filed under Any Age, which let it
+    // skip the child warnings in the calculators.
+    products.forEach(p => { if (p.id === 'P127' && p.category === 'Any Age') p.category = 'Pediatric'; });
+    products.forEach(p => { p.tags = nsTagsOf(p, S.tagsByUuid[p.productUuid]); });
     return { products };
   },
   getExpiring(rows)     { return { expiring: (rows || []).map(reshapeBatch) }; },
@@ -5686,14 +5698,73 @@ function renderLastSynced() {
 //
 // Tags come from product_tags (keyed by product UUID) and are joined onto the
 // products list here, because the rest of the app keys products by the P### code.
+// ── Nutrition tags are WORKED OUT, never typed (owner, 2026-12-24) ──────────
+// One rule for every feed, so a tag can never disagree with the figures:
+//   high energy  above 1.2 kcal/mL (ESPEN's normal range ends there)
+//   high protein 20% of energy or more   low protein 10% or less (adult feeds)
+//   high fat     above 40% of energy     with fibre  1 g or more per 100 mL
+// Percentages are rounded to whole numbers, as on the bar in the list. Infant
+// formulas, modulars and single amino acids are left out: a normal infant
+// formula would read as "low protein, high fat".
+const NS_AUTO_TAGS = ['high energy','high protein','low protein','high fat','with fibre'];
+const NS_NOT_AUTO = new Set(NS_AUTO_TAGS.concat(['high fibre','low energy']));   // stored copies of these are ignored
+function nsAutoTags(p, stored) {
+  const n = p.nutrition;
+  if (!n || p.category === 'Infant' || stored.some(x => ['modular','supplements','thickener','metabolic'].includes(x))) return [];
+  const num = x => { const v = nsNutVal(x); return v.kind === 'exact' ? v.v : null; };
+  const k = num(n.kcal100), pro = num(n.pro), fat = num(n.fat), fib = num(n.fiber), out = [];
+  if (!k) return out;
+  const liquid = nsFormOf(n).form === 'liquid';
+  if (liquid && k > 120) out.push('high energy');
+  if (pro !== null) { const s = Math.round(pro * 400 / k); if (s >= 20) out.push('high protein'); else if (s <= 10 && p.category === 'Adult') out.push('low protein'); }
+  if (fat !== null && Math.round(fat * 900 / k) > 40) out.push('high fat');
+  if (liquid && fib !== null && fib >= 1) out.push('with fibre');
+  return out;
+}
+function nsTagsOf(p, stored) {
+  const own = (stored || []).filter(x => !NS_NOT_AUTO.has(x));
+  return [...new Set(own.concat(nsAutoTags(p, own)))].sort();
+}
+// ── Age groups ──────────────────────────────────────────────────────────────
+// `category` is one broad word, and "Any Age" also held products whose label
+// starts at 3 years (thickeners, protein powders). The ages here come from the
+// labels, or from the product's own name; a product can be in several groups.
+// One that says nothing about age is listed under "Check age", never guessed.
+const NS_AGE = {
+  P048:['0m','6m'], P055:['0m','6m'], P059:['0m','6m'], P063:['0m','6m'], P054:['0m','6m'],
+  P064:['6m','12m'], P065:['0m','12m'], P081:['0m','12m'], P068:['0m','12m'],
+  P123:['1y'], P127:['1y'], P023:['1y'], P035:['1y','13y'], P036:['1y','13y'], P022:['5y'],
+  P110:['3y'], P122:['3y'], P099:['3y'], P100:['3y'], P101:['3y'], P102:['3y'],
+  P111:['birth'], P112:['birth'], P113:['birth'], P114:['birth'], P115:['birth'], P071:['birth'], P130:['birth'],
+  // Looked up 2026-12-24 from the makers' own pages; P105 from suppliers only,
+  // P096 from the two main brands (its maker is not recorded here).
+  P103:['3y'], P108:['3y'], P096:['3y'], P105:['9y'], P073:['birth'], P074:['all'], P109:['all'], P070:['kids'],
+  P116:['food'], P117:['food'], P118:['food'], P119:['food'], P120:['food'],
+};
+const AGE_PILLS = ['All','Preterm','Infant','Child','Adult','Check'];
+function ageGroups(p) {
+  const a = NS_AGE[p.id], tags = p.tags || [];
+  if (p.category === 'Infant') return [tags.includes('preterm') ? 'Preterm' : 'Infant'];
+  if (p.category === 'Pediatric') return p.id === 'P023' ? ['Child','Adult'] : ['Child'];
+  if (p.category === 'Adult') return p.id === 'P022' ? ['Child','Adult'] : ['Adult'];
+  return !a ? ['Check'] : a[0] === 'kids' ? ['Infant','Child'] : a[0] === 'birth' || a[0] === 'all' ? ['Infant','Child','Adult'] : ['Child','Adult'];
+}
+function ageBadge(p) {
+  const a = NS_AGE[p.id], g = ageGroups(p);
+  const w = k => k === 'birth' ? t('ag_birth') : k === '1y' ? t('ag_y1') : k.endsWith('y') ? tf('ag_y', { n:k.slice(0,-1) }) : tf('ag_m', { n:k.slice(0,-1) });
+  if (a && ['all','kids','food'].includes(a[0])) return t('ag_' + a[0]);
+  const lead = g[0] === 'Preterm' ? t('ag_Preterm') + (a ? ' · ' : '') : '';
+  if (a) return lead + (a[0] === 'birth' ? t('ag_birth') : a[1] ? tf('ag_range', { a:a[0].slice(0,-1), b:w(a[1]) }) : tf('ag_from', { a:w(a[0]) }));
+  return lead || t(g[0] === 'Check' ? 'ag_Check' : 'ag_' + g[0]);
+}
 function applyProductTags(payload) {
   const byUuid = (payload && payload.tagsByUuid) || {};
   S.tagsByUuid = byUuid;
-  S.products.forEach(p => { p.tags = byUuid[p.productUuid] || []; });
+  S.products.forEach(p => { p.tags = nsTagsOf(p, byUuid[p.productUuid]); });
   // The vocabulary IS the set of tags actually in use — no separate list to
   // drift out of sync with the data.
   const all = new Set();
-  Object.values(byUuid).forEach(list => list.forEach(t => all.add(t)));
+  S.products.forEach(p => p.tags.forEach(t => all.add(t)));
   S.allTags = [...all].sort();
   _searchBlobCache = { src: null, map: null }; // tags are searchable; rebuild
 }
@@ -5723,6 +5794,8 @@ const TAG_LABEL_AR = {
   'low fibre':'منخفض الألياف', 'high minerals':'عالي المعادن',
   'low minerals':'منخفض المعادن', 'high sodium':'عالي الصوديوم',
   'low sodium':'منخفض الصوديوم', 'tube feed':'تغذية أنبوبية',
+  'with fibre':'يحتوي على ألياف', 'dialysis':'غسيل الكلى', 'pre-dialysis':'ما قبل غسيل الكلى', 'malabsorption':'سوء الامتصاص',
+  'wound healing':'التئام الجروح', 'diarrhoea':'الإسهال', 'constipation':'الإمساك',
 };
 function tagLabel(tag) {
   const key = (tag || '').toLowerCase();
@@ -5761,7 +5834,7 @@ function productHasAllTags(p, tags) {
 // rule would make "dm" match "admix".
 const SEARCH_SYNONYMS = {
   // kidney
-  nephro:['renal'], nephrology:['renal'], kidney:['renal'], dialysis:['renal'],
+  nephro:['renal'], nephrology:['renal'], kidney:['renal'], dialysis:['dialysis','renal'],
   ckd:['renal'], renal:['renal'],
   // cow's milk protein allergy
   cma:['allergy'], cmpa:['allergy'], hypoallergenic:['allergy'],
@@ -5869,6 +5942,9 @@ function productMatchReason(p, rawQuery) {
 }
 
 function renderProducts() {
+  // "Check age" is only offered while a product needs it (e.g. a new one).
+  const chk = document.querySelector('#prod-cats [data-cat="Check"]');
+  if (chk) chk.style.display = S.prodCat === 'Check' || (S.products || []).some(p => ageGroups(p).includes('Check')) ? '' : 'none';
   // The calculator's product pickers follow the list; a no-op unless the list
   // itself was replaced (see calcWsProductsChanged).
   try { calcWsProductsChanged(); } catch (e) {}
@@ -5880,7 +5956,7 @@ function renderProducts() {
   // Ledger 14: the NS nutrient tag pill and the category pill are mutually
   // exclusive (see setCat/setProdTag) — at most one of these filters applies.
   if (S.prodTag) list=list.filter(p=>productHasNsTag(p, S.prodTag));
-  else if (S.prodCat!=='All') list=list.filter(p=>p.category===S.prodCat);
+  else if (S.prodCat!=='All') list=list.filter(p=>ageGroups(p).includes(S.prodCat));
   // Discovery tags STACK on whatever the pill above selected, and combine with
   // each other by AND — see productHasAllTags.
   if (S.prodTags.size) list=list.filter(p=>productHasAllTags(p, S.prodTags));
@@ -5985,14 +6061,15 @@ function productSrcHtml(p){
 // carries that axis, so a population tag that survived the filter below is the
 // least informative thing competing for the slot.
 const TAG_INDICATION = new Set(['renal','allergy','metabolic','diabetes','hepatic',
-  'ibd','respiratory','reflux','preterm','gluten free']);
+  'ibd','respiratory','reflux','preterm','gluten free',
+  'dialysis','pre-dialysis','malabsorption','wound healing','diarrhoea','constipation']);
 const TAG_FORM = new Set(['peptide','amino acid','modular','thickener',
   'protein supplement','supplements','tube feed']);
 function tagChipRank(tag){
   if (TAG_INDICATION.has(tag)) return 0;
   if (TAG_FORM.has(tag)) return 1;
   if (CATS.some(c => c.toLowerCase() === tag)) return 4;
-  if (/^(high|low) /.test(tag)) return 3;
+  if (/^(high|low|with) /.test(tag)) return 3;
   return 2;
 }
 function toggleTagChips(id, ev){
@@ -6077,7 +6154,7 @@ function renderStorageRows(list) {
   return list.map(p=>{
     const cfg=STATUS_CFG[p.status||''];
     const bs=p.batchSummary;
-    let sub=`<span class="pi-cat">${escapeHtml(p.category)}</span>`;
+    let sub=`<span class="pi-cat">${escapeHtml(ageBadge(p))}</span>`;
     sub+=listSrcHtml(p);
     if (p.dispenseFirst) sub+=`<span class="df-badge sm">${REFRESH_ICON} Dispense First</span>`;
     if (p.inpatientOnly) sub+=`<span class="io-badge sm">${HOSPITAL_ICON} In-Patient Only</span>`;
@@ -6123,7 +6200,7 @@ function dietitianRowHTML(p) {
     <div class="l-top"><div class="d-name">${escapeHtml(p.name)}</div><span class="sbadge ${cfg.cls}">${cfg.label}</span></div>
     <div class="l-main">
       <div class="d-sub">
-        <span class="pi-cat">${escapeHtml(p.category)}</span>
+        <span class="pi-cat">${escapeHtml(ageBadge(p))}</span>
         ${listSrcHtml(p)}
         ${p.dispenseFirst?`<span class="df-badge">${REFRESH_ICON} Dispense First</span>`:''}
         ${p.inpatientOnly?`<span class="io-badge">${HOSPITAL_ICON} In-Patient Only</span>`:''}
@@ -6132,7 +6209,7 @@ function dietitianRowHTML(p) {
       </div>${listBarHtml(p)}
     </div>
     <div class="l-act">
-    ${hasNut?`<button class="qa-btn ns-info-btn" onclick="event.stopPropagation();openNsDetailForProduct('${p.id}')" title="Formulary details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>`:''}
+    ${hasNut||NS_DETAILS[p.id]?`<button class="qa-btn ns-info-btn" onclick="event.stopPropagation();openNsDetailForProduct('${p.id}')" title="Formulary details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>`:''}
     <button class="pin-star ${pinned?'pinned':''}" onclick="event.stopPropagation();togglePin('${p.id}')">${pinned?STAR_FILLED:STAR_OUTLINE}</button></div>
   </div>`;
 }
@@ -6163,7 +6240,7 @@ function togglePin(id) {
 // only when the product has no clinical tags and category-matching is what ran.
 function altReasonLabel(p) {
   const catTags = new Set(CATS.map(c => c.toLowerCase()));
-  const clinical = (p.tags || []).filter(t => !catTags.has(t));
+  const all = (p.tags || []).filter(t => !catTags.has(t)), use = all.filter(t => !/^(high|low|with) /.test(t)), clinical = use.length ? use : all;
   return clinical.length
     ? tf('alt_sub_tags', { s: clinical.map(tagLabel).join(', ') })
     : tf('alt_sub_cat',  { s: p.category || '' });
@@ -6193,11 +6270,21 @@ function openAlternatives(productId) {
   // is demoted to a tie-breaker, so a paediatric renal feed still outranks an
   // adult one.
   const catTags = new Set(CATS.map(c => c.toLowerCase()));
-  const clinicalOf = x => (x.tags || []).filter(t => !catTags.has(t));
+  // Nutrition tags break ties only through the other tags: "high fat" in common
+  // is no reason to offer Pulmocare in place of a renal feed. Used only when a
+  // product has nothing else to match on.
+  const useOf = x => (x.tags || []).filter(t => !catTags.has(t) && !/^(high|low|with) /.test(t));
+  const clinicalOf = useOf(p).length ? useOf : x => (x.tags || []).filter(t => !catTags.has(t));
+  // Pre-dialysis feeds restrict protein and dialysis feeds replace it: never
+  // offer one for the other.
+  const opposite = { 'dialysis':'pre-dialysis', 'pre-dialysis':'dialysis' };
+  // A food (Schar, low protein crackers) is never a swap for a feed.
+  const isFood = x => x.id === 'P096' || (NS_AGE[x.id] || [])[0] === 'food';
+  const clash = x => isFood(x) !== isFood(p) || (p.tags || []).some(t => opposite[t] && (x.tags || []).includes(opposite[t]));
   const myClinical = clinicalOf(p);
   const shared = x => clinicalOf(x).filter(t => myClinical.indexOf(t) !== -1).length;
   const alts = S.products
-    .filter(x => x.id !== productId && x.status === 'available'
+    .filter(x => x.id !== productId && x.status === 'available' && !clash(x)
               && (myClinical.length ? shared(x) > 0 : x.category === p.category))
     .sort((a,b)=> shared(b) - shared(a)                      // most clinically alike first
               || ((b.category===p.category?1:0)-(a.category===p.category?1:0)) // same population next
@@ -7923,6 +8010,7 @@ const NS_NUTRIENTS = [
 // never scaled, never added together.
 // Left out on purpose: phosphate (the same phosphorus counted another way),
 // salt equivalent (derived from sodium), protein-source split.
+const NS_ABOUT_KEYS_ITEMS = ['about','notfor','howto','ingr'].map(k => ({ k, text:true, area:true }));
 const NS_EXTRAS = [
   { group:'detail', items:[
     { k:'sugars', u:'g' }, { k:'lactose', u:'g' }, { k:'sat', u:'g' }, { k:'mufa', u:'g' }, { k:'pufa', u:'g' },
@@ -7938,6 +8026,7 @@ const NS_EXTRAS = [
     { k:'b5', u:'mg' }, { k:'b6', u:'mg' }, { k:'folate', u:'µg' }, { k:'b12', u:'µg' },
     { k:'biotin', u:'µg' }, { k:'vit_c', u:'mg' } ] },
   { group:'other', items:[ { k:'choline', u:'mg' }, { k:'inositol', u:'mg' }, { k:'carot', u:'mg' }, { k:'water', u:'mL' } ] },
+  { group:'info', props:true, items:NS_ABOUT_KEYS_ITEMS },
   { group:'props', props:true, items:[
     { k:'osmolality', u:'mOsm/kg' }, { k:'osmolarity', u:'mOsm/L' }, { k:'allergens', text:true }, { k:'age', text:true },
     // A "to be reviewed" mark on data entered before anyone checked it against
@@ -7945,6 +8034,79 @@ const NS_EXTRAS = [
     // picked; a supervisor clears it by emptying this field in the editor.
     { k:'review', text:true } ] },
 ];
+// ── Description, "not for", directions and ingredients (owner, 2026-12-24) ──
+// Read from the labels and company sheets, so they travel with the app and work
+// offline. A supervisor's edit is stored in product_nutrition.extras and wins
+// over the text here; an emptied field is stored as '-' and hides it.
+const NS_ABOUT_KEYS = NS_ABOUT_KEYS_ITEMS.map(d => d.k);
+const NS_DETAILS = {
+  P002:{"about":"Calorically dense, balanced formula for oral use. For people with, or at risk of developing, malnutrition. Sole or supplemental source of nutrition. Suitable for lactose intolerance. Gluten free.","notfor":"Galactosaemia.","howto":"1 to 2 servings a day.","ingr":"Water, maltodextrin, hydrolyzed corn starch, sucrose, milk protein isolate, canola oil, sodium and calcium caseinates from milk protein, corn oil, minerals, soy protein isolate, artificial vanilla flavor, artificial vanilla/caramel flavor, soy lecithin (emulsifier), cellulose (stabilizer), vitamins, sodium carboxymethyl cellulose (stabilizer), gellan gum (stabilizer)."},
+  P003:{"about":"High calorie, complete, balanced tube feed, rich in protein, with FOS and CaHMB. For patients with, or at risk of developing, disease related malnutrition. Sole or supplemental source of nutrition.","notfor":"Galactosaemia.","howto":"Tube feed. Maximum 3 bottles a day. Use within 24 hours of opening, refrigerated.","ingr":"Water, maltodextrin, vegetable oil (high oleic sunflower oil, canola oil, MCT oil), sodium caseinate (milk protein), milk protein isolate, fructo-oligosaccharides (FOS), milk protein concentrate, soy protein isolate, minerals (potassium citrate, potassium chloride, sodium citrate, magnesium phosphate dibasic, magnesium carbonate, potassium phosphate dibasic, calcium carbonate, ferrous sulfate, zinc sulfate, manganese sulfate, cupric sulfate, sodium molybdate, chromium chloride, sodium selenate, potassium iodide), CaHMB (calcium β-hydroxy-β-methylbutyrate monohydrate), emulsifier (soy lecithin), soy polysaccharide, oat fiber (cereal), stabilizers (cellulose, sodium carboxymethyl cellulose), choline chloride, flavoring, vitamins (ascorbic acid, vitamin E, niacinamide, calcium pantothenate, pyridoxine hydrochloride, thiamine hydrochloride, riboflavin, vitamin A palmitate, beta carotene, folic acid, phylloquinone, biotin, vitamin D3, cyanocobalamin), taurine, L-carnitine."},
+  P004:{"about":"High protein formulated liquid diet without fibre. For people who may benefit from increased calories and protein. Short or long-term tube feeding, or oral. Supplemental or sole source.","howto":"Tube 10 Fr or larger. Use within 48 hours of opening.","ingr":"Water, corn maltodextrin, sodium caseinate, high oleic safflower oil, calcium caseinate, canola oil, modified coconut and/or palm/palm kernel oils (medium chain triglycerides), soy lecithin, cellulose gel, taurine, L-carnitine, cellulose gum, minerals (potassium citrate, tricalcium phosphate, magnesium phosphate dibasic, potassium chloride, sodium citrate, magnesium chloride, potassium phosphate dibasic, potassium hydroxide, ferrous sulphate, zinc sulphate, manganese sulphate, copper sulphate, chromium chloride, potassium iodide, sodium molybdate, sodium selenate), vitamins (choline chloride, ascorbic acid, DL-alpha-tocopheryl acetate, niacinamide, calcium D-pantothenate, thiamine chloride hydrochloride, riboflavin, pyridoxine hydrochloride, beta-carotene, vitamin A palmitate, folic acid, D-biotin, phylloquinone, vitamin D3, cyanocobalamin)."},
+  P005:{"about":"Complete, balanced, calorically dense, low carbohydrate formula for the dietary management of patients with pulmonary diseases. Oral or tube feeding. Sole or supplemental source of nutrition. Low lactose.","notfor":"Galactosaemia.","howto":"Use within 24 hours of opening, refrigerated.","ingr":"Water, sodium and calcium caseinates (milk), sucrose, canola oil, maltodextrin, medium-chain triglycerides, minerals, corn oil, high oleic safflower oil, soy lecithin (emulsifier), natural and artificial flavors (vanilla, vanillin, caramel), vitamins, taurine, L-carnitine, gellan gum (stabilizer)."},
+  P006:{"about":"Complete renal nutrition, high in calories and protein, for people on dialysis. Designed to improve nutritional status and replace protein lost during dialysis. Low in phosphorus, potassium and sodium, with a slow-digesting, low-GI carbohydrate blend. Oral or tube feeding. Snack, supplement or sole source of nutrition.","notfor":"Galactosaemia.","howto":"Tube 8 Fr or larger. Hang no longer than 8 hours. Use within 24 hours of opening, refrigerated.","ingr":"Water, maltodextrin, vegetable oil (high oleic sunflower oil, canola oil), caseinates (calcium caseinate, magnesium caseinate, sodium caseinate) (milk protein), milk protein isolate, sucrose, glycerin, fructo-oligosaccharides, minerals (potassium citrate, sodium citrate, sodium chloride, calcium citrate, magnesium sulfate, ferrous sulfate, zinc sulfate, cupric sulfate, manganese sulfate, potassium iodide, chromium chloride, sodium molybdate, sodium selenate), soy lecithin (emulsifier), natural and artificial vanilla flavor, choline chloride, cellulose (stabilizer), L-carnitine, vitamins (ascorbic acid, niacinamide, calcium pantothenate, pyridoxine hydrochloride, thiamine hydrochloride, riboflavin, vitamin E, vitamin A palmitate, folic acid, biotin, phylloquinone, vitamin D3, cyanocobalamin), taurine, sodium carboxymethyl cellulose (stabilizer). May contain: magnesium phosphate dibasic."},
+  P007:{"about":"Calorically dense tube feed with a specialised blend of low glycemic carbohydrates (Carbsteady) for enhanced glycemic management. Energy from protein 20%, fat 45%, carbohydrate 35%.","notfor":"Galactosaemia.","ingr":"Water, sodium caseinate, high oleic safflower oil, corn maltodextrin, canola oil, isomaltulose, fructose, soy protein isolate, short-chain fructooligosaccharides, sucromalt, glycerin, milk protein concentrate; less than 0.5% of: soluble corn fiber, oat fiber, potassium citrate, soy lecithin, soy fiber, magnesium phosphate, natural and artificial flavor, calcium carbonate, inositol, calcium citrate, sodium citrate, potassium chloride, ascorbic acid, choline chloride, salt, potassium phosphate, carrageenan, calcium phosphate, L-carnitine, taurine, dl-alpha-tocopheryl acetate, ferrous sulfate, zinc sulfate, niacinamide, calcium pantothenate, manganese sulfate, copper sulfate, thiamine hydrochloride, pyridoxine hydrochloride, riboflavin, vitamin A palmitate, beta-carotene, folic acid, chromium chloride, sodium molybdate, potassium iodide, phylloquinone, sodium selenate, biotin, vitamin D3, and vitamin B12."},
+  P009:{"about":"Complete, balanced nutrition with fibre. 1.5 kcal/ml. Gluten free, suitable for lactose intolerance.","notfor":"Galactosaemia.","ingr":"Water, corn maltodextrin, corn syrup solids, sodium caseinate, canola oil, corn oil, short-chain fructooligosaccharides, soy protein isolate, medium chain triglycerides, calcium caseinate, oat fiber; less than 0.5% of: soy fiber, potassium citrate, calcium phosphate, gum arabic, magnesium phosphate, soy lecithin, sodium citrate, magnesium chloride, cellulose gum, ascorbic acid, choline chloride, potassium chloride, potassium hydroxide, taurine, L-carnitine, dl-alpha-tocopheryl acetate, ferrous sulfate, zinc sulfate, manganese sulfate, niacinamide, copper sulfate, calcium pantothenate, riboflavin, thiamine hydrochloride, vitamin A palmitate, pyridoxine hydrochloride, folic acid, chromium chloride, sodium molybdate, potassium iodide, biotin, phylloquinone, sodium selenate, vitamin D3, and vitamin B12."},
+  P010:{"about":"Complete, balanced, high fat and low carbohydrate liquid nutrition with EPA, GLA and increased antioxidants.","ingr":"Water, vegetable oils (canola, MCT from palm kernel oil, borage), milk proteins, sucrose, maltodextrin, fish oil, minerals (potassium citrate, magnesium chloride, calcium phosphate tribasic, sodium citrate, potassium chloride, potassium phosphate dibasic, sodium chloride, ferrous sulfate, zinc sulfate, manganese sulfate, cupric sulfate, chromium chloride, sodium molybdate, sodium selenate, potassium iodide), emulsifier: soy lecithin, vitamins (C, E, niacinamide, calcium pantothenate, vit. A palmitate, beta carotene, B1, B2, B6, folic acid, biotin, K1, D3, B12), choline chloride, taurine, L-carnitine, stabilizer: E418."},
+  P011:{"about":"Partially hydrolysed, complete, balanced nutrition with sugar and sweetener. For the dietary management of patients with malabsorption. Oral or tube feeding. Sole or supplemental source of nutrition. Gluten free.","notfor":"Galactosaemia.","howto":"Use within 24 hours of opening, refrigerated.","ingr":"Water, maltodextrin, hydrolysed milk proteins, vegetable oils (MCT from palm kernel oil, canola), sucrose, minerals (calcium carbonate, magnesium phosphate dibasic, potassium phosphate dibasic, potassium chloride, sodium citrate, potassium citrate, ferrous sulphate, zinc sulphate, manganese sulphate, cupric sulphate, sodium molybdate, chromium chloride, sodium selenate, potassium iodide), flavouring, emulsifier: E472e, stabilisers (E460, E407, E466), choline chloride, vitamins (C, E, niacinamide, calcium pantothenate, vit. A palmitate, B6, B1, B2, folic acid, K1, biotin, D3, B12), L-carnitine, taurine, sweetener: E955."},
+  P013:{"about":"Nutritionally complete, high energy and protein, liquid peptide based feed. Oral or tube feeding. For patients who are malnourished or at risk of malnutrition, with malabsorption and/or maldigestion. Suitable as a sole source of nutrition. 0.9 g omega-3 per bottle and 52% of total fat as MCT.","notfor":"Cow's milk allergy.","howto":"1000 to 1500 ml a day for complete nutrition, 500 ml or more for partial. Use within 24 hours once spiked, or within 24 hours of opening if recapped and refrigerated. If poured out, use within 6 hours at room temperature. Do not add food or drugs.","ingr":"Water, maltodextrin, hydrolysed whey protein (milk), MCT, vegetable oil (soybean), fish oil, minerals (sodium citrate, potassium citrate, sodium phosphate, magnesium chloride, calcium citrate, sodium chloride, magnesium oxide, potassium chloride, potassium hydroxide, ferrous sulphate, zinc sulfate, manganese sulfate, copper sulfate, sodium fluoride, potassium iodide, chromium chloride, sodium selenate, sodium molybdate), emulsifier (E471, soy lecithin), vitamins (C, E, niacin, pantothenic acid, A, B6, thiamine, riboflavin, folic acid, K, biotin, D)."},
+  P015:{"about":"Nutritionally complete supplement with fibre, high protein and normal energy. For patients who are malnourished or at risk of malnutrition. Oral or tube feeding.","notfor":"Galactosaemia.","howto":"1 to 3 servings a day.","ingr":"Water, milk protein, modified starch, maltodextrin, vegetable oils (rapeseed oil, sunflower oil, MCT oil (coconut oil and palm kernel oil)), fibres (dextrin from maize, inulin, oligofructose (FOS), cellulose), fructose, emulsifiers (soy lecithin, mono and diglyceride of fatty acids), thickeners (sodium carboxymethyl cellulose, microcrystalline cellulose, carrageenan), minerals (potassium chloride, potassium citrate, ferric lactate, zinc sulfate, copper gluconate, manganese sulfate, chromium chloride, sodium molybdate, potassium iodide, sodium selenite, sodium fluoride, calcium carbonate, magnesium hydroxide, magnesium chloride, potassium hydroxide), choline bitartrate, flavours, vitamins (sodium L-ascorbate, beta-carotene, DL-α-tocopheryl acetate, retinyl acetate, nicotinamide, D-biotin, cholecalciferol, folic acid, pyridoxine hydrochloride, thiamine hydrochloride, riboflavin, phytomenadione, cyanocobalamin, calcium D-pantothenate), stabilizers (sodium polyphosphate, disodium phosphate, dipotassium phosphate), sweeteners (acesulfame K, sucralose), enzyme: lactase, acidity regulator: citric acid."},
+  P016:{"about":"Nutritionally complete low-glycemic drink with fibre. For adults who need nutritional support due to glycemic disorders.","notfor":"Galactosaemia.","howto":"1 to 3 servings a day.","ingr":"Water, maltodextrin, vegetable oils (palm olein, coconut, soy, high oleic sunflower), cow's milk protein, partially hydrolyzed whey protein (cow's milk), fructooligosaccharides (FOS), fructose, medium chain triglycerides (MCT) from coconut oil, emulsifier (soy lecithin), stabilizer (E440), calcium carbonate, magnesium phosphate, nature identical vanilla flavour, protein stabilizer (sodium citrate), protein stabilizer (potassium citrate), potassium chloride, calcium chloride, inositol, choline chloride, corn syrup solids, sodium ascorbate, sodium chloride, L-carnitine, natural sweetness enhancer (steviol equivalent 15 mg/kg, maltodextrine (carrier)), ferrous sulfate, taurine, niacinamide, zinc sulfate, retinyl palmitate, DL-alpha tocopheryl acetate, ascorbic acid, antioxidant (ascorbyl palmitate), calcium pantothenate, cupric sulfate, manganese sulfate, pyridoxine hydrochloride, phytomenadione, thiamine hydrochloride, riboflavin, chromium chloride, folic acid, sodium iodide, cyanocobalamin, sodium molybdate, sodium selenite, cholecalciferol, D-biotin."},
+  P019:{"about":"High energy, high protein tube feed with fibre for disease related malnutrition with moderate stress. Nutritionally complete, suitable as a sole source of nutrition. Six types of fibre, 15% of fat as MCT. Gluten and lactose free.","notfor":"Galactosaemia, fibre-free diet.","howto":"Maximum hanging time 24 hours. Use at room temperature.","ingr":"Water, maltodextrin, vegetable oils (sunflower oil, rapeseed oil, MCT oil), whey protein (from cow's milk), cow's milk protein caseinate, dietary fibres (inulin, oligofructose, arabic gum, soy polysaccharides, cellulose, resistant starch), pea protein, soy protein, fish oil, potassium citrate, emulsifier (soy lecithin), magnesium hydrogen phosphate, calcium carbonate, potassium hydroxide, carotenoids (contains soy) (β-carotene, lutein, lycopene), sodium chloride, choline chloride, sodium citrate, potassium chloride, sodium L-ascorbate, dipotassium hydrogen phosphate, ferrous lactate, zinc sulphate, nicotinamide, retinyl acetate, DL-α-tocopheryl acetate, copper gluconate, manganese sulphate, sodium selenite, calcium D-pantothenate, cholecalciferol, chromium chloride, D-biotin, thiamin hydrochloride, pteroylmonoglutamic acid, pyridoxine hydrochloride, riboflavin, potassium iodide, sodium fluoride, sodium molybdate, phytomenadione, cyanocobalamin."},
+  P020:{"about":"Nutritionally complete, high-caloric (2 kcal/ml), high protein (20% of energy) oral nutritional supplement with fibre. High in vitamin D. Clinically free from lactose, gluten free. For patients with or at risk of disease related malnutrition, in particular with increased energy and protein needs or fluid restrictions.","notfor":"Galactosaemia."},
+  P022:{"about":"Casein-based sole source of nutrition for the dietary management of Crohn's disease. Oral or tube feeding. Contains TGF-β2, naturally found in cow's milk.","howto":"250 ml at 1 kcal/ml: 210 ml water + 6 scoops (50 g). At 1.5 kcal/ml: 190 ml water + 9 scoops (75 g). Use within 6 hours, or 24 hours refrigerated.","ingr":"Glucose syrup, casein (milk), sucrose, milk fat, medium chain triglycerides, minerals (magnesium chloride, calcium phosphate, sodium citrate, potassium citrate, potassium hydroxide, calcium carbonate, potassium chloride, manganese sulphate, ferrous sulphate, zinc sulphate, copper sulphate, sodium molybdate, chromium chloride, potassium iodide, sodium selenate), vegetable oil (corn kernel), emulsifier (soy lecithin), vitamins (C, E, niacin, pantothenic acid, B6, B1, A, B2, folic acid, K, biotin, D, B12) and choline bitartrate."},
+  P023:{"about":"Nutritionally complete amino acid based powder with sugars and sweetener. For severe impairment of the GI tract, such as Crohn's disease, short bowel syndrome, intractable malabsorption and bowel fistulae.","howto":"100 g powder made up to 500 ml = 0.85 kcal/ml. Osmotically sensitive: 67 g to 500 ml = 0.57 kcal/ml. 100 g to 427 ml = 1 kcal/ml.","ingr":"Dried glucose syrup, sugar, refined vegetable oils (medium chain triglycerides (palm kernel and/or coconut oil), canola oil, hybrid safflower oil), flavour enhancer (E330), L-lysine L-aspartate, L-glutamine, flavouring, L-leucine, L-phenylalanine, L-arginine, tri sodium citrate, L-proline, calcium phosphate dibasic, L-valine, glycine, L-isoleucine, L-threonine, N-acetyl L-methionine, L-histidine, emulsifiers (E471, E472(e)), L-serine, tripotassium citrate, L-alanine, magnesium acetate, potassium chloride, L-tryptophan, choline bitartrate, dipotassium hydrogen phosphate, L-tyrosine, sodium chloride, calcium chloride, L-cystine, taurine, L-ascorbic acid, stabiliser (E405), L-carnitine, ferrous sulphate, artificial sweetener (sodium saccharin), zinc sulphate, DL-α tocopheryl acetate, M-inositol, nicotinamide, calcium-D-pantothenate, manganese sulphate, colours (E160a(ii), E162), copper sulphate, pyridoxine hydrochloride, thiamin hydrochloride, riboflavin, vitamin A acetate, folic acid, sodium molybdate, chromium chloride, potassium iodide, sodium selenite, vitamin K1, D-biotin, vitamin D3, cyanocobalamin."},
+  P026:{"about":"High protein, high energy food for special medical purposes. 2.4 kcal/ml, 18 g protein and 306 kcal per 125 ml."},
+  P029:{"about":"Nutritionally complete, high calorie (1.5 kcal/ml), high protein drink with fibre and fish oil, high in monounsaturated fatty acids, with a modified low glycaemic index carbohydrate profile. For patients with or at risk of malnutrition, in particular with impaired glucose metabolism.","notfor":"Galactosaemia, acute GI bleeding, ileus, shock.","howto":"Supplement: 2 to 3 bottles a day. Complete nutrition: 5 bottles a day. Use within 24 hours of opening, refrigerated.","ingr":"All flavours: water, milk protein, modified starch, maltodextrin, vegetable oils (rapeseed oil, sunflower oil), fructose, medium chain triglycerides (MCT), flavourings, potassium citrate, fish oil, emulsifiers (E 471, soya lecithins), sodium chloride, choline hydrogen tartrate, acidity regulator (E 524), vit. C, sweeteners (sodium cyclamate, saccharin sodium), magnesium oxide, iron pyrophosphate, zinc sulphate, vit. E, niacin, pantothenic acid, manganese chloride, copper sulphate, vit. B2, vit. B1, vit. B6, sodium fluoride, β-carotene, vit. A, folic acid, chromium chloride, potassium iodide, sodium molybdate, sodium selenite, vit. K1, biotin, vit. D3, vit. B12. (Colour E 150c is only in Praliné and beetroot powder only in Forest Berries.)"},
+  P035:{"about":"Complete, balanced peptide nutrition for oral or tube feeding, with prebiotics, structured lipids, DHA and lutein. For children aged 1 to 13 with malabsorption, maldigestion and other GI conditions. Sole or supplemental source of nutrition. Suitable for lactose intolerance. Gluten free.","notfor":"Galactosaemia.","howto":"Use within 48 hours of opening, refrigerated.","ingr":"Water, corn maltodextrin, sugar, whey protein hydrolysate, structured lipid (interesterified canola oil and medium chain triglycerides), medium chain triglycerides, hydrolyzed sodium caseinate; less than 0.5% of: vitamins and minerals, short-chain fructooligosaccharides, soy oil, natural and artificial flavor, cellulose gel, soy lecithin, tuna oil, carrageenan, cellulose gum, inositol, taurine, sucralose, acesulfame potassium, L-carnitine and lutein. Vitamins and minerals: calcium phosphate, potassium citrate, potassium chloride, magnesium phosphate, ascorbic acid, choline chloride, sodium citrate, potassium hydroxide, ferrous sulfate, zinc sulfate, dl-alpha-tocopheryl acetate, niacinamide, calcium pantothenate, manganese sulfate, thiamine hydrochloride, pyridoxine hydrochloride, riboflavin, copper sulfate, vitamin A palmitate, folic acid, chromium chloride, biotin, potassium iodide, sodium selenate, sodium molybdate, phylloquinone, vitamin D3, vitamin B12."},
+  P036:{"about":"Complete, balanced peptide nutrition for oral or tube feeding, with prebiotics, DHA and lutein.","notfor":"Galactosaemia.","ingr":"Water, corn maltodextrin, structured lipid (interesterified canola oil and medium chain triglycerides), whey protein hydrolysate, hydrolyzed sodium caseinate, medium chain triglycerides, short-chain fructooligosaccharides; less than 0.5% of: vitamins and minerals, soy oil, artificial flavor, cellulose gel, soy lecithin, tuna oil, inositol, taurine, cellulose gum, acesulfame potassium, sucralose, L-carnitine and lutein. (The separate vitamin and mineral list is not fully read.)"},
+  P048:{"about":"Ready to feed formula for infants with low birth weight and prematurity, from birth up to 6 months. Hospital use only, under medical supervision.","ingr":"Skimmed cow's milk, demineralized whey (from cow's milk), vegetable oils (sunflower oil, palm oil palmitate (rich in Sn-2), coconut oil, low erucic rapeseed oil, medium chain triglycerides, high oleic sunflower oil), maltodextrin, starch corn, starch corn high amylose, concentrated milk mineral, fish oil from tuna fish, emulsifier (lecithin soy), arachidonic acid from Mortierella alpina, acidity regulator (citric acid), taurine, L-carnitine, antioxidants (L-ascorbyl palmitate, mixed tocopherol concentrate). Vitamins: vitamin C, choline chloride, inositol, vitamin E, niacin, pantothenic acid, vitamin A, vitamin B1, vitamin B6, folic acid, vitamin K, vitamin B2, biotin, vitamin D, vitamin B12. Minerals: sodium citrate, calcium glycerophosphate, calcium chloride, potassium citrate, potassium phosphate, calcium carbonate, magnesium oxide, ferrous sulfate, zinc sulfate, copper sulfate, potassium iodide, sodium selenite, magnesium sulfate."},
+  P055:{"about":"Ready to feed infant formula from birth to 6 months, with Optipro protein, 5 HMOs, DHA and ARA. Hospital use only.","ingr":"Water, skimmed milk (from cow's milk), lactose, non-hydrogenated vegetable oils, demineralized whey (from cow's milk), 2'-fucosyllactose, emulsifier (soy lecithin), arachidonic acid (from Mortierella alpina oil), lacto-N-tetraose, docosahexaenoic acid (from Schizochytrium species), L-phenylalanine, 6'-sialyllactose, difucosyllactose, 3'-sialyllactose, acidity regulator (citric acid), taurine, L-histidine, nucleotides (cytidine-5'-monophosphate, disodium uridine-5'-monophosphate, adenosine-5'-monophosphate, disodium guanosine-5'-monophosphate), antioxidants (mixed tocopherol concentrate, L-ascorbyl palmitate), L-carnitine. Vitamins: choline, vitamin C, inositol, pantothenic acid, niacin, vitamin E, vitamin B2, vitamin B1, vitamin A, vitamin B6, folic acid, vitamin K, biotin, vitamin D, vitamin B12. Minerals: potassium chloride, calcium citrate, potassium citrate, magnesium chloride, sodium chloride, potassium phosphate, ferrous sulfate, zinc sulfate, copper sulfate, manganese sulfate, potassium iodide, sodium selenate."},
+  P059:{"about":"Ready to feed infant formula from birth to 6 months, with partially broken down milk protein, 6 HMOs, DHA and 100% lactose as carbohydrate. Hospital use only.","ingr":"Water, lactose, non-hydrogenated vegetable oils, protein whey isolate (from cow's milk), protein whey concentrate (from cow's milk), 2'-fucosyllactose, acidity regulator (citric acid), arachidonic acid (from Mortierella alpina), docosahexaenoic acid (from Schizochytrium oil), lacto-N-tetraose, L-arginine, 3-fucosyllactose, L-phenylalanine, 6'-sialyllactose, L-histidine, difucosyllactose, 3'-sialyllactose, taurine, nucleotides (cytidine-5'-monophosphate, disodium uridine-5'-monophosphate, adenosine-5'-monophosphate, disodium guanosine-5'-monophosphate), L-carnitine, antioxidants (mixed tocopherol concentrate, L-ascorbyl palmitate). Vitamins: choline, vitamin C, inositol, pantothenic acid, niacin, vitamin E, vitamin B2, vitamin B1, vitamin A, vitamin B6, folic acid, vitamin K, biotin, vitamin D, vitamin B12. Minerals: calcium glycerophosphate, potassium citrate, calcium citrate, sodium citrate, magnesium chloride, potassium phosphate, calcium chloride, sodium chloride, ferrous sulfate, zinc sulfate, copper sulfate, manganese sulfate, potassium iodide, sodium selenate."},
+  P061:{"about":"Human milk fortifier for premature and low birth weight infants fed mother's or donor milk. Partially hydrolysed 100% whey protein, fish oil, vitamins and minerals including iron.","ingr":"Enzymatically hydrolysed whey protein (milk), maltodextrin, medium chain triglycerides, minerals (calcium glycerophosphate, calcium phosphate, magnesium chloride, calcium chloride, sodium citrate, sodium chloride, ferrous sulphate, zinc sulphate, copper sulphate, potassium iodide, manganese sulphate, sodium selenite), vegetable oil, glucose syrup, vitamins (sodium ascorbate, dl-alpha tocopheryl acetate, niacinamide, calcium pantothenate, retinyl acetate, riboflavin, thiamine mononitrate, pyridoxine hydrochloride, folic acid, phylloquinone, cholecalciferol, biotin, cyanocobalamine), fish oil, choline bitartrate, acidity regulator (citric acid), inositol, L-carnitine, taurine, antioxidant (mixed tocopherols concentrate)."},
+  P065:{"about":"Thickened infant formula from birth to 12 months to reduce regurgitation, with a starch blend, Optipro protein and L. reuteri probiotic. Fortified with iron.","ingr":"Skimmed cow's milk, lactose, vegetable oils (palm olein, low erucic acid rapeseed oil, coconut oil, sunflower oil), whey protein concentrate, potato starch, corn starch, emulsifier (soy lecithin), L-phenylalanine, taurine, L-histidine, inositol, antioxidant (L-ascorbyl palmitate), L. reuteri culture (DSM 17938), L-carnitine. Minerals: calcium citrate, potassium citrate, magnesium chloride, sodium chloride, calcium phosphate, ferrous sulfate, zinc sulfate, sodium citrate, copper sulfate, potassium iodide, manganese sulfate, sodium selenate. Vitamins: vitamin C, inositol, vitamin E, niacin, pantothenic acid, vitamin A, vitamin B1, vitamin B6, vitamin B2, vitamin D, vitamin K, folic acid, vitamin B12, biotin."},
+  P071:{"about":"Unflavoured powdered carbohydrate energy supplement, made from hydrolysed corn starch (a glucose polymer of about five glucose units). For disease related malnutrition or any condition where extra energy from carbohydrate is needed. Not a sole source of nutrition. Suitable from birth.","notfor":"Use as the only source of nutrition. Caution in diabetes.","howto":"75 g in 150 ml water, or stir into food and drinks. Use within 2 hours. Use tin within 1 month of opening.","ingr":"Dried glucose syrup."},
+  P074:{"about":"Neutral tasting carbohydrate and fat powder that can be mixed into normal foods, drinks or infant formula where extra calories are needed.","howto":"Standard dilution 75 g in 150 ml water. Use within 2 hours. Infant formula: start 1.2 g per 100 ml, raise by 1.2 g daily as tolerated, use immediately.","ingr":"Dried glucose syrup, medium chain triglycerides (palm kernel and/or coconut oil), safflower oil, canola oil, emulsifier (E472c)."},
+  P092:{"about":"Nutritionally complete, high-caloric (2 kcal/ml) oral nutritional supplement and tube feed, with fibre and fish oil. Reduced protein (6% of energy) and electrolytes. Carbohydrate modified with starch and isomaltulose. Clinically free from lactose, gluten free. For patients with or at risk of malnutrition, in particular with chronic kidney disease or non-catabolic forms of acute kidney injury. Pack is marked predialysis. Suitable as a sole source of nutrition.","notfor":"Galactosaemia.","howto":"Supplement: 2 to 3 bottles a day. Complete nutrition: 5 or more bottles a day. Tube: do not mix with drugs. Use within 24 hours of opening.","ingr":"Water, maltodextrin, isomaltulose (a source of glucose and fructose), vegetable oils (rapeseed oil, sunflower oil), tapioca dextrin, milk protein, medium chain triglycerides (MCT), emulsifiers (E 471, soya lecithins), flavouring, sodium citrate, fish oil (with soya lecithins), choline hydrogen tartrate, potassium chloride, potassium citrate, vit. C, magnesium oxide, myo-inositol, taurine, acidity regulator (E 524), L-carnitine, iron pyrophosphate, zinc sulphate, niacin, pantothenic acid, manganese chloride, vit. E, vit. B6, sodium fluoride, copper sulphate, vit. B2, vit. B1, β-carotene, folic acid, vit. A, sodium selenite, biotin, potassium iodide, sodium molybdate, vit. K1, chromium chloride, vit. B12, vit. D3."},
+  P093:{"about":"High energy, low electrolyte nutritional supplement for the dietary management of renal failure requiring dialysis. Gluten free. Not a sole source of nutrition.","notfor":"Use as the only source of nutrition.","howto":"Adults: 1 to 3 bottles a day. Over 3 years: dose set by doctor. Use within 24 hours of opening, refrigerated.","ingr":"Water, maltodextrin, vegetable oils (high oleic sunflower oil, rapeseed oil, sunflower oil), bovine milk β-lactoglobulin, fructose, flavouring, colours (carmine, curcumin), choline citrate, potassium hydroxide, sodium citrate, taurine, L-carnitine, sodium L-ascorbate, sodium hydroxide, ferrous lactate, zinc sulphate, carotenoids (contains soy) (β-carotene, lutein, lycopene oleoresin from tomatoes), copper gluconate, calcium D-pantothenate, pyridoxine hydrochloride, nicotinamide, manganese sulphate, DL-α tocopheryl acetate, thiamin hydrochloride, sodium fluoride, riboflavin, pteroylmonoglutamic acid, chromium chloride, sodium molybdate, potassium iodide, sodium selenite, D-biotin, phytomenadione, cyanocobalamin."},
+  P099:{"about":"Powder to thicken cold and hot drinks, for patients with swallowing difficulties (dysphagia). Changes the texture without affecting taste or colour. Gluten free.","notfor":"Use as the only source of nutrition. Oral use only.","howto":"1 spoon = nectar, 2 spoons = honey, 3 spoons = pudding. Drink volume and IDDSI levels are not confirmed: check the tin.","ingr":"Maltodextrin, xanthan gum, potassium chloride (potassium source)."},
+  P100:{"about":"Thickening powder for the dietary management of patients with swallowing difficulties (dysphagia). Oral use only.","notfor":"Use as the only source of nutrition. Oral use only.","howto":"Per 200 ml: 1 scoop = IDDSI 1, 2 scoops = IDDSI 2, 4 scoops = IDDSI 3, 6 scoops = IDDSI 4. Use tin within 8 weeks of opening.","ingr":"Maltodextrin, xanthan gum, potassium chloride."},
+  P101:{"about":"Instant whey protein powder supplement. For patients with or at risk of malnutrition, in particular with increased protein needs. Clinically free from lactose, gluten free and fibre free.","notfor":"Galactosaemia.","howto":"2 to 2.5 scoops (12 to 15 g) in 150 ml liquid or 150 g food, 2 to 3 times a day. Do not boil. Use tin within 2 months of opening.","ingr":"Whey protein (from milk), emulsifier (soya lecithins)."},
+  P102:{"about":"Milk protein powder to increase the protein intake of patients who are protein depleted or at risk: disease related malnutrition, hypoproteinaemia, burns, trauma, pre or post-surgery, elderly, cancer. Not a sole source of nutrition.","notfor":"Galactosaemia, cow's milk allergy, protein-restricted diet.","howto":"Mix to a paste with a little water, then add to food or drink. Discard after 24 hours. Use tin within 1 month of opening.","ingr":"Concentrated cow's milk protein, emulsifier (soy lecithin)."},
+  P104:{"about":"For acute and chronic wounds. Formulated for the nutritional management of pressure injuries and surgical wounds. 10 g whey protein, 7 g arginine and 7 g glutamine per sachet, with prebiotic. Gluten free, low in lactose.","notfor":"Risk of dehydration, compromised renal function, liver disease.","howto":"Oral: 1 sachet in 240 ml water or juice, not hot drinks. Tube: 1 sachet in 120 ml water, flush with 30 ml before and after. With tube feed: no. Give alone, flush before and after.","ingr":"Whey protein concentrate, L-arginine, L-glutamine, orange juice powder, fructose, citric acid, Bimuno (galactooligosaccharide, lactose, glucose, galactose), orange flavor, calcium ascorbate, sucralose, zinc sulfate, copper gluconate, Yellow 6."},
+  P106:{"about":"Liquid protein designed for tube feeding, to help meet protein needs in enterally fed patients. 11 g protein and 40 kcal per 45 ml. Halal certified. Gluten and lactose free.","howto":"Tube: give by syringe undiluted, flush with 30 ml water before and after. Suitable for NG, G and J-tubes. With tube feed: no. Give alone, flush before and after.","ingr":"Water, bovine collagen hydrolyzate, malic acid, phosphoric acid, L-leucine, natural flavor, L-lysine, L-phenylalanine, L-methionine, L-isoleucine, L-histidine, L-valine, L-threonine, L-tryptophan, potassium sorbate and sodium benzoate (preservatives)."},
+  P107:{"about":"For diarrhoea and loose stools associated with flu, antibiotics, tube feeding, oncology treatment or C. diff. With Bimuno prebiotic. Gluten free, low in lactose.","notfor":"Latex fruit syndrome.","howto":"1 sachet in 120 ml water or juice, up to 3 times a day, no more than 2 sachets at once. Maximum 6 sachets a day. Tube 14 Fr or larger, flush with 30 ml before and after. With tube feed: no. Give alone, flush before and after.","ingr":"Banana flakes, Bimuno (galactooligosaccharides, lactose, glucose, galactose)."},
+  P108:{"about":"Clear liquid fibre with FOS for the nutritional management of bowel irregularity and constipation. 12 g fibre per 30 ml. Gluten and lactose free.","howto":"Oral: take directly or mix into foods or liquids. Tube: dilute 1 sachet with 30 ml water, flush with 30 ml before and after. With tube feed: yes. Flush before and after.","ingr":"Water, polydextrose, fructooligosaccharides (FOS), glycerin, citric acid, potassium sorbate (preservative)."},
+  P110:{"about":"Tropical flavoured powder with essential amino acids, carbohydrate, vitamins, minerals, trace elements and DHA, with sugar and sweeteners. For urea cycle disorders and other disorders of protein metabolism where essential amino acids are indicated.","notfor":"Anyone without a urea cycle disorder or other disorder of protein metabolism needing essential amino acids. Milk allergy. Use as the only source of nutrition.","howto":"Make up 1 sachet with cold water to 100 ml. Use at once, or within 4 hours at room temperature, 24 hours refrigerated.","ingr":"Sucrose, L-leucine, L-lysine acetate, L-valine, L-isoleucine, tricalcium phosphate, L-threonine, L-tyrosine, acidity regulator (E296), thickeners (E1422, E415), magnesium gluconate, refined tuna oil (fish), magnesium hydrogen phosphate, flavouring, L-phenylalanine, L-methionine, choline bitartrate, L-histidine, L-cystine, L-tryptophan, sodium ascorbate, emulsifier (soya lecithin), L-carnitine L-tartrate, zinc gluconate, dipotassium phosphate, ferrous sulphate, DL-alpha-tocopheryl acetate, artificial sweeteners (acesulfame K, sucralose), L-ascorbic acid, sodium selenite, copper gluconate, vitamin D3 (cholecalciferol), manganese gluconate, niacinamide, retinyl acetate, calcium-D pantothenate, chromium chloride, vitamin B12 (cyanocobalamin), biotin, pyridoxine hydrochloride, potassium iodide, folic acid, thiamin hydrochloride, riboflavin, sodium molybdate, vitamin K1 (phylloquinone)."},
+  P111:{"about":"For the dietary management of inborn errors of amino acid metabolism. 2000 mg L-arginine per 4 g sachet. Only for proven inborn errors, under strict medical supervision.","notfor":"Anyone without a proven inborn error of amino acid metabolism.","ingr":"Maltodextrin, L-arginine."},
+  P112:{"about":"For the dietary management of inborn errors of amino acid metabolism. 500 mg L-arginine per 4 g sachet. Only for proven inborn errors, under strict medical supervision.","notfor":"Anyone without a proven inborn error of amino acid metabolism.","ingr":"Dried glucose syrup, L-arginine."},
+  P113:{"about":"For the dietary management of inborn errors of amino acid metabolism. 1000 mg L-citrulline per 4 g sachet. Only for proven inborn errors, under strict medical supervision.","notfor":"Anyone without a proven inborn error of amino acid metabolism.","ingr":"Dried glucose syrup, L-citrulline."},
+  P114:{"about":"For the dietary management of inborn errors of amino acid metabolism. 50 mg L-isoleucine per 4 g sachet. Only for proven inborn errors, under strict medical supervision.","notfor":"Anyone without a proven inborn error of amino acid metabolism.","ingr":"Dried glucose syrup, L-isoleucine."},
+  P115:{"about":"For the dietary management of inborn errors of amino acid metabolism. 50 mg L-valine per 4 g sachet. Only for proven inborn errors, under strict medical supervision.","notfor":"Anyone without a proven inborn error of amino acid metabolism.","ingr":"Dried glucose syrup, L-valine."},
+  P122:{"about":"Whey protein powder of high biological value for patients with protein-energy malnutrition who cannot meet protein needs through normal diet. Oral or tube feeding. Can be added to foods and drinks.","howto":"Oral: add 1 sachet to food or drink, do not boil. Tube: 1 sachet in 120 to 240 ml water, flush with 30 to 60 ml after.","ingr":"Whey proteins (from cows), emulsifier: soy lecithin."},
+  P123:{"about":"High energy, nutritionally complete, fibre containing supplement for children from 1 year onwards. For disease related malnutrition and growth failure. Gluten and lactose free. Suitable as a sole source of nutrition from 1 year.","notfor":"Galactosaemia. Caution above 4 bottles a day in young children (fibre)","howto":"Use within 24 hours of opening, refrigerated.","ingr":"Water, maltodextrin, glucose syrup, vegetable oils (rapeseed oil, sunflower oil), cow's milk protein caseinate, sugar, dietary fibres (soy polysaccharides, inulin, oligofructose, resistant starch, arabic gum, cellulose), emulsifier (soy lecithin), potassium citrate, tri calcium phosphate, magnesium chloride, flavouring (contains cow's milk), dipotassium hydrogen phosphate, calcium chloride, choline chloride, carotenoids (contains soy) (β-carotene, lutein, lycopene oleoresin from tomatoes), sodium L-ascorbate, potassium chloride, potassium hydroxide, taurine, ferrous lactate, zinc sulphate, L-carnitine, nicotinamide, copper gluconate, retinyl acetate, sodium selenite, manganese sulphate, cholecalciferol, D-biotin, calcium D-pantothenate, DL-α-tocopheryl acetate, thiamin hydrochloride, chromium chloride, riboflavin, pyridoxine hydrochloride, pteroylmonoglutamic acid, sodium fluoride, potassium iodide, sodium molybdate, cyanocobalamin, phytomenadione."},
+  P126:{"about":"Nutritionally complete, normal energy and normal protein drink. For patients who are malnourished or at risk of malnutrition. Sole source or supplement.","notfor":"Galactosaemia.","howto":"1 to 3 servings a day.","ingr":"Water, maltodextrin, cow's milk protein, vegetable oils (palm olein, coconut, soy, high oleic sunflower), partially hydrolyzed whey protein (cow's milk), sucrose, medium chain triglycerides (MCT) from coconut oil, emulsifier (soy lecithin), protein stabilizer (potassium citrate), calcium carbonate, protein stabilizer (sodium citrate), magnesium phosphate, nature identical vanilla flavour, potassium chloride, choline chloride, calcium chloride, corn syrup solids, sodium chloride, sodium ascorbate, natural sweetness enhancer (steviol equivalent 15 mg/kg, maltodextrine (carrier)), ferrous sulfate, taurine, zinc sulfate, niacinamide, retinyl palmitate, DL-alpha tocopheryl acetate, ascorbic acid, antioxidant (ascorbyl palmitate), calcium pantothenate, cupric sulfate, manganese sulfate, pyridoxine hydrochloride, phytomenadione, thiamine hydrochloride, riboflavin, chromium chloride, folic acid, cyanocobalamin, sodium iodide, sodium selenite, sodium molybdate, cholecalciferol, D-biotin."},
+  P127:{"about":"High energy, nutritionally complete supplement for children from 1 year onwards. For disease related malnutrition and growth failure. Gluten and lactose free. Suitable as a sole source of nutrition from 1 year.","notfor":"Galactosaemia.","howto":"Use within 24 hours of opening, refrigerated.","ingr":"Water, maltodextrin, glucose syrup, vegetable oils (rapeseed oil, sunflower oil), cow's milk protein caseinate, sugar, emulsifier (soy lecithin), potassium citrate, tri calcium phosphate, magnesium chloride, flavouring (contains cow's milk), dipotassium hydrogen phosphate, calcium chloride, choline chloride, carotenoids (contains soy) (β-carotene, lutein, lycopene oleoresin from tomatoes), sodium L-ascorbate, potassium chloride, potassium hydroxide, taurine, ferrous lactate, zinc sulphate, L-carnitine, nicotinamide, copper gluconate, retinyl acetate, sodium selenite, manganese sulphate, cholecalciferol, D-biotin, calcium D-pantothenate, DL-α-tocopheryl acetate, thiamin hydrochloride, chromium chloride, riboflavin, pyridoxine hydrochloride, pteroylmonoglutamic acid, sodium fluoride, potassium iodide, sodium molybdate, cyanocobalamin, phytomenadione."},
+  P128:{"about":"Complete, balanced nutrition. Food for special dietary uses. Supplemental source of nutrition, or sole source on a healthcare provider's advice.","howto":"2 servings a day. Use within 48 hours of opening, refrigerated.","ingr":"Water, hydrolyzed corn starch, caseinates (sodium and calcium caseinate) from cow's milk, sucrose, vegetable oils (rapeseed oil, high oleic sunflower oil, corn oil), minerals, soy protein isolate, flavoring (artificial vanilla flavor, artificial vanilla/caramel flavor), stabilizers (cellulose, sodium carboxymethyl cellulose, gellan gum), soy lecithin (emulsifier), choline chloride, vitamins."},
+  P130:{"about":"Unflavoured emulsion of about 50% MCT oil and 50% water, nutritionally incomplete. For conditions where fat absorption or LCT metabolism is impaired and a high MCT intake is indicated. Can be used in the MCT ketogenic diet.","notfor":"Use as the only source of nutrition.","howto":"Introduce slowly, large intakes may cause vomiting or diarrhoea. Use within 14 days of opening, refrigerated. Can be added to tube and sip feeds.","ingr":"Refined vegetable oil (medium chain triglycerides (coconut and/or palm oil)), water, emulsifiers (E472c, E471), acidity regulator (citric acid)."}
+};
+function nsAbout(p, nut) {
+  const base = (p && NS_DETAILS[p.id]) || {}, ex = (nut && nut.extras) || {}, out = {};
+  NS_ABOUT_KEYS.forEach(k => { const v = ex[k] !== undefined && ex[k] !== null && ex[k] !== '' ? String(ex[k]) : base[k]; if (v && v !== '-') out[k] = v; });
+  // Some allergen texts carry the "not for" as well: say it once.
+  if (ex.allergens) out.allergens = out.notfor ? String(ex.allergens).replace(/\.?\s*Not (suitable )?for [^.]*\.?$/i, '') : String(ex.allergens);
+  if (ex.age) out.age = String(ex.age);
+  return out;
+}
+const NS_ALLERGEN_RE = /\b(milk|casein\w*|whey|soya?|soybean|fish|tuna|wheat|oat)\b/gi;
+function nsAboutHtml(p, nut, part) {
+  const a = nsAbout(p, nut), line = (k, v) => `<div><b>${escapeHtml(t('nx_' + k))}:</b> <span dir="auto">${escapeHtml(v)}</span></div>`;
+  const chips = [...(p.tags || [])].filter(x => !CATS.some(c => c.toLowerCase() === x)).sort((x,y) => tagChipRank(x) - tagChipRank(y) || x.localeCompare(y));
+  if (part === 'top') return `<div class="ptags" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px"><span class="pi-cat">${escapeHtml(ageBadge(p))}</span>${chips.map(x => `<span class="ptag">${escapeHtml(tagLabel(x))}</span>`).join('')}</div><div class="nd-warn">${line('allergens', a.allergens || t('nd_no_allergen'))}${a.age ? line('age', a.age) : ''}${a.notfor ? line('notfor', a.notfor) : ''}</div>`
+    + (a.about ? `<div class="nd-h">${escapeHtml(t('nx_about'))}</div><p class="nd-p" dir="auto">${escapeHtml(a.about)}</p>` : '')
+    + (a.howto ? `<div class="nd-h">${escapeHtml(t('nx_howto'))}</div><p class="nd-p" dir="auto">${escapeHtml(a.howto)}</p>` : '');
+  return a.ingr ? `<details class="nd-fold"><summary>${escapeHtml(t('nx_ingr'))}</summary><p class="nd-p" dir="auto">${escapeHtml(a.ingr).replace(NS_ALLERGEN_RE, '<b>$1</b>')}</p></details>` : '';
+}
 // The ones that scale with the amount given (everything but props).
 const NS_EXTRA_SCALED = NS_EXTRAS.filter(g => !g.props).flatMap(g => g.items.map(i => Object.assign({ group: g.group }, i)));
 // Micronutrients come in very different sizes (copper 0.23 mg, choline
@@ -8239,7 +8401,7 @@ function calcPickRowHtml(p, selected) {
   const pick = `calcPickChoose(decodeURIComponent('${encodeURIComponent(p.id)}'))`;
   return `<div class="ws-pick-row${selected ? ' sel' : ''}" role="button" tabindex="0" onclick="${pick}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${pick}}">
     <span class="ws-pick-top"><span class="ws-pick-name">${escapeHtml(p.name)}</span><span class="sbadge ${cfg.cls}">${escapeHtml(cfg.label)}</span></span>
-    <span class="ws-pick-sub"><span class="pi-cat">${escapeHtml(p.category || '')}</span> <span dir="auto">${escapeHtml(calcPickInfo(p))}</span></span>
+    <span class="ws-pick-sub"><span class="pi-cat">${escapeHtml(ageBadge(p))}</span> <span dir="auto">${escapeHtml(calcPickInfo(p))}</span></span>
     ${productTagsHtml(p)}
   </div>`;
 }
@@ -8682,8 +8844,8 @@ function calcWsProductInfoHtml(p, n, ctx) {
   // Allergens and age limits change the prescribing decision, so they sit on
   // the product line itself, where the choice is made.
   const exm = (n && n.extras) || {};
-  const meta = [exm.allergens ? `<b>${escapeHtml(t('nx_allergens'))}:</b> ${escapeHtml(String(exm.allergens))}` : '',
-                exm.age ? `<b>${escapeHtml(t('nx_age'))}:</b> ${escapeHtml(String(exm.age))}` : ''].filter(Boolean);
+  const ab = nsAbout(p, n);
+  const meta = ['allergens','age','notfor'].filter(k => ab[k]).map(k => `<b>${escapeHtml(t('nx_' + k))}:</b> ${escapeHtml(ab[k])}`);
   if (meta.length) html += `<div class="ws-meta">${meta.join('<br>')}</div>`;
   if (!n) html += `<div class="ws-warn">${escapeHtml(t(ctx === 'feed' ? 'ws_no_data' : 'ws_no_data_line'))}</div>`;
   if (exm.review) html += `<div class="ws-warn">${ALERT_TRI_ICON} ${escapeHtml(tf('ws_review_warn', { s: String(exm.review) }))}</div>`;
@@ -9525,7 +9687,7 @@ function buildDiscoveryTagPills() {
   // Base list = everything the NON-tag filters allow, so counts reflect reality.
   let base = S.products;
   if (S.prodTag) base = base.filter(p => productHasNsTag(p, S.prodTag));
-  else if (S.prodCat !== 'All') base = base.filter(p => p.category === S.prodCat);
+  else if (S.prodCat !== 'All') base = base.filter(p => ageGroups(p).includes(S.prodCat));
   const q = (el('prod-search')?.value || '');
   if (q) base = base.filter(p => productMatchesQuery(p, q));
 
@@ -9543,7 +9705,7 @@ function buildDiscoveryTagPills() {
   //    "Hepatic 1" filter to a single item — that is not browsing, and each
   //    costs a row of vertical space on the phone this is used on. They remain
   //    fully searchable; typing "ibd" still finds Modulen.
-  const catTags = new Set(CATS.map(c => c.toLowerCase()));
+  const catTags = new Set(CATS.map(c => c.toLowerCase()).concat('preterm'));   // preterm is an age pill now
   // 3. NO PILL for a tag whose axis an NS emphasis pill already covers. Both of
   //    these are now re-seeded FROM product_nutrition.emph_* — the same data the
   //    "High Energy" / "High Fibre" pills are derived from — so a pill here
@@ -9562,7 +9724,9 @@ function buildDiscoveryTagPills() {
   const totalFor = tag => S.products.filter(p => (p.tags||[]).indexOf(tag) !== -1).length;
   const vocab = S.allTags
     .filter(tag => !catTags.has(tag) && !nsMirrored.has(tag))
-    .filter(tag => S.prodTags.has(tag) || totalFor(tag) >= MIN_FOR_PILL);
+    .filter(tag => S.prodTags.has(tag) || totalFor(tag) >= (TAG_INDICATION.has(tag) ? 1 : MIN_FOR_PILL))
+    // What it is for comes first, then the kind of product, then nutrition.
+    .sort((a,b) => tagChipRank(a) - tagChipRank(b) || a.localeCompare(b));
   // 4. COLLAPSED, the row shows only the tags that are actually ON. The
   //    disclosure exists to buy back vertical space on the phone, but a filter
   //    the user cannot see is how a list "shows empty with no error" — so the
@@ -9722,8 +9886,8 @@ function nsDetailBody(nut, isFallback) {
 // Every stated extra, by group, values verbatim (a "<20" stays "<20").
 function nsExtrasDetailHtml(nut) {
   const ex = (nut && nut.extras) || {};
-  return NS_EXTRAS.map(g => {
-    const rows = g.items.filter(d => ex[d.k] !== undefined && ex[d.k] !== null && ex[d.k] !== '')
+  return NS_EXTRAS.filter(g => g.group !== 'info').map(g => {
+    const rows = g.items.filter(d => d.k !== 'allergens' && d.k !== 'age' && ex[d.k] !== undefined && ex[d.k] !== null && ex[d.k] !== '')
       .map(d => nsDetailRow(escapeHtml(t('nx_' + d.k)) + (d.u ? ` <span style="color:var(--text3b)">(${escapeHtml(d.u)})</span>` : ''),
                             d.text ? `<span style="font-size:.8125rem;font-weight:700;line-height:1.4">${escapeHtml(String(ex[d.k]))}</span>`
                                    : escapeHtml(String(ex[d.k]))));
@@ -9738,6 +9902,7 @@ function nsExtrasDetailHtml(nut) {
 // dropped automatically since p.nutrition exists.
 function openNsReadOnly(p, nut) {
   const isFallback = !p.nutrition;
+  const edit = S.isSupervisor ? `<button class="btn-submit" style="margin-top:12px" onclick="openNsEditForm(S.products.find(x=>x.id==='${p.id}'), getProductNutrition(S.products.find(x=>x.id==='${p.id}')))">${t('nd_edit')}</button>` : '';
   const formLbl = nut.form==='Powder' ? t('calc_form_powder') : t('calc_form_liquid');
   const basis = nut.form==='Powder' ? 'per 100 g' : 'per 100 mL';
   el('ns-sheet').innerHTML = `
@@ -9745,9 +9910,13 @@ function openNsReadOnly(p, nut) {
       <div class="sheet-panel">
         <div class="sheet-handle"></div>
         <div class="sheet-title">${escapeHtml(p.name)}</div>
-        <div class="sheet-sub">${formLbl} · ${basis}</div>
+        <div class="sheet-sub">${escapeHtml(p.manufacturer || '')}</div>
+        ${nsAboutHtml(p, nut, 'top')}
+        <div class="nd-h">${t('nd_nutrition')} <span class="nx-u" style="font-weight:400;color:var(--text2)">${formLbl} · ${basis}</span></div>
         ${nsDetailBody(nut, isFallback)}
+        ${nsAboutHtml(p, nut, 'ingr')}
         ${isFallback ? `<div class="sheet-sub" style="margin-top:10px;margin-bottom:0">${t('calc_detail_source')}</div>` : ''}
+        ${edit}
         <button class="btn-submit" style="margin-top:12px" onclick="closeNsDetail()">${t('btn_close')}</button>
       </div>
     </div>`;
@@ -9841,7 +10010,7 @@ function openNsEditForm(p, nut) {
             <option value="Powder" ${formPowder?'selected':''}>${t('calc_form_powder')}</option>
           </select>
         </div>
-        ${nsExtrasEditorHtml(nut)}
+        ${nsExtrasEditorHtml(nut, p)}
         <div class="sheet-sub" style="margin-top:16px;margin-bottom:0">${t('nut_emph_title')}</div>
         ${NS_EMPH_ORDER.map(n => nsEmphSelectHtml(n, nut?.emph?.[n])).join('')}
         <div class="io-toggle-row" style="margin-top:16px;cursor:pointer" onclick="nsToggleSwitch('nut-tubefeed')">
@@ -9859,13 +10028,14 @@ function openNsEditForm(p, nut) {
 }
 // The full-panel inputs, one folding group per catalogue group. A group that
 // already holds values starts open, so nothing saved is out of sight.
-function nsExtrasEditorHtml(nut) {
-  const ex = (nut && nut.extras) || {};
+function nsExtrasEditorHtml(nut, p) {
+  const about = nsAbout(p, nut), ex = Object.assign({}, (nut && nut.extras) || {});
+  NS_ABOUT_KEYS.forEach(k => { ex[k] = about[k] || ''; });
   return NS_EXTRAS.map(g => {
     const filled = g.items.filter(d => ex[d.k]).length;
     const fields = g.items.map(d => `<div class="field${d.text ? ' nx-wide' : ''}">
         <label for="nx-${d.k}">${escapeHtml(t('nx_' + d.k))}${d.u ? ` <span class="nx-u">(${escapeHtml(d.u)})</span>` : ''}</label>
-        <input type="text" ${d.text ? 'dir="auto" ' : 'inputmode="decimal" dir="ltr" '}id="nx-${d.k}" value="${ex[d.k] != null ? escapeHtml(String(ex[d.k])) : ''}"></div>`).join('');
+        ${d.area ? `<textarea id="nx-${d.k}" dir="auto" rows="${d.k === 'ingr' ? 5 : 3}">${escapeHtml(ex[d.k] || '')}</textarea></div>` : `<input type="text" ${d.text ? 'dir="auto" ' : 'inputmode="decimal" dir="ltr" '}id="nx-${d.k}" value="${ex[d.k] != null ? escapeHtml(String(ex[d.k])) : ''}"></div>`}`).join('');
     return `<div class="nx-ed-group${filled ? ' open' : ''}">
       <button type="button" class="nx-ed-h" onclick="this.parentElement.classList.toggle('open')">${escapeHtml(t('nxg_' + g.group))}${filled ? ` <small>${escapeHtml(tf('nx_filled', { n: filled }))}</small>` : ''}</button>
       <div class="nx-ed-body">${fields}</div></div>`;
@@ -9874,11 +10044,13 @@ function nsExtrasEditorHtml(nut) {
 // Reads every catalogue input; only filled ones are kept. The whole set is
 // sent every time (the server REPLACES extras on save), as a JSON STRING —
 // the gateway String()s objects into "[object Object]".
-function nsExtrasFromEditor() {
-  const out = {};
+function nsExtrasFromEditor(p) {
+  const out = {}, base = (p && NS_DETAILS[p.id]) || {};
   NS_EXTRAS.forEach(g => g.items.forEach(d => {
     const n = el('nx-' + d.k);
     const v = n ? String(n.value || '').trim() : '';
+    // The built-in text is not copied into the database: only a change is.
+    if (d.area) { if (v !== (base[d.k] || '')) out[d.k] = v || '-'; return; }
     if (v) out[d.k] = v;
   }));
   return out;
@@ -9893,14 +10065,17 @@ function openNsDetailForProduct(productId) {
   const p = S.products.find(x=>x.id===productId);
   if (!p) return;
   const nut = getProductNutrition(p);
-  if (S.isSupervisor) { openNsEditForm(p, nut); return; }
+  // Everyone reads first, supervisors included; editing is one tap further.
   if (nut) { openNsReadOnly(p, nut); return; }
+  if (S.isSupervisor && !NS_DETAILS[p.id]) { openNsEditForm(p, nut); return; }
   el('ns-sheet').innerHTML = `
     <div class="sheet-backdrop" onclick="if(event.target===this) closeNsDetail()">
       <div class="sheet-panel">
         <div class="sheet-handle"></div>
         <div class="sheet-title">${escapeHtml(p.name)}</div>
         <div class="sheet-sub">${t('nut_no_data')}</div>
+        ${NS_DETAILS[p.id] ? nsAboutHtml(p, null, 'top') + nsAboutHtml(p, null, 'ingr') : ''}
+        ${S.isSupervisor ? `<button class="btn-submit" style="margin-top:12px" onclick="openNsEditForm(S.products.find(x=>x.id==='${p.id}'), null)">${t('nd_edit')}</button>` : ''}
         <button class="btn-submit" style="margin-top:12px" onclick="closeNsDetail()">${t('btn_close')}</button>
       </div>
     </div>`;
@@ -9933,7 +10108,7 @@ async function submitNutrition(productId) {
   Object.entries(emphRaw).forEach(([n,val]) => { if (val) emph[n] = val; });
   const tubeFeed = el('nut-tubefeed').classList.contains('on');
   const dm = el('nut-dm').classList.contains('on');
-  const extras = nsExtrasFromEditor();
+  const extras = nsExtrasFromEditor(p);
 
   const btn = el('nut-save-btn'), lbl = el('nut-save-lbl');
   if (btn) btn.disabled = true;
@@ -10620,9 +10795,10 @@ function copyTempPw() {
 
 // ══ Category pills ════════════════════════════════════════════
 function buildCats(cid,key,fn) {
-  el(cid).innerHTML=CATS.map((c,i)=>
+  // Age groups, not the raw category: see ageGroups.
+  el(cid).innerHTML=AGE_PILLS.map((c,i)=>
     `<button class="cpill ${i===0?'on':''}" data-cat="${c}"
-     onclick="setCat(this,'${cid}','${key}')">${t('cat_'+c)}</button>`
+     onclick="setCat(this,'${cid}','${key}')">${t('ag_'+c)}</button>`
   ).join('');
   el(cid)._fn=fn;
 }
@@ -10998,7 +11174,7 @@ function selectSrcProduct(id) {
   el('su-form').value         = ex.packagingNote || '';
   // Working copy: edits are staged here and only committed by Save tags, so
   // abandoning a half-finished edit changes nothing on the server.
-  S.srcTags = [...(ex.tags || [])];
+  S.srcTags = (ex.tags || []).filter(x => !NS_NOT_AUTO.has(x));
   renderSrcTagEditor();
   // Prefill with the CURRENT name so the supervisor edits the existing string
   // (fixing "200ml" to "250ml") instead of retyping a long clinical name from
@@ -11040,7 +11216,7 @@ function renderSrcTagEditor() {
     : `<span class="tag-editor-empty">${escapeHtml(t('tag_edit_none'))}</span>`;
   // Offer the vocabulary already in use, minus what this product already has.
   const pick = el('src-tag-pick'); if (!pick) return;
-  const avail = (S.allTags || []).filter(x => tags.indexOf(x) === -1);
+  const avail = [...new Set((S.allTags || []).concat([...TAG_INDICATION], [...TAG_FORM]))].filter(x => tags.indexOf(x) === -1 && !NS_NOT_AUTO.has(x)).sort();
   pick.innerHTML = avail.length
     ? avail.map(x => `<option value="${escapeHtml(x)}">${escapeHtml(tagLabel(x))}</option>`).join('')
     : `<option value="">${escapeHtml(t('tag_edit_all_used'))}</option>`;
@@ -11076,7 +11252,7 @@ async function submitProductTags() {
     const tg = await api({action:'getProductTags'}).catch(()=>null);
     applyProductTags(tg);
     const fresh = S.products.find(p => p.id === S.srcProduct.id);
-    S.srcTags = [...((fresh && fresh.tags) || [])];
+    S.srcTags = ((fresh && fresh.tags) || []).filter(x => !NS_NOT_AUTO.has(x));
     renderSrcTagEditor();
     renderProducts();
   } catch(e) { toast(t('t_failed')+e.message,'err'); }
