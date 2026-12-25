@@ -38,6 +38,7 @@
   --teal:#14b8a6; --teal-bg:rgba(20,184,166,.12); --teal-t:#2dd4bf;
   --indigo:#6366f1; --indigo-bg:rgba(99,102,241,.12); --indigo-t:#818cf8;
   --rose:#f43f5e; --rose-bg:rgba(244,63,94,.12); --rose-t:#fb7185;
+  --mac-p:#2dd4bf; --mac-c:#a9c7f5; --mac-f:#f0b6fa;   /* protein, carbohydrate with fibre, fat: used by every calorie bar */
   --r:12px; --rs:8px;
 }
 html{font-size:16px}
@@ -928,10 +929,18 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .cmp-seg button{min-height:44px;border-radius:6px;background:none;color:var(--text2);font-size:.8125rem;font-weight:700}
 .cmp-seg button.on{background:var(--grad);color:#fff}
 .cmp-seg button:disabled{opacity:.45}
-.cmp-bar{display:flex;gap:2px;border-radius:8px;overflow:hidden;margin:4px 0 10px;direction:ltr}
-.cmp-bar span{padding:7px 0;text-align:center;font-size:.75rem;font-weight:700;color:#071122;white-space:nowrap;overflow:hidden}
-.cmp-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.75rem;color:var(--text2)}
-.cmp-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:5px}
+.mbar{display:flex;gap:2px;border-radius:var(--rs);overflow:hidden;direction:ltr}
+.mbar span{min-width:max-content;box-sizing:border-box;padding:0 5px;height:30px;line-height:30px;text-align:center;font-size:.75rem;font-weight:700;color:var(--bg);white-space:nowrap}
+.mbar.sm{max-width:440px;margin-top:6px}
+.mbar.sm span{height:22px;line-height:22px;font-size:.6875rem;padding:0 4px}
+.cmp-bar{margin:4px 0 10px}
+.cmp-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.75rem;color:var(--text2)}
+.cmp-key span{display:inline-flex;align-items:center;gap:6px}
+.cmp-key i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;font-style:normal;font-size:.6875rem;font-weight:700;color:var(--bg)}
+.rt-row{align-items:center}.rt-lbl{flex-shrink:0;font-size:.75rem;font-weight:600;color:var(--text2)}
+.rt-b{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:100px;white-space:nowrap;background:var(--grey-bg);color:var(--text2);border:1px solid var(--border2)}
+.rt-b.tube{background:var(--blue-bg);color:var(--blue-t);border-color:rgba(63,169,220,.35)}
+.rt-b.both{background:none;color:var(--blue-t);border-color:rgba(63,169,220,.35)}
 .cmp-t{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.875rem;margin-top:14px}
 .cmp-t th,.cmp-t td{padding:9px 4px;border-bottom:1px solid var(--border);text-align:end}
 .cmp-t th:first-child{text-align:start;width:37%;font-weight:500}
@@ -1007,7 +1016,7 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .ws-dl-val{font-size:.9375rem;font-weight:800;color:var(--text);text-align:end;white-space:nowrap}
 .ws-dl-sub{grid-column:1/-1;font-size:.6875rem;color:var(--text3b);line-height:1.4}
 .ws-dl-bar{grid-column:1/-1;display:flex;align-items:center;gap:8px}
-.ws-bar{flex:1;height:6px;border-radius:100px;background:var(--border);overflow:hidden}
+.ws-bar{flex:1;height:8px;border-radius:100px;background:var(--surface2);overflow:hidden}
 .ws-bar i{display:block;height:100%;border-radius:100px;background:var(--green)}
 .ws-bar i.low{background:var(--amber)}
 .ws-bar i.high{background:var(--blue)}
@@ -1356,8 +1365,6 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .l-kcal{font-size:.75rem;color:var(--text2);white-space:nowrap}
 .l-act{display:flex;align-items:center;gap:4px}
 .l-row.l-row .l-act>*{order:0}
-.l-bar{display:flex;gap:2px;max-width:440px;margin-top:6px;border-radius:5px;overflow:hidden;direction:ltr}
-.l-bar span{height:18px;line-height:18px;text-align:center;font-size:.6875rem;font-weight:700;color:#071122;white-space:nowrap;overflow:hidden}
 #prod-key{margin:4px 0 6px}
 </style>
 </head>
@@ -1505,6 +1512,7 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
           <input type="text" id="prod-search" placeholder="Search products…" oninput="renderProducts()">
         </div>
         <div class="cats" id="prod-cats"></div>
+        <div class="cats rt-row" id="prod-routes" role="group"></div>
         <!-- Discovery tags (Phase 2). Own row, below the categories: they
              multi-select with AND and STACK on the category pill, so mixing
              them into that row would imply they replace it. Hidden entirely
@@ -3555,6 +3563,10 @@ const T = {
   // tenant that has not migrated still needs them.
   ag_All:['All','الكل'], ag_Preterm:['Preterm','الخدّج'], ag_Infant:['Infant','الرضّع'], ag_Child:['Child','الأطفال'], ag_Adult:['Adult','البالغون'], ag_Check:['Check age','تحقق من العمر'],
   ag_all:['Infant to adult','من الرضّع إلى البالغين'], ag_kids:['Infant and child','الرضّع والأطفال'], ag_food:['Ordinary food','غذاء عادي'],
+  rt_title:['Feeding route','طريقة التغذية'], rt_oral:['Oral','فموي'], rt_tube:['Tube','أنبوبي'], rt_both:['Oral or tube','فموي أو أنبوبي'], rt_bottle:['Bottle feed','رضّاعة'], rt_add:['Add to feed or food','يُضاف للغذاء'],
+  rt_x_oral:['Oral.','فموي.'], rt_x_tube:['Tube feeding.','تغذية أنبوبية.'], rt_x_both:['Oral or tube feeding.','فموي أو تغذية أنبوبية.'],
+  rt_x_bottle:['Bottle feeding. Tube use is a clinical decision.','بالرضّاعة. استخدام الأنبوب قرار سريري.'], rt_x_add:['Added to food or another feed, not given alone.','يُضاف إلى الطعام أو تغذية أخرى، ولا يُعطى وحده.'],
+  rt_x_notube:['Oral only. The label says not for tube feeding.','فموي فقط. الملصق يذكر أنه غير مناسب للتغذية الأنبوبية.'], rt_x_none:['Not confirmed yet, check the label.','لم تُؤكَّد بعد، راجع الملصق.'],
   ag_y1:['1 year','سنة'], ag_birth:['From birth','منذ الولادة'], ag_from:['From {a}','من عمر {a}'], ag_y:['{n} years','{n} سنوات'], ag_m:['{n} months','{n} أشهر'], ag_range:['{a}–{b}','{a}–{b}'],
   'cat_Any Age':['Any Age','أي عمر'],
   cat_Supplements:['Supplements','المكملات'], 'cat_Gluten Free':['Gluten Free','خالٍ من الغلوتين'],
@@ -4411,7 +4423,7 @@ function toggleLang(){
   applyLang();
   // re-render everything dynamic that is currently on screen
   try {
-    buildCats('prod-cats','prodCat',renderProducts);
+    buildCats('prod-cats','prodCat',renderProducts); buildRoutes();
     buildProdTagPills();
     buildCats('bulk-cats','bulkCat',renderBulkList);
     populateApCatSelect(); // Ledger 10 — Add Product category options are localized via t('cat_'+c)
@@ -4480,7 +4492,7 @@ const PRODUCTS = [
   {id:'P053',name:'Similac Advance Gold RTF',cat:'Infant'},{id:'P054',name:'Similac Total Comfort RTF 0-6',cat:'Infant'},
   {id:'P055',name:'NAN Optipro RTF',cat:'Infant'},{id:'P056',name:'S-26 Pro Gold RTF',cat:'Infant'},
   {id:'P057',name:'Bebelac 70ml RTF',cat:'Infant'},{id:'P058',name:'Primalac Ultima Full 90ml RTF',cat:'Infant'},
-  {id:'P059',name:'NAN Supreme Pro RTF',cat:'Infant'},{id:'P060',name:'Human Milk Fortifier Similac 50 sch',cat:'Infant'},
+  {id:'P059',name:'NAN Supreme Pro RTF',cat:'Infant'},{id:'P060',name:'Human Milk Fortifier Similac Liq 59ml',cat:'Infant'},
   {id:'P061',name:'PreNAN Human Milk Fortifier Powder',cat:'Infant'},{id:'P063',name:'Novalac AR 1 (0-6M) 400gm',cat:'Infant'},
   {id:'P064',name:'Novalac AR 2 (6-12M) 400gm',cat:'Infant'},{id:'P065',name:'NAN AR 380gm',cat:'Infant'},
   {id:'P066',name:'S-26 AR 400gm',cat:'Infant'},{id:'P067',name:'Bebelac AR 400gm Powder',cat:'Infant'},
@@ -4736,6 +4748,7 @@ const S = {
   settings:  { expiryWarningDays: 30, defaultMinUnits: 5, outpatientGuardDays: 30, leadTimeDays: 30, orderCoverageDays: 90 },
   activeTab: 'products',
   prodCat:   'All',
+  prodRoute: 'All',
   prodTag:   null,   // NS nutrient tag pill selected in the Products view (Ledger 14) — mutually exclusive with prodCat
   // Phase 2 discovery tags. A SET, not a single value: these combine with AND,
   // and they stack on top of the category/NS-tag pill rather than replacing it.
@@ -4796,7 +4809,7 @@ window.onload = async () => {
   // more importantly the empty render never happens at all.
   if (!localStorage.getItem('ns_session')) { applyLang(); lockApp(); return; }
 
-  buildCats('prod-cats','prodCat',renderProducts);
+  buildCats('prod-cats','prodCat',renderProducts); buildRoutes();
   buildProdTagPills();
   buildCats('bulk-cats','bulkCat',renderBulkList);
   populateApCatSelect(); // Ledger 10 — Add Product category <select>, no backend dependency
@@ -5764,6 +5777,49 @@ const NS_AGE = {
   P103:['3y'], P108:['3y'], P096:['3y'], P105:['9y'], P073:['birth'], P074:['all'], P109:['all'], P070:['kids'],
   P116:['food'], P117:['food'], P118:['food'], P119:['food'], P120:['food'],
 };
+// ── Feeding route ───────────────────────────────────────────────────────────
+// From the product label; where the label is silent, from the maker or a
+// supplier (P009, P010, P023, P032, P069, P123, P127, looked up 2026-12-25).
+// 'bottle' is an infant formula with bottle directions: it does not rule out a
+// tube, which is a clinical decision. 'add' goes into food or another feed.
+// NO_TUBE lists labels that say so in words. A product that is not here shows
+// no route, unless its own "Tube feed" switch is on.
+const NS_ROUTE = Object.fromEntries(Object.entries({
+  tube:'P003 P007 P010 P019 P106',
+  both:'P004 P005 P006 P009 P011 P013 P015 P022 P023 P030 P032 P035 P036 P044 P069 P075 P083 P092 P097 P104 P107 P108 P122 P124 P131 P132',
+  oral:'P002 P016 P020 P029 P033 P084 P093 P099 P100 P121 P123 P126 P127 P128',
+  bottle:'P031 P043 P045 P047 P048 P050 P051 P053 P054 P055 P056 P057 P058 P059 P065 P081 P085 P086 P088 P090 P133',
+  add:'P060 P061 P071 P074 P102 P130',
+}).flatMap(([r, ids]) => ids.split(' ').map(id => [id, r])));
+const NO_TUBE = new Set(['P084','P085','P099','P100']);
+const ROUTE_PILLS = ['All','oral','tube'];
+function routeOf(p) {
+  if (NS_ROUTE[p.id]) return NS_ROUTE[p.id];
+  const n = getProductNutrition(p);
+  return n && n.tubeFeed ? 'tube' : '';
+}
+function routeMatches(p, want) {
+  if (!want || want === 'All') return true;
+  const r = routeOf(p);
+  return r === 'both' || r === want || (want === 'oral' && r === 'bottle');
+}
+const ROUTE_ICO = {
+  oral:'<path d="M6 8h12l-1.4 12.2a1 1 0 0 1-1 .8H8.4a1 1 0 0 1-1-.8Z"/><path d="M12 8V3h4"/>',
+  tube:'<path d="M5 3v9a5 5 0 0 0 10 0V8a2.5 2.5 0 0 1 5 0v13"/>' };
+function routeBadge(p) {
+  const r = routeOf(p); if (!r) return '';
+  const ico = r === 'tube' || r === 'both' ? 'tube' : r === 'add' ? '' : 'oral';
+  return `<span class="rt-b ${r}">${ico ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ROUTE_ICO[ico]}</svg>` : ''}${escapeHtml(t('rt_' + r))}</span>`;
+}
+function routeLine(p) {
+  const r = routeOf(p);
+  return !r ? t('rt_x_none') : NO_TUBE.has(p.id) ? t('rt_x_notube') : t('rt_x_' + r);
+}
+function buildRoutes() {
+  const box = el('prod-routes'); if (!box) return;
+  box.innerHTML = `<span class="rt-lbl">${escapeHtml(t('rt_title'))}</span>` + ROUTE_PILLS.map(k => `<button type="button" class="cpill ${(S.prodRoute || 'All') === k ? 'on' : ''}" aria-pressed="${(S.prodRoute || 'All') === k}" data-route="${k}" onclick="setRoute('${k}')">${escapeHtml(t(k === 'All' ? 'ag_All' : 'rt_' + k))}</button>`).join('');
+}
+function setRoute(k) { S.prodRoute = k; buildRoutes(); renderProducts(); }
 const AGE_PILLS = ['All','Preterm','Infant','Child','Adult','Check'];
 function ageGroups(p) {
   const a = NS_AGE[p.id], tags = p.tags || [];
@@ -5983,6 +6039,7 @@ function renderProducts() {
   // exclusive (see setCat/setProdTag) — at most one of these filters applies.
   if (S.prodTag) list=list.filter(p=>productHasNsTag(p, S.prodTag));
   else if (S.prodCat!=='All') list=list.filter(p=>ageGroups(p).includes(S.prodCat));
+  list=list.filter(p=>routeMatches(p,S.prodRoute));
   // Discovery tags STACK on whatever the pill above selected, and combine with
   // each other by AND — see productHasAllTags.
   if (S.prodTags.size) list=list.filter(p=>productHasAllTags(p, S.prodTags));
@@ -6163,8 +6220,7 @@ function listShares(p) {
 function listBarHtml(p) {
   const s = listShares(p);
   if (!s) return '';
-  const a = `${t('ws_n_pro')} ${s[0]}%, ${t('cmp_cho')} ${s[1]}%, ${t('qc_fat')} ${s[2]}%`;
-  return `<div class="l-bar" role="img" aria-label="${escapeHtml(a)}">${s.map((v, i) => `<span style="width:${v}%;background:${CMP_COL[i]}">${v >= 9 ? v + '%' : v >= 5 ? v : ''}</span>`).join('')}</div>`;
+  return macroBarHtml(s, 'l-bar sm');
 }
 function listSrcHtml(p) {
   const k = listKcalHtml(p);
@@ -6180,7 +6236,7 @@ function renderStorageRows(list) {
   return list.map(p=>{
     const cfg=STATUS_CFG[p.status||''];
     const bs=p.batchSummary;
-    let sub=`<span class="pi-cat">${escapeHtml(ageBadge(p))}</span>`;
+    let sub=`<span class="pi-cat">${escapeHtml(ageBadge(p))}</span>${routeBadge(p)}`;
     sub+=listSrcHtml(p);
     if (p.dispenseFirst) sub+=`<span class="df-badge sm">${REFRESH_ICON} Dispense First</span>`;
     if (p.inpatientOnly) sub+=`<span class="io-badge sm">${HOSPITAL_ICON} In-Patient Only</span>`;
@@ -6226,7 +6282,7 @@ function dietitianRowHTML(p) {
     <div class="l-top"><div class="d-name">${escapeHtml(p.name)}</div><span class="sbadge ${cfg.cls}">${cfg.label}</span></div>
     <div class="l-main">
       <div class="d-sub">
-        <span class="pi-cat">${escapeHtml(ageBadge(p))}</span>
+        <span class="pi-cat">${escapeHtml(ageBadge(p))}</span>${routeBadge(p)}
         ${listSrcHtml(p)}
         ${p.dispenseFirst?`<span class="df-badge">${REFRESH_ICON} Dispense First</span>`:''}
         ${p.inpatientOnly?`<span class="io-badge">${HOSPITAL_ICON} In-Patient Only</span>`:''}
@@ -8144,6 +8200,7 @@ const NS_DETAILS = {
   P057:{"about": "Bebelac 1: ready to feed infant formula based on cow's milk, birth to 6 months, 66 kcal per 100 ml. With GOS/FOS, DHA and ARA. Sole source of nutrition. For hospital use only, under medical supervision.", "notfor": "Cow's milk, soy or fish allergy (contains milk, soy and fish).", "howto": "Shake well before use. Check that the inner safety seal is intact before removing it. Discard the bottle and anything left after use. Store in a cool, dry place (5 to 25°C).", "ingr": "Main ingredients, translated from the Arabic label: water, skimmed cow's milk, lactose (from cow's milk), vegetable oils (high oleic sunflower oil, coconut oil, low erucic rapeseed oil, sunflower oil), demineralised whey (from cow's milk), galacto-oligosaccharides (from cow's milk), cow's milk protein, emulsifiers (mono- and diglycerides of fatty acids, soy lecithin), fish oil, fructo-oligosaccharides, oil from Mortierella alpina, minerals, vitamins, choline chloride, inositol, L-carnitine, acidity regulator (citric acid), antioxidant (ascorbyl palmitate). See the bottle for the full list."},
   P051:{"about": "Aptamil Advance 1: ready to feed infant formula based on cow's milk, birth to 6 months, 66 kcal per 100 ml. With GOS/FOS, fish oil and Mortierella alpina oil. For hospital use only.", "notfor": "Cow's milk, soy or fish allergy (contains milk, soy and fish).", "howto": "Always discard unfinished feeds. Store at 5 to 25°C.", "ingr": "Main ingredients, translated from the Arabic label: water, skimmed cow's milk, lactose (from cow's milk), vegetable oils (high oleic sunflower oil, coconut oil, low erucic rapeseed oil, sunflower oil), galacto-oligosaccharides (from cow's milk), demineralised whey (from cow's milk), cow's milk protein, emulsifiers (mono- and diglycerides of fatty acids, soy lecithin), whey concentrate (from cow's milk), fructo-oligosaccharides, fish oil, oil from Mortierella alpina, minerals, vitamins, choline chloride, inositol, L-carnitine, acidity regulator (citric acid), antioxidant (ascorbyl palmitate). See the bottle for the full list."},
   P045:{"about": "Aptamil Premature: ready to feed special formula based on cow's milk for premature and low birth weight babies from birth, 79 kcal per 100 ml, 2.7 g protein per 100 ml. For hospital use only, under medical supervision.", "notfor": "Cow's milk, egg, fish or soy allergy (contains milk, egg, fish and soy).", "howto": "Shake well before use. Check that the inner safety seal is intact before removing it. Discard the bottle and anything left after use. Store in a cool, dry place.", "ingr": "Main ingredients, translated from the Arabic label: water, skimmed milk (from cow's milk), maltodextrin, lactose (from cow's milk), vegetable oils (high oleic sunflower oil, low erucic rapeseed oil, sunflower oil, medium chain triglycerides (coconut and/or palm oil), evening primrose oil), whey protein (from cow's milk), galacto-oligosaccharides (from cow's milk), milk fat (from cow's milk), egg fat, milk minerals (from cow's milk), fructo-oligosaccharides, fish oil, oil from Mortierella alpina, emulsifier (soy lecithin), minerals, vitamins, nucleotides, choline chloride, inositol, taurine, L-carnitine, acidity regulator (citric acid), antioxidant (ascorbyl palmitate). See the bottle for the full list."},
+  P060:{"about": "Similac Human Milk Fortifier Special Care 30: liquid, cow's milk based fortifier for preterm and low birth weight infants, 1.01 kcal/ml (30 kcal per 30 ml). A nutritional supplement to be added to human milk or to Similac Special Care preterm formula. With DHA, ARA and lutein. Use under medical supervision. Not intended after about 3600 g body weight unless a health professional directs it.", "notfor": "Galactosaemia. Cow's milk or soy allergy (contains milk and soy).", "howto": "Ready to mix, do not add water. Add to the desired amount of human milk or Similac Special Care preterm formula, as specified by a health care professional. Do not use if the breakaway ring is missing or broken. Never warm in a microwave. Once feeding begins, use within 1 hour or discard. Refrigerate unused feeding and use within 24 hours, remixing gently if needed. If signs of intolerance develop, slow or stop feeding. Avoid long exposure to light. Store unopened at room temperature.", "ingr": "Water, dry or evaporated skim milk, corn syrup solids, modified coconut and/or palm/palm kernel oils (medium chain triglycerides), soy oil, whey protein concentrate, coconut oil, lactose, M. alpina oil (a source of ARA), soy lecithin, monoglycerides, Schizochytrium sp. oil (a source of DHA), m-inositol, carrageenan, taurine, L-carnitine, cytidine 5'-monophosphate, disodium guanosine 5'-monophosphate, disodium uridine 5'-monophosphate, adenosine 5'-monophosphate, lutein, minerals (tricalcium phosphate, sodium citrate, calcium carbonate, magnesium chloride, potassium hydroxide, ferrous sulphate, zinc sulphate, copper sulphate, potassium citrate, manganese sulphate, sodium selenate), vitamins (ascorbic acid, choline bitartrate, choline chloride, niacinamide, D-alpha-tocopheryl acetate, calcium D-pantothenate, vitamin A palmitate, thiamine chloride hydrochloride, riboflavin, pyridoxine hydrochloride, folic acid, D-biotin, phylloquinone, beta-carotene, vitamin D3, cyanocobalamin). As needed: potassium phosphate monobasic, potassium chloride."},
   P130:{"about":"Unflavoured emulsion of about 50% MCT oil and 50% water, nutritionally incomplete. For conditions where fat absorption or LCT metabolism is impaired and a high MCT intake is indicated. Can be used in the MCT ketogenic diet.","notfor":"Use as the only source of nutrition.","howto":"Introduce slowly, large intakes may cause vomiting or diarrhoea. Use within 14 days of opening, refrigerated. Can be added to tube and sip feeds.","ingr":"Refined vegetable oil (medium chain triglycerides (coconut and/or palm oil)), water, emulsifiers (E472c, E471), acidity regulator (citric acid)."}
 };
 function nsAbout(p, nut) {
@@ -8158,7 +8215,7 @@ const NS_ALLERGEN_RE = /\b(milk|casein\w*|whey|soya?|soybean|fish|tuna|wheat|oat
 function nsAboutHtml(p, nut, part) {
   const a = nsAbout(p, nut), line = (k, v) => `<div><b>${escapeHtml(t('nx_' + k))}:</b> <span dir="auto">${escapeHtml(v)}</span></div>`;
   const chips = [...(p.tags || [])].filter(x => !CATS.some(c => c.toLowerCase() === x)).sort((x,y) => tagChipRank(x) - tagChipRank(y) || x.localeCompare(y));
-  if (part === 'top') return `<div class="ptags" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px"><span class="pi-cat">${escapeHtml(ageBadge(p))}</span>${chips.map(x => `<span class="ptag">${escapeHtml(tagLabel(x))}</span>`).join('')}</div><div class="nd-warn">${line('allergens', a.allergens || t('nd_no_allergen'))}${a.age ? line('age', a.age) : ''}${a.notfor ? line('notfor', a.notfor) : ''}</div>`
+  if (part === 'top') return `<div class="ptags" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px"><span class="pi-cat">${escapeHtml(ageBadge(p))}</span>${routeBadge(p)}${chips.map(x => `<span class="ptag">${escapeHtml(tagLabel(x))}</span>`).join('')}</div><div class="nd-warn">${line('allergens', a.allergens || t('nd_no_allergen'))}${a.age ? line('age', a.age) : ''}${p.category && !/teats/i.test(p.name) ? `<div><b>${escapeHtml(t('rt_title'))}:</b> <span dir="auto">${escapeHtml(routeLine(p))}</span></div>` : ''}${a.notfor ? line('notfor', a.notfor) : ''}</div>`
     + (a.about ? `<div class="nd-h">${escapeHtml(t('nx_about'))}</div><p class="nd-p" dir="auto">${escapeHtml(a.about)}</p>` : '')
     + (a.howto ? `<div class="nd-h">${escapeHtml(t('nx_howto'))}</div><p class="nd-p" dir="auto">${escapeHtml(a.howto)}</p>` : '');
   return a.ingr ? `<details class="nd-fold"><summary>${escapeHtml(t('nx_ingr'))}</summary><p class="nd-p" dir="auto">${escapeHtml(a.ingr).replace(NS_ALLERGEN_RE, '<b>$1</b>')}</p></details>` : '';
@@ -8457,7 +8514,7 @@ function calcPickRowHtml(p, selected) {
   const pick = `calcPickChoose(decodeURIComponent('${encodeURIComponent(p.id)}'))`;
   return `<div class="ws-pick-row${selected ? ' sel' : ''}" role="button" tabindex="0" onclick="${pick}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${pick}}">
     <span class="ws-pick-top"><span class="ws-pick-name">${escapeHtml(p.name)}</span><span class="sbadge ${cfg.cls}">${escapeHtml(cfg.label)}</span></span>
-    <span class="ws-pick-sub"><span class="pi-cat">${escapeHtml(ageBadge(p))}</span> <span dir="auto">${escapeHtml(calcPickInfo(p))}</span></span>
+    <span class="ws-pick-sub"><span class="pi-cat">${escapeHtml(ageBadge(p))}</span> ${routeBadge(p)} <span dir="auto">${escapeHtml(calcPickInfo(p))}</span></span>
     ${productTagsHtml(p)}
   </div>`;
 }
@@ -8702,13 +8759,21 @@ function cmpShares(n) {
   raw.map((x, i) => [x - out[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { out[i]++; left--; } });
   return out;
 }
-const CMP_COL = ['#2dd4bf', '#a9c7f5', '#f0b6fa'];
+const CMP_COL = ['var(--mac-p)', 'var(--mac-c)', 'var(--mac-f)'];
+const MAC_L = ['P', 'C', 'F'];
+// The one calorie bar: list, product details and Compare all draw this.
+// Every part says its letter and share; a very small part is held just wide
+// enough to be read, so its width can be slightly larger than its share.
+function macroBarHtml(s, cls) {
+  const a = `${t('ws_n_pro')} ${s[0]}%, ${t('cmp_cho')} ${s[1]}%, ${t('qc_fat')} ${s[2]}%`;
+  return `<div class="mbar ${cls}" role="img" aria-label="${escapeHtml(a)}">${s.map((v, i) => v ? `<span style="width:${v}%;background:${CMP_COL[i]}">${MAC_L[i]} ${v}%</span>` : '').join('')}</div>`;
+}
 function cmpBarHtml(n) {
   const s = cmpShares(n);
-  return s ? `<div class="cmp-bar">${s.map((v, i) => v ? `<span style="width:${v}%;background:${CMP_COL[i]}">${v >= 9 ? v + '%' : v >= 5 ? v : ''}</span>` : '').join('')}</div>` : '';
+  return s ? macroBarHtml(s, 'cmp-bar') : '';
 }
 function cmpKeyHtml() {
-  return `<div class="cmp-key">${[['ws_n_pro', 0], ['cmp_cho', 1], ['qc_fat', 2]].map(([l, i]) => `<span><i style="background:${CMP_COL[i]}"></i>${escapeHtml(t(l))}</span>`).join('')}</div>`;
+  return `<div class="cmp-key">${[['ws_n_pro', 0], ['cmp_cho', 1], ['qc_fat', 2]].map(([l, i]) => `<span><i style="background:${CMP_COL[i]}">${MAC_L[i]}</i>${escapeHtml(t(l))}</span>`).join('')}</div>`;
 }
 // The top of a product's details. Nothing at all when the panel cannot give it.
 function nsShareHtml(n) {
@@ -9744,6 +9809,7 @@ function buildDiscoveryTagPills() {
   let base = S.products;
   if (S.prodTag) base = base.filter(p => productHasNsTag(p, S.prodTag));
   else if (S.prodCat !== 'All') base = base.filter(p => ageGroups(p).includes(S.prodCat));
+  base = base.filter(p => routeMatches(p, S.prodRoute));
   const q = (el('prod-search')?.value || '');
   if (q) base = base.filter(p => productMatchesQuery(p, q));
 
@@ -9917,7 +9983,7 @@ function nsDetailBody(nut, isFallback) {
   };
   const fib = nsNutVal(nut.fiber);
   const sepFibre = fib.kind === 'exact' && fib.v > 0 ? t('nd_fibre_sep') : '';
-  const noteTags = [...nsEmphTags(nut), ...nsOtherTags(nut)];
+  const noteTags = [...nsEmphTags(nut), ...nsOtherTags(nut).filter(x => x !== 'Tube feed')];   // the route badge says it
   const noteLine = noteTags.length ? noteTags.join(' / ') : null;
   return `
         ${nsShareHtml(nut)}
