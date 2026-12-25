@@ -1160,7 +1160,7 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .ct-exp{border:1px solid rgba(239,68,68,.25);background:rgba(239,68,68,.04);border-radius:var(--rs);padding:10px 12px;margin:4px 0 10px;font-size:.8125rem;line-height:1.5;color:var(--text2)}.ct-exp b{color:var(--red-t)}
 .ct-b{display:flex;align-items:center;gap:8px;min-height:48px;border-top:1px solid var(--border);font-size:.8125rem;line-height:1.5}.ct-b.ct-exp{border-top:1px solid rgba(239,68,68,.25)}.ct-lb+.ct-b{border-top:none}
 .ct-b-t{flex:1;min-width:0}.ct-b-n{font-size:.875rem;font-weight:600;color:var(--text)}.ct-b.gone .ct-b-n{text-decoration:line-through;opacity:.6}
-.ct-rmr{width:100%;background:none;color:var(--text);text-align:start;min-height:48px}
+.ct-rmr small{display:block;font-size:.75rem;font-weight:500;color:var(--text2);margin-top:2px}.ct-rmr{width:100%;background:none;color:var(--text);text-align:start;min-height:48px}
 .ct-note{background:var(--blue-bg);border:1px solid rgba(63,169,220,.25);color:var(--blue-t);border-radius:var(--rs);padding:10px 12px;font-size:.8125rem;margin:8px 0 4px}
 .ct-cal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--rs);padding:10px;margin-top:8px}.ct-cal select{flex:1;min-width:0;padding:8px 6px;font-size:.9375rem;text-align:center;min-height:44px}.ct-cal .ct-row button{width:44px;height:44px;flex:none;border-radius:var(--rs);background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-size:1.25rem}
 .ct-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0;text-align:center}.ct-days span{font-size:.6875rem;font-weight:700;color:var(--text2);padding:4px 0}.ct-days button{min-height:42px;border-radius:var(--rs);background:var(--surface2);color:var(--text);font-size:.875rem;font-weight:600;padding:0}.ct-days .on{background:var(--grad);color:#fff;font-weight:800}.ct-cal button:disabled{opacity:.3}
@@ -3465,6 +3465,9 @@ const T = {
   ct_over:['{n} more dispensed than we had recorded. Why?','صُرف {n} أكثر من المسجل لدينا. السبب؟'],
   ct_arrived:['New batch arrived','وصلت دفعة جديدة'],
   ct_also:['Also dispensed','صُرفت أيضاً'],
+  rm_dispensed:['Already dispensed','صُرفت مسبقاً'], ct_rm_disp_h:['Counted as dispensed, not as waste','تُحسب ضمن المصروف وليس الهدر'],
+  ct_rm_dup:['You also entered {n} as dispensed for this product. Do not count the same units twice.','أدخلت أيضاً {n} كمصروف لهذا المنتج. لا تحسب الوحدات نفسها مرتين.'],
+  ct_rm_will_d:['Will be counted as dispensed','ستُحسب ضمن المصروف'], ct_l_rmd:['Whole batch {d} dispensed · {n} units','صُرفت الدفعة {d} بالكامل · {n} وحدة'],
   ct_batches:['Batches on the shelf','الدفعات على الرف'], ct_b_units:['{d} · {n} units','{d} · {n} وحدة'],
   ct_rm_sub:['Why is this batch being removed? It is removed when you submit the count.','لماذا تُزال هذه الدفعة؟ ستُزال عند إرسال الجرد.'],
   ct_rm_will:['Will be removed: {r}','ستُزال: {r}'], ct_undo:['Undo','تراجع'], ct_e_rm:['removed','المُزال'],
@@ -11898,24 +11901,29 @@ function ctBuild(batches) {
 // A mark whose batch is already gone from the server is ignored.
 function ctRemoved(p) { const rm = (S.ctD[p.id] || {}).rm || {}; return p.expired.concat(p.valid).filter(b => rm[b.batchUuid]); }
 function ctKept(p) { const rm = (S.ctD[p.id] || {}).rm || {}; return p.valid.filter(b => !rm[b.batchUuid]); }
-const CT_RM = { expired:'rm_expired', damaged:'rm_damaged', mistake:'rm_mistake' };
+// 'dispensed' is not a removal reason on the server: the units go out through
+// updateBatch (new total 0), which writes the dispensing record. Same path as the
+// Dispensed button in Update & Batches, which also accepts an expired batch.
+const CT_RM = { expired:'rm_expired', dispensed:'rm_dispensed', damaged:'rm_damaged', mistake:'rm_mistake' };
 // Everything the screen and the save need to know about one product.
 function ctCalc(p) {
   const d = S.ctD[p.id], live = S.products.find(x => x.id === p.id) || {};
   const auto = live.manualStatus ? (live.status || '') : 'auto';
-  if (!d) return { out:0, rec:0, gone:0, rm:[], should:p.total, shelf:p.total, diff:0, st:auto, stCh:false, marks:[], ch:false, stock:false, bad:'' };
+  if (!d) return { out:0, rec:0, gone:0, went:0, disp:0, rm:[], should:p.total, shelf:p.total, diff:0, st:auto, stCh:false, marks:[], ch:false, stock:false, bad:'' };
   const out = ctNum(d.out), rec = d.rec.reduce((s,r) => s + ctNum(r.q), 0);
-  const rm = ctRemoved(p), gone = p.total - ctKept(p).reduce((s,b) => s + b.quantity, 0), should = p.total - gone - out + rec;
+  const rm = ctRemoved(p), sumOf = L => L.reduce((s,b) => s + b.quantity, 0), isD = b => d.rm[b.batchUuid] === 'dispensed';
+  const disp = sumOf(rm.filter(isD)), went = sumOf(rm.filter(b => isD(b) && !b.expired));   // disp: all of it; went: the part that was in the shelf total
+  const gone = p.total - sumOf(ctKept(p)) - went, should = p.total - gone - went - out + rec;
   const shelf = d.shelf === null || d.shelf === '' ? Math.max(0, should) : ctNum(d.shelf), diff = shelf - should;
   const st = d.st === undefined ? auto : d.st;
   const stCh = st !== auto || (st === 'coming' && d.exp !== undefined && d.exp !== (live.expectedDate || ''));
   const marks = CT_MARKS.map(m => m[0]).filter(k => d[k] !== undefined && d[k] !== !!live[k]);
-  const stock = !!(out || rec || diff || gone), today = localISODate(new Date());
+  const stock = !!(out || rec || diff || gone || went), today = localISODate(new Date());
   const noDate = d.rec.some(r => ctNum(r.q) && (!r.e || r.e < today));
   // Someone else changed this product's stock after it was counted here.
   const moved = stock && d.base !== undefined && d.base !== p.total;
   const bad = moved ? 'ct_bad_moved' : noDate ? 'ct_bad_date' : diff && !d.why ? 'ct_bad_why' : '';
-  return { out, rec, gone, rm, should, shelf, diff, st, stCh, marks, stock, moved, ch: stock || stCh || marks.length > 0 || rm.length > 0, bad };
+  return { out, rec, gone, went, disp, rm, should, shelf, diff, st, stCh, marks, stock, moved, ch: stock || stCh || marks.length > 0 || rm.length > 0, bad };
 }
 const CT_MARKS = [['dispenseFirst','ct_m_df','df'],['inpatientOnly','ct_m_io','io'],['lifeline','ct_m_ll','ll']];
 const CT_STATUSES = ['auto','available','low','coming','unavailable','unlisted'];
@@ -12001,20 +12009,21 @@ const CT_CAL_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none"
 function ctBatchRow(p, b) {
   const r = ((S.ctD[p.id] || {}).rm || {})[b.batchUuid], id = escapeHtml(b.batchUuid);
   const v = { d:ctLtr(b.expiryDate ? countShortDate(b.expiryDate) : '—'), n:ctLtr(b.quantity) };
-  return `<div class="ct-b${b.expired ? ' ct-exp' : ''}${r ? ' gone' : ''}"><div class="ct-b-t"><div class="ct-b-n">${b.expired ? ALERT_TRI_ICON + ' <b>' + tf('wc_expired_warn', v) + '</b>' : tf('ct_b_units', v)}</div>${r ? `<b class="am">${tf('ct_rm_will', { r:t(CT_RM[r]) })}</b>` : b.expired ? t('wc_expired_how') : ''}</div>
+  return `<div class="ct-b${b.expired ? ' ct-exp' : ''}${r ? ' gone' : ''}"><div class="ct-b-t"><div class="ct-b-n">${b.expired ? ALERT_TRI_ICON + ' <b>' + tf('wc_expired_warn', v) + '</b>' : tf('ct_b_units', v)}</div>${r ? `<b class="${r === 'dispensed' ? 'ok' : 'am'}">${r === 'dispensed' ? t('ct_rm_will_d') : tf('ct_rm_will', { r:t(CT_RM[r]) })}</b>` : b.expired ? t('wc_expired_how') : ''}</div>
     ${r ? `<button class="btn-quiet" data-unrm="${id}">${t('ct_undo')}</button>` : `<button class="btn-trash" data-rm="${id}" aria-label="${escapeHtml(t('rm_aria'))} ${escapeHtml(b.expiryDate || '')}">${TRASH_ICON}</button>`}</div>`;
 }
 function ctRmAsk(id) {
   const p = ctProduct(S.ctCur), b = id && p && p.expired.concat(p.valid).find(x => x.batchUuid === id);
+  const out = b ? ctNum((S.ctD[p.id] || {}).out) : 0;
   el('ct-sheet').innerHTML = !b ? '' : `<div class="sheet-backdrop"><div class="sheet-panel" role="dialog" aria-modal="true"><div class="sheet-handle"></div>
     <div class="sheet-title">${tf('rm_title', { d:ctLtr(b.expiryDate ? countShortDate(b.expiryDate) : '—') })}</div><div class="sheet-sub">${tf('ct_b_units', { d:escapeHtml(p.name), n:ctLtr(b.quantity) })}<br>${t('ct_rm_sub')}</div>
-    ${Object.keys(CT_RM).map(r => `<button class="qa-option ct-rmr" data-rmr="${r}" data-id="${escapeHtml(id)}">${t(CT_RM[r])}</button>`).join('')}
+    ${Object.keys(CT_RM).map(r => `<button class="qa-option ct-rmr" data-rmr="${r}" data-id="${escapeHtml(id)}"><span>${t(CT_RM[r])}${r === 'dispensed' ? `<small>${t('ct_rm_disp_h')}</small>${out ? `<small class="am">${tf('ct_rm_dup', { n:ctLtr(out) })}</small>` : ''}` : ''}</span></button>`).join('')}
     <button class="btn-submit" style="margin-top:12px" data-rmr="">${t('correct_cancel')}</button></div></div>`;
   el('ct-sheet').querySelector('[data-rmr]')?.focus();
 }
 function ctForm(p) {
   const d = S.ctD[p.id] || { out:'', rec:[{q:'',e:''}] }, c = ctCalc(p), live = S.products.find(x => x.id === p.id) || {};
-  const dates = [...new Set(ctKept(p).map(b => b.expiryDate).filter(Boolean))];
+  const dates = [...new Set(p.valid.filter(b => b.quantity > 0 && ['', 'dispensed'].includes((d.rm || {})[b.batchUuid] || '')).map(b => b.expiryDate).filter(Boolean))];
   return `<div data-p="${p.id}">
     ${p.expired.map(b => ctBatchRow(p, b)).join('')}
     <div class="ct-2 big"><div><label for="ct-out">${t('ct_out')}</label><input id="ct-out" inputmode="numeric" autocomplete="off" placeholder="0" dir="ltr" value="${escapeHtml(d.out)}"></div>
@@ -12036,7 +12045,7 @@ function ctBalance(p) {
   const c = ctCalc(p), d = S.ctD[p.id];
   if (!c.stock) return `<span class="ct-m">${t('ct_nothing')}</span>`;
   const n = Math.abs(c.diff), more = c.diff > 0, over = c.should < 0;
-  let h = `<div><span dir="ltr">${p.total}${c.gone ? ' − ' + c.gone : ''}${c.out ? ' − ' + c.out : ''}${c.rec ? ' + ' + c.rec : ''} = <b>${c.should}</b></span> <span class="ct-m">(${t('wc_rec')}${c.gone ? ' − ' + t('ct_e_rm') : ''}${c.out ? ' − ' + t('wc_e_disp') : ''}${c.rec ? ' + ' + t('wc_e_recv') : ''})</span></div>`;
+  let h = `<div><span dir="ltr">${p.total}${c.gone ? ' − ' + c.gone : ''}${c.out + c.went ? ' − ' + (c.out + c.went) : ''}${c.rec ? ' + ' + c.rec : ''} = <b>${c.should}</b></span> <span class="ct-m">(${t('wc_rec')}${c.gone ? ' − ' + t('ct_e_rm') : ''}${c.out + c.went ? ' − ' + t('wc_e_disp') : ''}${c.rec ? ' + ' + t('wc_e_recv') : ''})</span></div>`;
   if (over) h = '';
   if (c.moved) return h + `<b class="am">${tf('ct_moved', { a:ctLtr(d.base), b:ctLtr(p.total) })}</b><div class="ct-why"><button class="btn-reason fix" data-ct="ok">${t('ct_moved_ok')}</button></div>`;
   if (!c.diff) h += c.bad ? `<b class="am">${t('ct_need_date')}</b>` : `<b class="ok">${t('ct_ok')}</b>`;
@@ -12176,7 +12185,7 @@ function ctClick(e) {
 // ── Review and save ──────────────────────────────────────────
 function ctLines(p, c) {
   const d = S.ctD[p.id];
-  return [ ...c.rm.map(b => tf('ct_l_rm', { d:ctLtr(b.expiryDate ? countShortDate(b.expiryDate) : '—'), n:ctLtr(b.quantity), r:t(CT_RM[d.rm[b.batchUuid]]) })), c.out ? `${ctLtr(c.out)} ${t('wc_r_dispensed')}` : '',
+  return [ ...c.rm.map(b => tf(d.rm[b.batchUuid] === 'dispensed' ? 'ct_l_rmd' : 'ct_l_rm', { d:ctLtr(b.expiryDate ? countShortDate(b.expiryDate) : '—'), n:ctLtr(b.quantity), r:t(CT_RM[d.rm[b.batchUuid]]) })), c.out ? `${ctLtr(c.out)} ${t('wc_r_dispensed')}` : '',
     ...d.rec.filter(r => ctNum(r.q)).map(r => r.e ? tf('ct_l_recv', { n:ctLtr(ctNum(r.q)), d:ctLtr(countShortDate(r.e)) }) : `${ctLtr(ctNum(r.q))} ${t('wc_r_received')}`),
     c.diff && d.why ? `${ctLtr((c.diff > 0 ? '+' : '−') + Math.abs(c.diff))} ${t(d.why === 'damaged' ? 'wc_r_damaged' : 'ct_mistake')}` : '',
     c.stCh ? `${t('ct_status')}: ${escapeHtml(ctStatusName(c.st))}${c.st === 'coming' && d.exp ? ' · ' + ctLtr(countShortDate(d.exp)) : ''}` : '',
@@ -12191,7 +12200,7 @@ function ctReview() {
   }
   const C = S.ctP.map(p => [p, ctCalc(p)]).filter(x => x[1].ch), sum = k => C.reduce((s,x) => s + x[1][k], 0), bad = C.filter(x => x[1].bad).length;
   el('ct-view').innerHTML = `<div class="ct-row"><h2 class="ct-h2" style="flex:1">${t('ct_rev_t')}</h2><button class="btn-toggle" data-ct="back">${t('ct_back')}</button></div>
-    <div class="ct-kp"><div><b>${ctLtr(sum('out'))}</b>${t('wc_r_dispensed')}</div><div><b>${ctLtr(sum('rec'))}</b>${t('wc_r_received')}</div><div><b>${ctLtr(C.filter(x => x[1].stCh || x[1].marks.length).length)}</b>${t('ct_st_ch')}</div></div>
+    <div class="ct-kp"><div><b>${ctLtr(sum('out') + sum('disp'))}</b>${t('wc_r_dispensed')}</div><div><b>${ctLtr(sum('rec'))}</b>${t('wc_r_received')}</div><div><b>${ctLtr(C.filter(x => x[1].stCh || x[1].marks.length).length)}</b>${t('ct_st_ch')}</div></div>
     ${bad ? `<p class="am" id="ct-need"><b>${tf('ct_unfinished', { n:ctLtr(bad) })}</b></p>` : ''}
     ${C.map(([p,c]) => `<div class="ct-sum"><div><b>${escapeHtml(p.name)}</b><div class="ct-m">${ctLines(p,c)}</div>${c.bad ? `<b class="am">${t(c.bad)}</b>` : ''}</div><div style="flex:none;text-align:end">${c.stock ? `<b dir="ltr">${p.total} → ${c.shelf}</b><br>` : ''}<button class="btn-toggle" data-open="${p.id}">${t('ct_edit')}</button></div></div>`).join('') || `<p class="ct-m">${t('wc_none')}</p>`}`;
   ctFoot();
@@ -12215,15 +12224,23 @@ function ctTake(pool, n, from) {
 //   damaged   -> writeOffFromBatch (units LOST; no dispensing row)
 // Stock in first: an emptied batch may no longer accept a delivery, and on a
 // busy day part of a new delivery goes out the same day. Status last: stock
-// changes recompute an automatic status. Expired batches are never touched.
+// changes recompute an automatic status. Expired batches are
+// touched only through the bin (removed, or counted as dispensed).
 async function ctSaveOne(p, by) {
   const d = S.ctD[p.id], c = ctCalc(p), pool = ctKept(p).map(b => Object.assign({}, b));
   const arrivals = {}; let isNew = false;
   d.rec.forEach(r => { if (ctNum(r.q)) arrivals[r.e] = (arrivals[r.e] || 0) + ctNum(r.q); });
   // First, so a delivery with the same expiry makes a fresh batch.
-  for (const b of c.rm) await api({action:'removeBatch', batchId:b.batchUuid, reason:d.rm[b.batchUuid], updatedBy:by});
+  for (const b of c.rm) {
+    if (d.rm[b.batchUuid] !== 'dispensed') { await api({action:'removeBatch', batchId:b.batchUuid, reason:d.rm[b.batchUuid], updatedBy:by}); continue; }
+    // A delivery with this same expiry goes in before the old units go out.
+    const q = b.expired ? 0 : arrivals[b.expiryDate] || 0;
+    if (q) { await api({action:'receiveIntoBatch', batchId:b.batchUuid, quantity:q, updatedBy:by}); delete arrivals[b.expiryDate]; }
+    await api({action:'updateBatch', batchId:b.batchUuid, quantity:q, updatedBy:by});
+    if (q) { pool.push(Object.assign({}, b, { quantity:q })); pool.sort((x,y) => x.daysLeft - y.daysLeft); }
+  }
   for (const [e, q] of Object.entries(arrivals)) {
-    const b = pool.find(x => x.expiryDate === e);
+    const b = pool.find(x => x.expiryDate === e && x.quantity > 0);   // an emptied batch may refuse it: start a new one
     if (b) { await api({action:'receiveIntoBatch', batchId:b.batchUuid, quantity:q, updatedBy:by}); b.quantity += q; }
     else { await api({action:'addBatch', productId:productUuid(p.id), expiryDate:e, quantity:q, addedBy:by}); isNew = true; }
   }
