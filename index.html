@@ -1025,9 +1025,9 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .ws-xgrid .ws-xl{color:var(--text2)}
 .ws-xgrid .ws-xv{font-weight:700;color:var(--text);text-align:end;white-space:nowrap}
 .ws-meta{margin-top:6px;padding:7px 10px;border-radius:var(--rs);background:var(--amber-bg);border:1px solid rgba(245,158,11,.35);color:var(--amber-t);font-size:.75rem;line-height:1.5}
-.nd-warn{margin:10px 0;padding:10px 12px;border-radius:var(--rs);background:var(--amber-bg);border:1px solid rgba(245,158,11,.45);font-size:.875rem;line-height:1.55;color:var(--text)}.nd-warn b{color:var(--amber-t)}
-.nd-h{font-weight:700;font-size:.9375rem;margin:16px 0 4px;color:var(--text)}.nd-p{font-size:.875rem;line-height:1.55;color:var(--text);margin:0}
-.nd-fold{border-top:1px solid var(--border);margin-top:14px}.nd-fold summary{cursor:pointer;padding:13px 0;font-weight:700;font-size:.9375rem;min-height:44px}.nd-fold .nd-p{padding-bottom:10px}.nd-p b{color:var(--amber-t)}
+.nd-warn{margin:10px 0;padding:10px 12px;border-radius:var(--rs);background:var(--amber-bg);border:1px solid rgba(245,158,11,.35);font-size:.8125rem;line-height:1.55;color:var(--text)}.nd-warn b{color:var(--amber-t)}
+.nd-h{font-size:.75rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px}.nd-p{font-size:.875rem;line-height:1.55;color:var(--text);margin:0}
+.nd-fold{border-top:1px solid var(--border);margin-top:14px}.nd-fold summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-size:.75rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;min-height:44px}.nd-fold summary::-webkit-details-marker{display:none}.nd-fold summary::after{content:'▼';font-size:.75rem;transition:transform .15s}.nd-fold[open] summary::after{transform:rotate(180deg)}.nd-fold .nd-p{padding-bottom:10px}.nd-p b{color:var(--amber-t)}
 .nx-ed-body textarea{width:100%;font:inherit;font-size:.9375rem;line-height:1.45;color:var(--text);background:var(--surface2);border:1.5px solid var(--border2);border-radius:var(--rs);padding:10px;resize:vertical}
 .nx-ed-group{border:1px solid var(--border2);border-radius:var(--rs);margin-top:10px;overflow:hidden}
 .nx-ed-h{display:flex;justify-content:space-between;align-items:center;width:100%;padding:11px 12px;background:var(--surface2);color:var(--text);font-size:.8125rem;font-weight:700;text-align:start;min-height:44px}
@@ -1125,40 +1125,47 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .qty-step-btn{padding:11px 10px;border-radius:var(--rs);background:var(--surface2);color:var(--text);font-weight:700;font-size:.8125rem;border:1px solid var(--border2);flex-shrink:0}
 .qty-step-btn:active{background:var(--border2)}
 
-/* V12 P3.2: weekly count mode */
+/* V12 P3.2: weekly count mode. Only layout lives here: colours, labels, buttons,
+   radii and the picked state are the app's own (card, sbtn, btn-reason, btn-add,
+   cpill, df/io/ll-switch, --grad), so this screen cannot drift from the rest. */
 .count-overlay{position:fixed;inset:0;background:var(--bg);z-index:600;display:flex;flex-direction:column}
 .ct-w{max-width:640px;margin:0 auto;width:100%}.ct-row{display:flex;gap:8px;align-items:center}
-.ct-head{background:var(--bg2);border-bottom:1px solid var(--border);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
-.ct-title{flex:1;font-size:1.125rem}.ct-x{width:44px;height:44px;border-radius:50%;background:var(--surface2);color:var(--text);flex:none}
+.ct-head{background:linear-gradient(180deg,#101f42,var(--bg2));border-bottom:1px solid var(--border);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.ct-title{flex:1;font-size:1.0625rem;font-weight:800}.ct-x{width:44px;height:44px;border-radius:50%;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);font-size:.9375rem;flex:none}
 #ct-find{margin-top:8px}#ct-find .btn-toggle{flex:none}.ct-head .btn-toggle,.ct-sum .btn-toggle,.ct-row>.btn-toggle{min-height:44px}
-.ct-bar{height:4px;background:var(--surface2);border-radius:4px;margin-top:10px;overflow:hidden}.ct-bar i{display:block;height:100%;width:0;background:var(--green)}
-.ct-mid{flex:1;min-height:0;position:relative}.ct-body{height:100%;overflow-y:auto;padding:8px 16px 32px;overscroll-behavior:contain}.ct-body.railed{padding-inline-end:46px}
-.ct-foot{background:var(--bg2);border-top:1px solid var(--border);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}#ct-cnt{font-size:.875rem;color:var(--text2)}
-.ct-az{position:absolute;inset-inline-end:max(4px,calc(50% - 372px));top:8px;bottom:8px;width:36px;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
-.ct-az span{flex:1;min-height:0;display:grid;place-items:center;font-size:.8125rem;line-height:1;font-weight:700;color:var(--blue-t);border-radius:8px}.ct-az .on{background:var(--accent);color:#04121f}
-.ct-l{font-weight:700;font-size:.875rem;color:var(--blue-t);padding:14px 0 2px}.ct-m{color:var(--text2);font-size:.875rem;font-weight:400}
-.ct-it{border-bottom:1px solid var(--border)}.ct-h{display:flex;width:100%;gap:8px;align-items:center;min-height:52px;padding:6px 0;background:none;color:var(--text);text-align:start;font-size:1rem}
-.ct-nm{flex:1;min-width:0;overflow-wrap:anywhere}.ct-tag{font-size:.8125rem;color:var(--text2);white-space:nowrap}.ct-tot{white-space:nowrap}
+#ct-all[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(63,169,220,.25)}
+.ct-bar{height:4px;background:var(--surface2);border-radius:100px;margin-top:10px;overflow:hidden}.ct-bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .2s}
+.ct-mid{flex:1;min-height:0;position:relative}.ct-body{height:100%;overflow-y:auto;padding:14px 16px 32px;overscroll-behavior:contain}.ct-body.railed{padding-inline-end:42px}
+#ct-view.card{margin:0 auto;padding:6px 14px}
+.ct-foot{background:var(--bg2);border-top:1px solid var(--border);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}#ct-cnt{font-size:.8125rem;color:var(--text2)}
+.ct-az{position:absolute;inset-inline-end:max(3px,calc(50% - 368px));top:8px;bottom:8px;width:36px;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.ct-az span{flex:1;min-height:0;display:grid;place-items:center;font-size:.8125rem;line-height:1;font-weight:700;color:var(--text2);border-radius:var(--rs)}.ct-az .on{background:var(--grad);color:#fff}
+.ct-l{font-size:.75rem;font-weight:700;letter-spacing:.06em;color:var(--accent);padding:14px 0 2px;scroll-margin-top:0}.ct-m{color:var(--text2);font-size:.8125rem;font-weight:400;line-height:1.5}
+.ct-it{border-bottom:1px solid var(--border)}.ct-it:last-child{border-bottom:none}
+.ct-h{display:flex;width:100%;gap:8px;align-items:center;min-height:50px;padding:6px 0;background:none;color:var(--text);text-align:start;font-size:.9375rem;font-weight:600}
+.ct-nm{flex:1;min-width:0;overflow-wrap:anywhere}.ct-tag{font-size:.8125rem;font-weight:500;color:var(--text2);white-space:nowrap}.ct-tot{white-space:nowrap;font-size:.8125rem;font-weight:700;color:var(--accent)}
 .count-overlay .ok{color:var(--green-t)}.count-overlay .am{color:var(--amber-t)}.count-overlay .rd{color:var(--red-t)}
-.ct-it.open{background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:2px 12px 12px;margin:6px 0;scroll-margin-top:4px}.ct-it.open .ct-nm{font-weight:700}
-.ct-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}.count-overlay label,.ct-lb{display:block;font-size:.8125rem;font-weight:600;color:var(--text2);margin-bottom:5px;text-transform:none;letter-spacing:0;line-height:1.3}
-.ct-2.big input{font-size:1.625rem;font-weight:800;text-align:center;padding:10px 4px}.ct-sec{margin-top:14px}
+.ct-tag.rd{font-size:.6875rem;font-weight:700;padding:3px 9px;border-radius:100px;background:var(--red-bg)}
+.ct-it.open{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rs);padding:2px 12px 14px;margin:8px -6px;scroll-margin-top:4px}.ct-it.open .ct-nm{font-weight:700}
+.ct-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}.ct-lb{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}.ct-2 label{line-height:1.35;font-size:.6875rem}
+.ct-2.big input{font-size:1.5rem;font-weight:800;text-align:center;padding:9px 4px}.ct-sec{margin-top:16px}
 .ct-rec{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;margin-top:6px}.ct-rec .ct-cal{grid-column:1/-1}
-.ct-date{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;width:100%;border:1.5px solid var(--border2);border-radius:var(--rs);background:var(--surface2);color:var(--text);font-weight:700;font-size:.9375rem;padding:6px}.ct-date.empty{color:var(--blue-t)}.ct-date svg{flex:none}
-.ct-ch,.ct-why{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
-.ct-ch button,.ct-why button,.ct-st button{min-height:44px;border:1px solid var(--border2);border-radius:10px;background:var(--surface2);color:var(--text);padding:6px 12px;font-size:.8125rem;font-weight:600}.ct-why button{flex:1 1 auto;font-size:.875rem}
-.ct-marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.ct-marks button{padding:4px;line-height:1.2}
-.ct-link{background:none;color:var(--blue-t);font-weight:700;font-size:.875rem;min-height:44px;padding:0}
-.ct-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ct-st button{padding:4px;line-height:1.2}.ct-st i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:5px;outline:1px solid rgba(255,255,255,.35)}
-.ct-st button[aria-pressed=true],.ct-ch button[aria-pressed=true],#ct-all[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#04121f;font-weight:700}
-.ct-bal{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:.9375rem;line-height:1.5}
-.ct-exp{border:1px solid var(--red-t);border-radius:10px;padding:8px 12px;margin:4px 0 10px;font-size:.875rem;color:var(--text2)}.ct-exp b{color:var(--red-t)}
-.ct-note{background:var(--blue-bg);color:var(--blue-t);border-radius:10px;padding:10px 12px;font-size:.875rem;margin:4px 0}
-.ct-cal{background:var(--bg);border:1px solid var(--accent);border-radius:12px;padding:10px;margin-top:8px}.ct-cal select{flex:1;min-width:0;padding:8px 6px;font-size:1rem;text-align:center;min-height:44px}.ct-cal .ct-row button{width:44px;height:44px;flex:none;border-radius:10px;background:var(--surface2);color:var(--text);font-size:1.3rem}
-.ct-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0;text-align:center}.ct-days span{font-size:.75rem;color:var(--text2);padding:4px 0}.ct-days button{min-height:42px;border-radius:8px;background:var(--surface);color:var(--text);font-size:.9375rem;padding:0}.ct-days .on{background:var(--accent);color:#04121f;font-weight:800}.ct-cal button:disabled{opacity:.3}
-.ct-last{width:100%;min-height:44px;border-radius:10px;background:var(--surface2);color:var(--blue-t);font-weight:700;font-size:.875rem}
-.ct-h2{font-size:1.25rem;margin:8px 0}.ct-kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.ct-kp div{background:var(--surface);border-radius:12px;padding:10px;font-size:.8125rem;color:var(--text2)}.ct-kp b{display:block;font-size:1.5rem;color:var(--text)}
-.ct-sum{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}.ct-sum>div:first-child{flex:1;min-width:0}
+.ct-date{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;width:100%;border:1.5px solid var(--border2);border-radius:var(--rs);background:var(--surface2);color:var(--text);font-weight:600;font-size:.875rem;padding:6px}.ct-date.empty{color:var(--blue-t)}.ct-date svg{flex:none}
+.ct-ch,.ct-why{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.ct-ch .cpill{min-height:44px}.ct-why button{flex:1 1 auto}
+.ct-add{min-height:44px;margin-top:8px}
+.ct-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ct-st .sbtn{min-height:46px;padding:4px;font-size:.75rem;grid-column:auto}.ct-st i{flex:none;width:7px;height:7px;border-radius:50%;background:currentColor}
+.ct-marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.ct-marks button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:10px 4px;line-height:1.25;text-align:center}.ct-marks i{display:block}
+.ct-bal{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--rs);padding:10px 12px;margin-top:12px;font-size:.875rem;line-height:1.5}
+.ct-exp{border:1px solid rgba(239,68,68,.25);background:rgba(239,68,68,.04);border-radius:var(--rs);padding:10px 12px;margin:4px 0 10px;font-size:.8125rem;line-height:1.5;color:var(--text2)}.ct-exp b{color:var(--red-t)}
+.ct-note{background:var(--blue-bg);border:1px solid rgba(63,169,220,.25);color:var(--blue-t);border-radius:var(--rs);padding:10px 12px;font-size:.8125rem;margin:8px 0 4px}
+.ct-cal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--rs);padding:10px;margin-top:8px}.ct-cal select{flex:1;min-width:0;padding:8px 6px;font-size:.9375rem;text-align:center;min-height:44px}.ct-cal .ct-row button{width:44px;height:44px;flex:none;border-radius:var(--rs);background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-size:1.25rem}
+.ct-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0;text-align:center}.ct-days span{font-size:.6875rem;font-weight:700;color:var(--text2);padding:4px 0}.ct-days button{min-height:42px;border-radius:var(--rs);background:var(--surface2);color:var(--text);font-size:.875rem;font-weight:600;padding:0}.ct-days .on{background:var(--grad);color:#fff;font-weight:800}.ct-cal button:disabled{opacity:.3}
+.ct-last{width:100%;min-height:44px}
+.ct-h2{font-size:.9375rem;font-weight:700;margin:8px 0}.ct-kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.ct-kp div{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--rs);padding:10px;font-size:.75rem;color:var(--text2)}.ct-kp b{display:block;font-size:1.375rem;font-weight:800;color:var(--text)}
+.ct-sum{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);font-size:.9375rem}.ct-sum:last-child{border-bottom:none}.ct-sum>div:first-child{flex:1;min-width:0}
+@media(min-width:760px){.ct-body.railed{padding-inline-end:16px}}@media(max-width:350px){.ct-st{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ct-done{text-align:center;padding:28px 10px;line-height:1.6}.ct-done svg{color:var(--green-t);width:44px;height:44px}
 
 /* V12 P4: professional data visualization */
 .donut-row{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
@@ -5800,7 +5807,7 @@ const TAG_LABEL_AR = {
 function tagLabel(tag) {
   const key = (tag || '').toLowerCase();
   if (LANG.current === 'ar' && TAG_LABEL_AR[key]) return TAG_LABEL_AR[key];
-  return (tag || '').replace(/\b[a-z]/g, c => c.toUpperCase());
+  return key === 'ibd' ? 'IBD' : (tag || '').replace(/\b[a-z]/g, c => c.toUpperCase());
 }
 function productHasAllTags(p, tags) {
   if (!tags || !tags.size) return true;
@@ -9902,7 +9909,7 @@ function nsExtrasDetailHtml(nut) {
 // dropped automatically since p.nutrition exists.
 function openNsReadOnly(p, nut) {
   const isFallback = !p.nutrition;
-  const edit = S.isSupervisor ? `<button class="btn-submit" style="margin-top:12px" onclick="openNsEditForm(S.products.find(x=>x.id==='${p.id}'), getProductNutrition(S.products.find(x=>x.id==='${p.id}')))">${t('nd_edit')}</button>` : '';
+  const edit = S.isSupervisor ? `<button class="btn-add" style="margin-top:12px;width:100%;min-height:44px" onclick="openNsEditForm(S.products.find(x=>x.id==='${p.id}'), getProductNutrition(S.products.find(x=>x.id==='${p.id}')))">${t('nd_edit')}</button>` : '';
   const formLbl = nut.form==='Powder' ? t('calc_form_powder') : t('calc_form_liquid');
   const basis = nut.form==='Powder' ? 'per 100 g' : 'per 100 mL';
   el('ns-sheet').innerHTML = `
@@ -10075,7 +10082,7 @@ function openNsDetailForProduct(productId) {
         <div class="sheet-title">${escapeHtml(p.name)}</div>
         <div class="sheet-sub">${t('nut_no_data')}</div>
         ${NS_DETAILS[p.id] ? nsAboutHtml(p, null, 'top') + nsAboutHtml(p, null, 'ingr') : ''}
-        ${S.isSupervisor ? `<button class="btn-submit" style="margin-top:12px" onclick="openNsEditForm(S.products.find(x=>x.id==='${p.id}'), null)">${t('nd_edit')}</button>` : ''}
+        ${S.isSupervisor ? `<button class="btn-add" style="margin-top:12px;width:100%;min-height:44px" onclick="openNsEditForm(S.products.find(x=>x.id==='${p.id}'), null)">${t('nd_edit')}</button>` : ''}
         <button class="btn-submit" style="margin-top:12px" onclick="closeNsDetail()">${t('btn_close')}</button>
       </div>
     </div>`;
@@ -11896,7 +11903,7 @@ function ctCalc(p) {
   const bad = moved ? 'ct_bad_moved' : noDate ? 'ct_bad_date' : diff && !d.why ? 'ct_bad_why' : '';
   return { out, rec, should, shelf, diff, st, stCh, marks, stock, moved, ch: stock || stCh || marks.length > 0, bad };
 }
-const CT_MARKS = [['dispenseFirst','ct_m_df'],['inpatientOnly','ct_m_io'],['lifeline','ct_m_ll']];
+const CT_MARKS = [['dispenseFirst','ct_m_df','df'],['inpatientOnly','ct_m_io','io'],['lifeline','ct_m_ll','ll']];
 const CT_STATUSES = ['auto','available','low','coming','unavailable','unlisted'];
 function ctStatusName(k) { return k === 'auto' ? t('ct_auto') : STATUS_CFG[k].label; }
 
@@ -11933,7 +11940,7 @@ function ctFrame() {
       <div class="ct-row"><b class="ct-title">${t('ct_title')}</b><button class="btn-toggle" data-ct="reset">${t('ct_reset')}</button><button class="ct-x" data-ct="close" aria-label="${escapeHtml(t('ct_close'))}">✕</button></div>
       <div class="ct-row" id="ct-find"><input type="search" id="ct-q" placeholder="${escapeHtml(t('ct_search'))}" aria-label="${escapeHtml(t('ct_search'))}" autocomplete="off"><button class="btn-toggle" id="ct-all" data-ct="all" aria-pressed="false">${t('ct_all')}</button></div>
       <div class="ct-bar"><i id="ct-bar"></i></div></div></div>
-    <div class="ct-mid"><div class="ct-body" id="ct-body"><div class="ct-w" id="ct-view"></div></div><div id="ct-rail"></div></div>
+    <div class="ct-mid"><div class="ct-body" id="ct-body"><div class="ct-w card" id="ct-view"></div></div><div id="ct-rail"></div></div>
     <div class="ct-foot"><div class="ct-w ct-row"><span id="ct-cnt" aria-live="polite"></span><button class="btn-submit" id="ct-go" data-ct="go" style="flex:1;margin:0"></button></div></div>`;
 }
 function closeCount() { hide('count-overlay'); el('count-overlay').innerHTML = ''; }
@@ -11986,14 +11993,14 @@ function ctForm(p) {
       <div><label for="ct-shelf">${t('ct_shelf')}</label><input id="ct-shelf" inputmode="numeric" autocomplete="off" dir="ltr" value="${c.shelf}"></div></div>
     <div class="ct-sec"><span class="ct-lb">${t('ct_recv')}</span>
       ${d.rec.map((r,i) => `<div class="ct-rec"><input id="ct-rq-${i}" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="${escapeHtml(t('ct_qty'))}" aria-label="${escapeHtml(t('ct_qty'))}" value="${escapeHtml(r.q)}">${ctDateBtn('r'+i, r.e)}</div>
-        ${dates.length && !r.e ? `<div class="ct-ch"><span class="ct-m">${t('ct_same')}</span>${dates.map(e => `<button data-ex="${i}|${e}">${ctLtr(countShortDate(e))}</button>`).join('')}</div>` : ''}`).join('')}
-      <button class="ct-link" data-ct="add">${t('ct_add')}</button></div>
-    <div class="ct-bal" id="ct-bal" style="margin-top:4px" aria-live="polite">${ctBalance(p)}</div>
+        ${dates.length && !r.e ? `<div class="ct-ch"><span class="ct-m">${t('ct_same')}</span>${dates.map(e => `<button class="cpill" data-ex="${i}|${e}">${ctLtr(countShortDate(e))}</button>`).join('')}</div>` : ''}`).join('')}
+      <button class="btn-add ct-add" data-ct="add">${t('ct_add')}</button></div>
+    <div class="ct-bal" id="ct-bal" aria-live="polite">${ctBalance(p)}</div>
     <div class="ct-sec"><span class="ct-lb">${t('ct_status')}</span>
-      <div class="ct-st">${CT_STATUSES.map(k => `<button data-st="${k}" aria-pressed="${c.st === k}">${k === 'auto' ? '' : `<i style="background:${STATUS_CFG[k].dot}"></i>`}${escapeHtml(ctStatusName(k))}</button>`).join('')}</div>
+      <div class="ct-st">${CT_STATUSES.map(k => `<button class="sbtn sb-${k === 'auto' ? 'clear' : k}${c.st === k ? ' picked' : ''}" data-st="${k}" aria-pressed="${c.st === k}">${k === 'auto' ? '' : '<i></i>'}${escapeHtml(ctStatusName(k))}</button>`).join('')}</div>
       <div class="ct-m" style="margin-top:6px">${c.st === 'auto' ? tf('ct_auto_h', { s:escapeHtml(STATUS_CFG[live.status || ''].label) }) : t('ct_man_h')}</div>
       ${c.st === 'coming' ? `<div style="margin-top:8px">${ctDateBtn('exp', d.exp !== undefined ? d.exp : (live.expectedDate || ''))}</div>` : ''}
-      <div class="ct-ch ct-marks">${CT_MARKS.map(([k,w]) => `<button data-mark="${k}" aria-pressed="${d[k] !== undefined ? d[k] : !!live[k]}">${t(w)}</button>`).join('')}</div></div>
+      <div class="ct-marks">${CT_MARKS.map(([k,w,x]) => { const on = d[k] !== undefined ? d[k] : !!live[k]; return `<button class="${x}-toggle-row" data-mark="${k}" aria-pressed="${on}"><span class="${x}-toggle-lbl">${t(w)}</span><i class="${x}-switch${on ? ' on' : ''}"></i></button>`; }).join('')}</div></div>
     <button class="btn-submit" data-ct="next" style="margin-top:12px">${t('ct_next')}</button></div>`;
 }
 function ctBalance(p) {
@@ -12002,12 +12009,12 @@ function ctBalance(p) {
   const n = Math.abs(c.diff), more = c.diff > 0, over = c.should < 0;
   let h = `<div><span dir="ltr">${p.total}${c.out ? ' − ' + c.out : ''}${c.rec ? ' + ' + c.rec : ''} = <b>${c.should}</b></span> <span class="ct-m">(${t('wc_rec')}${c.out ? ' − ' + t('wc_e_disp') : ''}${c.rec ? ' + ' + t('wc_e_recv') : ''})</span></div>`;
   if (over) h = '';
-  if (c.moved) return h + `<b class="am">${tf('ct_moved', { a:ctLtr(d.base), b:ctLtr(p.total) })}</b><div class="ct-why"><button data-ct="ok">${t('ct_moved_ok')}</button></div>`;
+  if (c.moved) return h + `<b class="am">${tf('ct_moved', { a:ctLtr(d.base), b:ctLtr(p.total) })}</b><div class="ct-why"><button class="btn-reason fix" data-ct="ok">${t('ct_moved_ok')}</button></div>`;
   if (!c.diff) h += c.bad ? `<b class="am">${t('ct_need_date')}</b>` : `<b class="ok">${t('ct_ok')}</b>`;
-  else if (d.why) h += `<b class="ok">${tf(more ? 'ct_why_more' : 'ct_why_less', { n:ctLtr(n), w:t(d.why === 'damaged' ? 'wc_r_damaged' : 'ct_mistake') })}</b><div class="ct-why"><button data-why="">${t('ct_change')}</button></div>`;
+  else if (d.why) h += `<b class="ok">${tf(more ? 'ct_why_more' : 'ct_why_less', { n:ctLtr(n), w:t(d.why === 'damaged' ? 'wc_r_damaged' : 'ct_mistake') })}</b><div class="ct-why"><button class="btn-quiet" data-why="">${t('ct_change')}</button></div>`;
   else h += `<b class="am">${tf(over ? 'ct_over' : more ? 'ct_more' : 'ct_less', { n:ctLtr(n) })}</b><div class="ct-why">
-      ${more ? `<button data-ct="arrived">${t('ct_arrived')}</button>` : `<button data-ct="also">${t('ct_also')}</button><button data-why="damaged">${t('rm_damaged')}</button>`}
-      ${more && !p.valid.length ? '' : `<button data-why="mistake">${t('ct_mistake_b')}</button>`}</div>`;
+      ${more ? `<button class="btn-reason recv" data-ct="arrived">${t('ct_arrived')}</button>` : `<button class="btn-reason disp" data-ct="also">${t('ct_also')}</button><button class="btn-quiet" data-why="damaged">${t('rm_damaged')}</button>`}
+      ${more && !p.valid.length ? '' : `<button class="btn-reason fix" data-why="mistake">${t('ct_mistake_b')}</button>`}</div>`;
   if (p.valid.length > 1 && (c.out || c.diff < 0)) h += `<label for="ct-from" style="margin-top:10px">${t('ct_from')}</label><select id="ct-from"><option value="">${t('ct_fefo')}</option>${p.valid.filter(b => b.quantity > 0).map(b => `<option value="${escapeHtml(b.batchUuid)}"${b.batchUuid === d.from ? ' selected' : ''}>${escapeHtml(tf('ct_batch', { d:b.expiryDate ? countShortDate(b.expiryDate) : '—', n:b.quantity }))}</option>`).join('')}</select>`;
   return h;
 }
@@ -12027,7 +12034,7 @@ function ctCalHtml(v) {
       <select id="ct-cy" aria-label="${escapeHtml(t('ct_year'))}">${[...Array(11)].map((_,i) => `<option${y0+i === y ? ' selected' : ''}>${y0+i}</option>`).join('')}</select>
       <button data-cm="1" aria-label="${escapeHtml(t('ct_next_m'))}"${lastM ? ' disabled' : ''}>${LANG.current === 'ar' ? '‹' : '›'}</button></div>
     <div class="ct-days">${wd.map(x => `<span>${escapeHtml(x)}</span>`).join('')}${'<span></span>'.repeat(new Date(y, m, 1).getDay())}${[...Array(n)].map((_,i) => { const e = iso(i+1); return `<button data-day="${e}"${e < today ? ' disabled' : ''}${e === v ? ' class="on"' : ''}>${i+1}</button>`; }).join('')}</div>
-    <button class="ct-last" data-day="${iso(n)}">${tf('ct_last', { d:ctLtr(countShortDate(iso(n))) })}</button></div>`;
+    <button class="btn-add ct-last" data-day="${iso(n)}">${tf('ct_last', { d:ctLtr(countShortDate(iso(n))) })}</button></div>`;
 }
 function ctCalOpen(k) {
   if (S.ctCal?.k === k) { S.ctCal = null; return; }
@@ -12141,7 +12148,7 @@ function ctReview() {
   el('ct-rail').innerHTML = ''; el('ct-body').classList.remove('railed');
   if (S.ctView === 'done') {
     const r = S.ctResult;
-    el('ct-view').innerHTML = `<h2 class="ct-h2">${t('ct_done')}</h2><p>${tf('ct_done_n', { n:ctLtr(r.ok) })}</p>${r.failed.length ? `<div class="ct-exp"><b>${t('ct_failed')}</b><br>${r.failed.map(escapeHtml).join('<br>')}</div>` : ''}${r.still ? `<p class="ct-m">${tf('wc_still_toast', { n:ctLtr(r.still) })}</p>` : ''}`;
+    el('ct-view').innerHTML = `<div class="ct-done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg><h2 class="ct-h2">${t('ct_done')}</h2><p>${tf('ct_done_n', { n:ctLtr(r.ok) })}</p>${r.failed.length ? `<div class="ct-exp"><b>${t('ct_failed')}</b><br>${r.failed.map(escapeHtml).join('<br>')}</div>` : ''}${r.still ? `<p class="ct-m">${tf('wc_still_toast', { n:ctLtr(r.still) })}</p>` : ''}</div>`;
     ctFoot(); return;
   }
   const C = S.ctP.map(p => [p, ctCalc(p)]).filter(x => x[1].ch), sum = k => C.reduce((s,x) => s + x[1][k], 0), bad = C.filter(x => x[1].bad).length;
