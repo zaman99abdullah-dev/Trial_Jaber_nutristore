@@ -3563,10 +3563,11 @@ const T = {
   // tenant that has not migrated still needs them.
   ag_All:['All','الكل'], ag_Preterm:['Preterm','الخدّج'], ag_Infant:['Infant','الرضّع'], ag_Child:['Child','الأطفال'], ag_Adult:['Adult','البالغون'], ag_Check:['Check age','تحقق من العمر'],
   ag_all:['Infant to adult','من الرضّع إلى البالغين'], ag_kids:['Infant and child','الرضّع والأطفال'], ag_food:['Ordinary food','غذاء عادي'],
-  rt_title:['Feeding route','طريقة التغذية'], rt_oral:['Oral','فموي'], rt_tube:['Tube','أنبوبي'], rt_both:['Oral or tube','فموي أو أنبوبي'], rt_bottle:['Bottle feed','رضّاعة'], rt_add:['Add to feed or food','يُضاف للغذاء'],
-  rt_x_oral:['Oral.','فموي.'], rt_x_tube:['Tube feeding.','تغذية أنبوبية.'], rt_x_both:['Oral or tube feeding.','فموي أو تغذية أنبوبية.'],
-  rt_x_bottle:['Bottle feeding. Tube use is a clinical decision.','بالرضّاعة. استخدام الأنبوب قرار سريري.'], rt_x_add:['Added to food or another feed, not given alone.','يُضاف إلى الطعام أو تغذية أخرى، ولا يُعطى وحده.'],
-  rt_x_notube:['Oral only. The label says not for tube feeding.','فموي فقط. الملصق يذكر أنه غير مناسب للتغذية الأنبوبية.'], rt_x_none:['Not confirmed yet, check the label.','لم تُؤكَّد بعد، راجع الملصق.'],
+  rt_title:['Feeding route','طريقة التغذية'], rt_oral:['Oral','فموي'], rt_tube:['Tube','أنبوبي'], rt_both:['Oral or tube','فموي أو أنبوبي'], rt_bottle:['Bottle feed','رضّاعة'], rt_add:['Add to feed or food','يُضاف للغذاء'], rt_enteral:['Enteral use','للاستخدام المعوي'],
+  rt_x_oral:['Oral, according to the manufacturer.','فموي، حسب الشركة المصنّعة.'], rt_x_tube:['Tube feeding, according to the manufacturer.','تغذية أنبوبية، حسب الشركة المصنّعة.'], rt_x_both:['Oral or tube feeding, according to the manufacturer.','فموي أو تغذية أنبوبية، حسب الشركة المصنّعة.'],
+  rt_x_bottle:['Bottle feeding, according to the manufacturer.','بالرضّاعة، حسب الشركة المصنّعة.'], rt_x_add:['Added to food, drinks or another feed, according to the manufacturer.','يُضاف إلى الطعام أو الشراب أو تغذية أخرى، حسب الشركة المصنّعة.'],
+  rt_x_enteral:['Enteral use only. The manufacturer does not say oral or tube.','للاستخدام المعوي فقط. لم تحدد الشركة المصنّعة فموي أو أنبوبي.'],
+  rt_x_notube:['Oral only. The label says not for tube feeding.','فموي فقط. الملصق يذكر أنه غير مناسب للتغذية الأنبوبية.'], rt_x_none:['Not confirmed from the manufacturer yet, check the label.','لم تُؤكَّد من الشركة المصنّعة بعد، راجع الملصق.'],
   ag_y1:['1 year','سنة'], ag_birth:['From birth','منذ الولادة'], ag_from:['From {a}','من عمر {a}'], ag_y:['{n} years','{n} سنوات'], ag_m:['{n} months','{n} أشهر'], ag_range:['{a}–{b}','{a}–{b}'],
   'cat_Any Age':['Any Age','أي عمر'],
   cat_Supplements:['Supplements','المكملات'], 'cat_Gluten Free':['Gluten Free','خالٍ من الغلوتين'],
@@ -5778,25 +5779,25 @@ const NS_AGE = {
   P116:['food'], P117:['food'], P118:['food'], P119:['food'], P120:['food'],
 };
 // ── Feeding route ───────────────────────────────────────────────────────────
-// From the product label; where the label is silent, from the maker or a
-// supplier (P009, P010, P023, P032, P069, P123, P127, looked up 2026-12-25).
-// 'bottle' is an infant formula with bottle directions: it does not rule out a
-// tube, which is a clinical decision. 'add' goes into food or another feed.
-// NO_TUBE lists labels that say so in words. A product that is not here shows
-// no route, unless its own "Tube feed" switch is on.
+// Manufacturer only: its label, its company file or its own website (checked
+// 2026-12-25). Never a supplier, a shop, or our own judgement.
+// 'bottle': infant formula whose maker gives bottle directions. 'add': goes into
+// food, drinks or another feed. 'enteral': the maker says enteral use only and
+// does not say oral or tube, so neither filter claims it.
+// NO_TUBE lists labels that say so in words. A product that is not here has no
+// maker statement on file yet and shows no route.
 const NS_ROUTE = Object.fromEntries(Object.entries({
   tube:'P003 P007 P010 P019 P106',
-  both:'P004 P005 P006 P009 P011 P013 P015 P022 P023 P030 P032 P035 P036 P044 P069 P075 P083 P092 P097 P104 P107 P108 P122 P124 P131 P132',
-  oral:'P002 P016 P020 P029 P033 P084 P093 P099 P100 P121 P123 P126 P127 P128',
-  bottle:'P031 P043 P045 P047 P048 P050 P051 P053 P054 P055 P056 P057 P058 P059 P065 P081 P085 P086 P088 P090 P133',
+  both:'P004 P005 P006 P009 P011 P013 P015 P022 P023 P030 P031 P035 P036 P037 P038 P044 P075 P081 P082 P083 P092 P097 P104 P107 P108 P121 P122 P124 P128 P131 P132',
+  oral:'P002 P016 P020 P029 P033 P084 P093 P099 P100 P123 P126 P127',
+  bottle:'P043 P045 P047 P050 P051 P053 P054 P056 P057 P058 P069 P072 P079 P080 P085 P086 P088 P090 P133',
   add:'P060 P061 P071 P074 P102 P130',
+  enteral:'P032',
 }).flatMap(([r, ids]) => ids.split(' ').map(id => [id, r])));
 const NO_TUBE = new Set(['P084','P085','P099','P100']);
 const ROUTE_PILLS = ['All','oral','tube'];
 function routeOf(p) {
-  if (NS_ROUTE[p.id]) return NS_ROUTE[p.id];
-  const n = getProductNutrition(p);
-  return n && n.tubeFeed ? 'tube' : '';
+  return NS_ROUTE[p.id] || '';
 }
 function routeMatches(p, want) {
   if (!want || want === 'All') return true;
@@ -5808,7 +5809,7 @@ const ROUTE_ICO = {
   tube:'<path d="M5 3v9a5 5 0 0 0 10 0V8a2.5 2.5 0 0 1 5 0v13"/>' };
 function routeBadge(p) {
   const r = routeOf(p); if (!r) return '';
-  const ico = r === 'tube' || r === 'both' ? 'tube' : r === 'add' ? '' : 'oral';
+  const ico = r === 'tube' || r === 'both' ? 'tube' : r === 'add' || r === 'enteral' ? '' : 'oral';
   return `<span class="rt-b ${r}">${ico ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ROUTE_ICO[ico]}</svg>` : ''}${escapeHtml(t('rt_' + r))}</span>`;
 }
 function routeLine(p) {
