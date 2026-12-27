@@ -8657,6 +8657,9 @@ function calcWsStockGroup(p) {
 const CALC_MOD_TAGS = ['modular', 'protein supplement', 'supplements', 'thickener'];
 const CALC_PICK_STOCK = { all: null, in: ['available'], low: ['low'], out: ['unavailable', 'unlisted'] };
 function calcPickIsModular(p) { return (p.tags || []).some(x => CALC_MOD_TAGS.indexOf(x) !== -1); }
+// Quantities are for storage and supervisors. Dietitians see the stock status
+// only, the same as in the product list.
+function stockUnitsShown(p) { return S.isStorage && p.batchSummary && p.batchSummary.totalValid != null ? p.batchSummary.totalValid : null; }
 function calcPickInfo(p) {
   const n = getProductNutrition(p);
   const bits = [];
@@ -8670,7 +8673,7 @@ function calcPickInfo(p) {
       if (n.pack) bits.push(String(n.pack));
     }
   } else bits.push(t('ws_no_data_tag'));
-  const u = p.batchSummary && p.batchSummary.totalValid != null ? p.batchSummary.totalValid : null;
+  const u = stockUnitsShown(p);
   if (u !== null) bits.push(tf('ws_units_n', { n: u }));
   return bits.join(' · ');
 }
@@ -9120,7 +9123,7 @@ function calcWsAddProtein() {
 // product list uses (sbadge + units-pill), so stock reads the same everywhere.
 function calcWsStockBadge(p) {
   const cfg = STATUS_CFG[p.status || ''] || STATUS_CFG[''];
-  const units = p.batchSummary && p.batchSummary.totalValid != null ? p.batchSummary.totalValid : null;
+  const units = stockUnitsShown(p);
   return `<div class="ws-stock"><span class="sbadge ${cfg.cls}">${escapeHtml(cfg.label)}</span>`
     + (units !== null ? `<span class="units-pill">${PACKAGE_ICON} <span dir="ltr">${escapeHtml(tf('ws_units_n', { n: units }))}</span></span>` : '') + `</div>`;
 }
