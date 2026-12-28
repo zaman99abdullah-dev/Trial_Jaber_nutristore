@@ -1187,6 +1187,8 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 /* V12 P1.2: alternatives bottom sheet */
 .sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:450;display:flex;align-items:flex-end;justify-content:center}
 .sheet-panel{background:var(--surface);border:1px solid var(--border2);border-top-left-radius:20px;border-top-right-radius:20px;width:100%;max-width:480px;max-height:78vh;overflow-y:auto;padding:20px 18px calc(28px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+.sheet-panel{overscroll-behavior:contain}
+.sheet-backdrop.sh-ghost{pointer-events:none}
 .sheet-handle{width:36px;height:4px;border-radius:100px;background:var(--border2);margin:0 auto 16px}
 .sheet-title{font-size:.9375rem;font-weight:700;margin-bottom:4px}
 .sheet-sub{font-size:.8125rem;color:var(--text2);margin-bottom:16px}
@@ -3653,6 +3655,7 @@ const T = {
   ag_all:['Infant to adult','من الرضّع إلى البالغين'], ag_kids:['Infant and child','الرضّع والأطفال'], ag_food:['Ordinary food','غذاء عادي'],
   nav_next:['More pages','صفحات أخرى'], nav_first:['Back to the first pages','العودة إلى الصفحات الأولى'],
   nav_update_s:['Update','تحديث'], nav_dispense_s:['Rotate','تدوير'], th_title:['Light or dark mode','الوضع الفاتح أو الداكن'], th_auto:['Automatic','تلقائي'], th_auto_sub:['Same as your phone','حسب إعداد الهاتف'], th_light:['Light','فاتح'], th_dark:['Dark','داكن'],
+  sh_unsaved:['You have unsaved changes. Save, or press Close.','لديك تغييرات غير محفوظة. احفظها أو اضغط إغلاق.'],
   rt_title:['Feeding route','طريقة التغذية'], rt_oral:['Oral','فموي'], rt_tube:['Tube','أنبوبي'], rt_both:['Oral or tube','فموي أو أنبوبي'], rt_bottle:['Bottle feed','رضّاعة'], rt_add:['Add to feed or food','يُضاف للغذاء'], rt_enteral:['Enteral use','للاستخدام المعوي'],
   rt_x_oral:['Oral, according to the manufacturer.','فموي، حسب الشركة المصنّعة.'], rt_x_tube:['Tube feeding, according to the manufacturer.','تغذية أنبوبية، حسب الشركة المصنّعة.'], rt_x_both:['Oral or tube feeding, according to the manufacturer.','فموي أو تغذية أنبوبية، حسب الشركة المصنّعة.'],
   rt_x_bottle:['Bottle feeding, according to the manufacturer.','بالرضّاعة، حسب الشركة المصنّعة.'], rt_x_add:['Added to food, drinks or another feed, according to the manufacturer.','يُضاف إلى الطعام أو الشراب أو تغذية أخرى، حسب الشركة المصنّعة.'],
@@ -6578,6 +6581,84 @@ function openAlternatives(productId) {
 }
 function closeAltSheet() { el('alt-sheet').innerHTML=''; }
 
+// ══ Panels slide in, slide out and can be pushed down to close ═══════════
+// Every closer simply empties its host, so the movement is added here once: a
+// panel that has left its host is shown a moment longer as a copy that slides
+// away. Nothing waits for it, and its ids are removed so no code can find it.
+function setupSheetMotion() {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const isSheet = n => n.nodeType === 1 && n.classList.contains('sheet-backdrop');
+  const fade = (b, from, to, ms) => b.animate([{ backgroundColor:`rgba(0,0,0,${from})` }, { backgroundColor:`rgba(0,0,0,${to})` }], { duration:ms, fill:'forwards' });
+  const enter = b => {
+    const p = b.querySelector('.sheet-panel'); if (!p || !p.animate) return;
+    fade(b, 0, .6, 200).onfinish = e => e.target.cancel();
+    if (calm.matches) p.animate([{ opacity:0 }, { opacity:1 }], 140);
+    else p.animate([{ transform:'translateY(100%)' }, { transform:'none' }], { duration:280, easing:'cubic-bezier(.2,.8,.2,1)' });
+  };
+  const leave = b => {
+    const p = b.querySelector('.sheet-panel'); if (!p || !p.animate) return;
+    const top = p._top || 0, y = p._y || 0;
+    b.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    b.removeAttribute('onclick'); b.setAttribute('aria-hidden', 'true'); b.inert = true;
+    b.classList.add('sh-ghost'); document.body.appendChild(b); p.scrollTop = top;
+    const ms = calm.matches ? 140 : 240;
+    fade(b, .6 * (1 - Math.min(1, y / (p.offsetHeight || 1))), 0, ms);
+    if (calm.matches) p.animate([{ opacity:1 }, { opacity:0 }], { duration:ms, fill:'forwards' });
+    else p.animate([{ transform:`translateY(${y}px)` }, { transform:'translateY(100%)' }], { duration:ms, easing:'cubic-bezier(.4,0,.8,.6)', fill:'forwards' });
+    setTimeout(() => b.remove(), ms + 20);
+  };
+  const push = (b, p) => {
+    let g = null;
+    // Closed or pushed only when everything under the finger is at its top, so
+    // reading and scrolling never close the panel by accident.
+    const atTop = n => { for (; n; n = n.parentElement) { if (n.scrollTop > 0) return false; if (n === p) return true; } return true; };
+    p.addEventListener('scroll', () => { p._top = p.scrollTop; }, { passive:true });
+    p.addEventListener('input', () => { p._edited = true; });
+    p.addEventListener('touchstart', e => {
+      g = e.touches.length === 1 && !e.target.closest('input[type=range],textarea,select')
+        ? { x:e.touches[0].clientX, y:e.touches[0].clientY, on:false, ly:e.touches[0].clientY, lt:e.timeStamp, v:0, n:e.target } : null;
+    }, { passive:true });
+    p.addEventListener('touchmove', e => {
+      if (!g) return;
+      const c = e.touches[0], dx = c.clientX - g.x, dy = c.clientY - g.y;
+      if (!g.on) {
+        if (dy <= 0 || Math.abs(dx) > dy || !atTop(g.n)) { if (dy || dx) g = null; return; }
+        g.on = true; p.style.transition = 'none';
+      }
+      if (e.cancelable) e.preventDefault();
+      if (e.timeStamp > g.lt) { g.v = (c.clientY - g.ly) / (e.timeStamp - g.lt); g.ly = c.clientY; g.lt = e.timeStamp; }
+      p._y = Math.max(0, dy); p.style.transform = `translateY(${p._y}px)`;
+      b.style.backgroundColor = `rgba(0,0,0,${.6 * (1 - Math.min(1, p._y / p.offsetHeight))})`;
+    }, { passive:false });
+    const back = () => { p._y = 0; p.style.transition = calm.matches ? 'none' : 'transform .22s cubic-bezier(.2,.8,.2,1)'; p.style.transform = ''; b.style.backgroundColor = ''; };
+    p.addEventListener('touchend', () => {
+      const d = g; g = null; if (!d || !d.on) return;
+      const far = p._y > Math.min(140, p.offsetHeight * .3) || (p._y > 40 && d.v > .5);
+      if (!far) return back();
+      // Typed values would be lost, so an edited form stays until it is saved
+      // or closed with its own button.
+      if (p._edited && p.querySelector('input,textarea,select')) { back(); toast(t('sh_unsaved'), 'warn'); return; }
+      b.click();                       // the panel's own way of closing
+      if (b.isConnected && !b.classList.contains('sh-ghost')) setTimeout(() => { if (b.isConnected && !b.classList.contains('sh-ghost')) back(); }, 0);
+    });
+    p.addEventListener('touchcancel', () => { if (g && g.on) back(); g = null; });
+  };
+  ['alt-sheet', 'qa-sheet', 'ns-sheet', 'calc-guide-sheet'].forEach(id => {
+    const host = el(id); if (!host) return;
+    new MutationObserver(list => {
+      let gone = null, came = null;
+      list.forEach(m => { m.removedNodes.forEach(n => { if (isSheet(n)) gone = n; }); m.addedNodes.forEach(n => { if (isSheet(n)) came = n; }); });
+      const now = [...host.children].find(isSheet);
+      if (came && now === came) {
+        const p = came.querySelector('.sheet-panel');
+        if (p && came.hasAttribute('onclick')) push(came, p);
+        if (!gone) enter(came);        // a redraw of an open panel does not move
+      } else if (gone && !now) leave(gone);
+    }).observe(host, { childList:true });
+  });
+}
+setupSheetMotion();
+
 // ══ Pull to refresh ══════════════════════════════════════════════
 function setupPullToRefresh() {
   const pane = el('pane-products');
@@ -8320,7 +8401,7 @@ const NS_DETAILS = {
   P009:{"about": "Calorically dense, fibre-fortified formula for people who need long-term tube feeding, also suitable by mouth. Complete, balanced nutrition, for total or supplemental use. Energy from protein 17%, fat 28.6%, carbohydrate 54.4%. Soluble and insoluble fibre from short-chain fructooligosaccharides, oat fibre and soy fibre. 1000 ml (1500 kcal) gives at least 100% of the US daily values (RDIs) for 25 vitamins and minerals. Gluten free, suitable for lactose intolerance. Use under medical supervision.", "notfor": "Galactosaemia. Milk or soy allergy (contains milk and soy). Not for IV use.", "howto": "Shake well before opening. By mouth: serve at room temperature or chilled. By tube: follow the physician's instructions, and adjust flow rate and volume to the patient's condition and tolerance. Feed at room temperature using a feeding pump or syringe. Give extra water between or after feeds, or when flushing the tube. Avoid contamination during preparation and use. Once opened, reclose, refrigerate and use within 48 hours. Store unopened at room temperature.", "ingr": "Water, corn maltodextrin, corn syrup solids, sodium caseinate, canola oil, corn oil, short-chain fructooligosaccharides, soy protein isolate, medium chain triglycerides, calcium caseinate, oat fiber; less than 0.5% of: soy fiber, potassium citrate, calcium phosphate, gum arabic, magnesium phosphate, soy lecithin, sodium citrate, magnesium chloride, cellulose gum, ascorbic acid, choline chloride, potassium chloride, potassium hydroxide, taurine, L-carnitine, dl-alpha-tocopheryl acetate, ferrous sulfate, zinc sulfate, manganese sulfate, niacinamide, copper sulfate, calcium pantothenate, riboflavin, thiamine hydrochloride, vitamin A palmitate, pyridoxine hydrochloride, folic acid, chromium chloride, sodium molybdate, potassium iodide, biotin, phylloquinone, sodium selenate, vitamin D3, and vitamin B12."},
   P010:{"about": "For the dietary management of mechanically ventilated patients. Complete, balanced, high fat and low carbohydrate tube feed with EPA, GLA and increased antioxidants (vitamins E and C). Sole or supplemental source of nutrition. Gluten free. Food for special medical purposes, use under medical supervision.", "notfor": "Galactosaemia. Milk, fish or soy allergy (contains milk, fish and soy). Children, unless recommended by a physician or other qualified healthcare professional. Not for parenteral use.", "howto": "Ready to use, for tube feeding. Shake well. As a supplement, 1 bottle a day. As the only source of nutrition, follow medical recommendations. Once opened, cover, refrigerate and use within 24 hours. Store unopened at room temperature, away from prolonged light.", "ingr": "Water, vegetable oils (canola, MCT from palm kernel oil, borage), milk proteins, sucrose, maltodextrin, fish oil, minerals (potassium citrate, magnesium chloride, calcium phosphate tribasic, sodium citrate, potassium chloride, potassium phosphate dibasic, sodium chloride, ferrous sulfate, zinc sulfate, manganese sulfate, cupric sulfate, chromium chloride, sodium molybdate, sodium selenate, potassium iodide), emulsifier: soy lecithin, vitamins (C, E, niacinamide, calcium pantothenate, vit. A palmitate, beta carotene, B1, B2, B6, folic acid, biotin, K1, D3, B12), choline chloride, taurine, L-carnitine, stabilizer: E418."},
   P011:{"about":"Partially hydrolysed, complete, balanced nutrition with sugar and sweetener. For the dietary management of patients with malabsorption. Oral or tube feeding. Sole or supplemental source of nutrition. Gluten free.","notfor":"Galactosaemia.","howto":"Use within 24 hours of opening, refrigerated.","ingr":"Water, maltodextrin, hydrolysed milk proteins, vegetable oils (MCT from palm kernel oil, canola), sucrose, minerals (calcium carbonate, magnesium phosphate dibasic, potassium phosphate dibasic, potassium chloride, sodium citrate, potassium citrate, ferrous sulphate, zinc sulphate, manganese sulphate, cupric sulphate, sodium molybdate, chromium chloride, sodium selenate, potassium iodide), flavouring, emulsifier: E472e, stabilisers (E460, E407, E466), choline chloride, vitamins (C, E, niacinamide, calcium pantothenate, vit. A palmitate, B6, B1, B2, folic acid, K1, biotin, D3, B12), L-carnitine, taurine, sweetener: E955."},
-  P013:{"about":"Nutritionally complete, high energy and protein, liquid peptide based feed. Oral or tube feeding. For patients who are malnourished or at risk of malnutrition, with malabsorption and/or maldigestion. Suitable as a sole source of nutrition. 0.9 g omega-3 per bottle and 52% of total fat as MCT.","notfor":"Cow's milk allergy.","howto":"1000 to 1500 ml a day for complete nutrition, 500 ml or more for partial. Use within 24 hours once spiked, or within 24 hours of opening if recapped and refrigerated. If poured out, use within 6 hours at room temperature. Do not add food or drugs.","ingr":"Water, maltodextrin, hydrolysed whey protein (milk), MCT, vegetable oil (soybean), fish oil, minerals (sodium citrate, potassium citrate, sodium phosphate, magnesium chloride, calcium citrate, sodium chloride, magnesium oxide, potassium chloride, potassium hydroxide, ferrous sulphate, zinc sulfate, manganese sulfate, copper sulfate, sodium fluoride, potassium iodide, chromium chloride, sodium selenate, sodium molybdate), emulsifier (E471, soy lecithin), vitamins (C, E, niacin, pantothenic acid, A, B6, thiamine, riboflavin, folic acid, K, biotin, D)."},
+  P013:{"about": "Nutritionally complete, high energy and protein, liquid peptide based feed. Oral or enteral tube feed (label wording). For patients who are malnourished or at risk of malnutrition, with malabsorption and/or maldigestion. Suitable as a sole source of nutrition. 0.9 g omega-3 per bottle and 52% of total fat as MCT.", "notfor": "Cow's milk allergy. Children: the label says only suitable for adults. Contains milk, fish and soy. Not for parenteral (IV) use.", "howto": "Shake well before use. 1000 to 1500 ml a day for complete nutrition, 500 ml or more for partial. Use within 24 hours once spiked, or within 24 hours of opening if recapped and refrigerated. If poured out, use within 6 hours at room temperature. Do not add food or drugs. Store unopened in a cool, dry place.", "ingr": "Water, maltodextrin, hydrolysed whey protein (milk), MCT, vegetable oil (soybean), fish oil, minerals (sodium citrate, potassium citrate, sodium phosphate, magnesium chloride, calcium citrate, sodium chloride, magnesium oxide, potassium chloride, potassium hydroxide, ferrous sulphate, zinc sulfate, manganese sulfate, copper sulfate, sodium fluoride, potassium iodide, chromium chloride, sodium selenate, sodium molybdate), emulsifier (E471, soy lecithin), vitamins (C, E, niacin, pantothenic acid, A, B6, thiamine, riboflavin, folic acid, K, biotin, D)."},
   P015:{"about":"Nutritionally complete supplement with fibre, high protein and normal energy. For patients who are malnourished or at risk of malnutrition. Oral or tube feeding.","notfor":"Galactosaemia.","howto":"1 to 3 servings a day.","ingr":"Water, milk protein, modified starch, maltodextrin, vegetable oils (rapeseed oil, sunflower oil, MCT oil (coconut oil and palm kernel oil)), fibres (dextrin from maize, inulin, oligofructose (FOS), cellulose), fructose, emulsifiers (soy lecithin, mono and diglyceride of fatty acids), thickeners (sodium carboxymethyl cellulose, microcrystalline cellulose, carrageenan), minerals (potassium chloride, potassium citrate, ferric lactate, zinc sulfate, copper gluconate, manganese sulfate, chromium chloride, sodium molybdate, potassium iodide, sodium selenite, sodium fluoride, calcium carbonate, magnesium hydroxide, magnesium chloride, potassium hydroxide), choline bitartrate, flavours, vitamins (sodium L-ascorbate, beta-carotene, DL-α-tocopheryl acetate, retinyl acetate, nicotinamide, D-biotin, cholecalciferol, folic acid, pyridoxine hydrochloride, thiamine hydrochloride, riboflavin, phytomenadione, cyanocobalamin, calcium D-pantothenate), stabilizers (sodium polyphosphate, disodium phosphate, dipotassium phosphate), sweeteners (acesulfame K, sucralose), enzyme: lactase, acidity regulator: citric acid."},
   P016:{"about":"Nutritionally complete low-glycemic drink with fibre. For adults who need nutritional support due to glycemic disorders.","notfor":"Galactosaemia.","howto":"1 to 3 servings a day.","ingr":"Water, maltodextrin, vegetable oils (palm olein, coconut, soy, high oleic sunflower), cow's milk protein, partially hydrolyzed whey protein (cow's milk), fructooligosaccharides (FOS), fructose, medium chain triglycerides (MCT) from coconut oil, emulsifier (soy lecithin), stabilizer (E440), calcium carbonate, magnesium phosphate, nature identical vanilla flavour, protein stabilizer (sodium citrate), protein stabilizer (potassium citrate), potassium chloride, calcium chloride, inositol, choline chloride, corn syrup solids, sodium ascorbate, sodium chloride, L-carnitine, natural sweetness enhancer (steviol equivalent 15 mg/kg, maltodextrine (carrier)), ferrous sulfate, taurine, niacinamide, zinc sulfate, retinyl palmitate, DL-alpha tocopheryl acetate, ascorbic acid, antioxidant (ascorbyl palmitate), calcium pantothenate, cupric sulfate, manganese sulfate, pyridoxine hydrochloride, phytomenadione, thiamine hydrochloride, riboflavin, chromium chloride, folic acid, sodium iodide, cyanocobalamin, sodium molybdate, sodium selenite, cholecalciferol, D-biotin."},
   P019:{"about":"High energy, high protein tube feed with fibre for disease related malnutrition with moderate stress. Nutritionally complete, suitable as a sole source of nutrition. Six types of fibre, 15% of fat as MCT. Gluten and lactose free.","notfor":"Galactosaemia, fibre-free diet.","howto":"Maximum hanging time 24 hours. Use at room temperature.","ingr":"Water, maltodextrin, vegetable oils (sunflower oil, rapeseed oil, MCT oil), whey protein (from cow's milk), cow's milk protein caseinate, dietary fibres (inulin, oligofructose, arabic gum, soy polysaccharides, cellulose, resistant starch), pea protein, soy protein, fish oil, potassium citrate, emulsifier (soy lecithin), magnesium hydrogen phosphate, calcium carbonate, potassium hydroxide, carotenoids (contains soy) (β-carotene, lutein, lycopene), sodium chloride, choline chloride, sodium citrate, potassium chloride, sodium L-ascorbate, dipotassium hydrogen phosphate, ferrous lactate, zinc sulphate, nicotinamide, retinyl acetate, DL-α-tocopheryl acetate, copper gluconate, manganese sulphate, sodium selenite, calcium D-pantothenate, cholecalciferol, chromium chloride, D-biotin, thiamin hydrochloride, pteroylmonoglutamic acid, pyridoxine hydrochloride, riboflavin, potassium iodide, sodium fluoride, sodium molybdate, phytomenadione, cyanocobalamin."},
