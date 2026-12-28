@@ -1188,6 +1188,19 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:450;display:flex;align-items:flex-end;justify-content:center}
 .sheet-panel{background:var(--surface);border:1px solid var(--border2);border-top-left-radius:20px;border-top-right-radius:20px;width:100%;max-width:480px;max-height:78vh;overflow-y:auto;padding:20px 18px calc(28px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(0,0,0,.5)}
 .sheet-panel{overscroll-behavior:contain}
+.nd-amt{border:1px solid var(--border2);border-radius:16px;padding:12px;background:var(--surface2);margin:8px 0 14px}
+.nd-units{display:flex;background:var(--surface);border-radius:100px;padding:3px;gap:2px;margin-bottom:10px}
+.nd-units button{flex:1 1 0;min-width:0;min-height:44px;padding:6px 8px;border-radius:100px;border:none;background:none;color:var(--text2);font-size:.8125rem;font-weight:700;cursor:pointer}
+.nd-units button.on{background:var(--grad);color:#fff}
+.nd-step{display:flex;align-items:center;justify-content:center;gap:10px}
+.nd-step button{width:44px;height:44px;border-radius:50%;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-size:1.25rem;font-weight:700;cursor:pointer;flex-shrink:0}
+.nd-step input{width:84px;min-height:44px;text-align:center;font-size:1.125rem;font-weight:800;padding:6px}
+.nd-step span{font-size:.875rem;font-weight:600;color:var(--text2)}
+.nd-cap{text-align:center;font-size:.8125rem;color:var(--text2);margin:8px 0 0}
+.nd-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--border2)}
+.nd-tiles b{display:block;font-size:1.125rem;font-weight:800;color:var(--accent-t,var(--accent))}
+.nd-tiles small{font-size:.75rem;color:var(--text2)}
+.nut-basis{border:1px solid var(--border2);border-radius:16px;padding:12px;background:var(--surface2);margin-top:14px}
 .sheet-backdrop.sh-ghost{pointer-events:none}
 .sheet-handle{width:36px;height:4px;border-radius:100px;background:var(--border2);margin:0 auto 16px}
 .sheet-title{font-size:.9375rem;font-weight:700;margin-bottom:4px}
@@ -3655,6 +3668,18 @@ const T = {
   ag_all:['Infant to adult','من الرضّع إلى البالغين'], ag_kids:['Infant and child','الرضّع والأطفال'], ag_food:['Ordinary food','غذاء عادي'],
   nav_next:['More pages','صفحات أخرى'], nav_first:['Back to the first pages','العودة إلى الصفحات الأولى'],
   nav_update_s:['Update','تحديث'], nav_dispense_s:['Rotate','تدوير'], th_title:['Light or dark mode','الوضع الفاتح أو الداكن'], th_auto:['Automatic','تلقائي'], th_auto_sub:['Same as your phone','حسب إعداد الهاتف'], th_light:['Light','فاتح'], th_dark:['Dark','داكن'],
+  nd_u_scoop:['Scoop','ملعقة'], nd_u_sachet:['Sachet','كيس'], nd_u_bottle:['Bottle','زجاجة'], nd_u_pack:['Pack','عبوة'],
+  nd_n_scoop:['scoops','ملعقة'], nd_n_sachet:['sachets','كيس'], nd_n_bottle:['bottles','زجاجة'], nd_n_pack:['packs','عبوة'],
+  nd_p_scoop:['kcal/scoop','سعرة/ملعقة'], nd_p_sachet:['kcal/sachet','سعرة/كيس'], nd_p_bottle:['kcal/bottle','سعرة/زجاجة'], nd_p_pack:['kcal/pack','سعرة/عبوة'],
+  nd_p_mix:['kcal/100 mL made up','سعرة/100 مل محضّر'],
+  nd_mix:['Made up','محضّر'], nd_g:['Grams','غرامات'], nd_ml:['mL','مل'],
+  nd_mix_unit:['mL made up','مل محضّر'], nd_g_unit:['g of powder','غ من المسحوق'],
+  nd_eq:['{q} {u} = {s}','{q} {u} = {s}'], nd_eq_mix:['{q} mL made up = {g} g powder','{q} مل محضّر = {g} غ مسحوق'],
+  nd_amount:['Amount','الكمية'], nd_less:['Less','أقل'], nd_more:['More','أكثر'], nd_missing:['Not on the label','غير مذكور على الملصق'], nd_lactose:['Lactose','اللاكتوز'],
+  nb_title:['The values below are for','القيم أدناه لكل'], nb_one:['1 {u} ({s})','{u} واحد ({s})'],
+  nb_need:['Enter the scoop, sachet or bottle size above first. Then you can type the values for one serving.','أدخل أولاً حجم الملعقة أو الكيس أو الزجاجة أعلاه، ثم يمكنك إدخال القيم لكل حصة.'],
+  nb_note:['Type the values as printed for one {u}. The app converts and saves them.','أدخل القيم كما هي مكتوبة لكل {u}. يحوّلها التطبيق ويحفظها.'],
+  nb_note100:['If the label gives both, per 100 is more exact.','إذا ذكر الملصق الاثنين، فالقيم لكل 100 أدق.'],
   sh_unsaved:['You have unsaved changes. Save, or press Close.','لديك تغييرات غير محفوظة. احفظها أو اضغط إغلاق.'],
   rt_title:['Feeding route','طريقة التغذية'], rt_oral:['Oral','فموي'], rt_tube:['Tube','أنبوبي'], rt_both:['Oral or tube','فموي أو أنبوبي'], rt_bottle:['Bottle feed','رضّاعة'], rt_add:['Add to feed or food','يُضاف للغذاء'], rt_enteral:['Enteral use','للاستخدام المعوي'],
   rt_x_oral:['Oral, according to the manufacturer.','فموي، حسب الشركة المصنّعة.'], rt_x_tube:['Tube feeding, according to the manufacturer.','تغذية أنبوبية، حسب الشركة المصنّعة.'], rt_x_both:['Oral or tube feeding, according to the manufacturer.','فموي أو تغذية أنبوبية، حسب الشركة المصنّعة.'],
@@ -6418,8 +6443,14 @@ function listSrcHtml(p) {
   return k ? productSrcHtml({ manufacturer:p.manufacturer, variant:p.variant }) + k : productSrcHtml(p);
 }
 function listKcalHtml(p) {
-  if (!listShares(p)) return '';
+  const served = servedFirst(p);
+  if (!served && !listShares(p)) return '';
   const I = cmpInfo(p.id);
+  if (served && I && I.kcal) {
+    if (NS_MIX[p.id] && I.unit === 'g') return `<span class="l-kcal">${escapeHtml(Math.round(I.kcal * NS_MIX[p.id] / 100) + ' ' + t('nd_p_mix'))}</span>`;
+    const ml = I.unit === 'mL', one = I.serv.loose ? '' : ndNum(I.kcal * I.serv.size / 100, true) + ' ' + t('nd_p_' + I.serv.word);
+    return `<span class="l-kcal">${escapeHtml([ml || !one ? nsRound2(I.kcal / 100) + (ml ? ' kcal/mL' : ' kcal/g') : '', one].filter(Boolean).join(' · '))}</span>`;
+  }
   return I && I.kcal ? `<span class="l-kcal" dir="ltr">${I.unit === 'mL' ? nsRound2(I.kcal / 100) + ' kcal/mL' : Math.round(I.kcal) + ' kcal/100 g'}</span>` : '';
 }
 
@@ -10249,6 +10280,101 @@ function nsEmphChipsHtml(p) {
 // `arrowNote` string (live rows have no such field) — the Note row is
 // derived instead from the same emphasis/DM/Tube-feed tags the pills use,
 // so it can never disagree with them.
+// ── Babies and modulars: per serving first (owner, 2026-12-28) ────────────
+// Nobody takes 100 g of a protein powder, and a baby rarely 100 g of formula.
+// These open on one bottle, sachet or scoop, and a baby powder on 100 mL made
+// up, which is how feeds are prescribed (owner, 2026-12-28); the amount can be changed and
+// every value follows. The database still holds per 100, so the calculators
+// and Compare are not touched.
+function servedFirst(p) {
+  if (!p || /teats/i.test(p.name || '')) return false;
+  if (p.category === 'Infant') return true;
+  return p.category !== 'Pediatric' && (p.tags || []).some(x => x === 'modular' || x === 'supplements' || x === 'thickener' || x === 'metabolic');
+}
+// Grams of powder in 100 mL of made-up feed. From each tin: stated outright, or
+// its per 100 mL column over its per 100 g column. Not on the tin, not here.
+const NS_MIX = { P065:13, P066:12.9, P081:13.8, P085:13.5, P086:15, P088:12.6, P090:13.5, P133:15 };
+const ND = { id:'', u:'', q:1 };
+function ndUnits(p, n) {
+  const sv = qcServing(n), powder = nsFormOf(n).form === 'powder', out = [];
+  if (!sv.loose) out.push({ k:'serv', word:sv.word, size:sv.size, unit:powder ? 'g' : 'mL', per:sv.size / 100, q:1, step:1 });
+  if (powder && NS_MIX[p.id]) out.unshift({ k:'mix', per:NS_MIX[p.id] / 10000, q:100, step:10 });
+  out.push({ k:'amt', unit:powder ? 'g' : 'mL', per:.01, q:sv.loose ? 10 : 100, step:sv.loose ? 5 : 10 });
+  return out;
+}
+function ndNum(v, whole) {
+  const a = Math.abs(v);
+  if (!a) return '0';
+  if (a >= 100 || (whole && a >= 10)) return String(Math.round(v));
+  return String(a >= 1 ? Math.round(v * 10) / 10 : a >= .01 ? Math.round(v * 100) / 100 : +v.toPrecision(2));
+}
+function ndVal(raw, f, whole) {
+  const x = nsNutVal(raw);
+  if (x.kind === 'na') return null;
+  return Math.abs(f - 1) < 1e-9 ? String(raw).trim() : nsValPrefix(x) + ndNum(x.v * f, whole);
+}
+function ndState(p, n) {
+  const U = ndUnits(p, n);
+  if (ND.id !== p.id || !U.some(u => u.k === ND.u)) Object.assign(ND, { id:p.id, u:U[0].k, q:U[0].q });
+  const u = U.find(x => x.k === ND.u);
+  return { U, u, f:u.per * ND.q };
+}
+function ndBoxHtml(p, n) {
+  const { U, u } = ndState(p, n);
+  const name = x => x.k === 'serv' ? t('nd_u_' + x.word) : x.k === 'mix' ? t('nd_mix') : t(x.unit === 'g' ? 'nd_g' : 'nd_ml');
+  const after = u.k === 'serv' ? t((ND.q === 1 ? 'nd_u_' : 'nd_n_') + u.word).toLowerCase() : u.k === 'mix' ? t('nd_mix_unit') : t(u.unit === 'g' ? 'nd_g_unit' : 'nd_ml');
+  return `<div class="nd-amt" id="nd-amt">
+    ${U.length > 1 ? `<div class="nd-units" role="group" aria-label="${escapeHtml(t('nd_amount'))}">${U.map(x => `<button type="button" class="${x.k === u.k ? 'on' : ''}" aria-pressed="${x.k === u.k}" onclick="ndUnit('${x.k}')">${escapeHtml(name(x))}</button>`).join('')}</div>` : ''}
+    <div class="nd-step"><button type="button" aria-label="${escapeHtml(t('nd_less'))}" onclick="ndStep(-1)">−</button>
+      <input type="text" inputmode="decimal" dir="ltr" id="nd-q" aria-label="${escapeHtml(t('nd_amount'))}" value="${ND.q}" oninput="ndType(this.value)">
+      <button type="button" aria-label="${escapeHtml(t('nd_more'))}" onclick="ndStep(1)">+</button><span id="nd-after">${escapeHtml(after)}</span></div>
+    <div id="nd-sum">${ndSumHtml(p, n)}</div></div>`;
+}
+function ndSumHtml(p, n) {
+  const { u, f } = ndState(p, n), none = '–';
+  const cap = u.k === 'serv' ? tf('nd_eq', { q:ND.q, u:t((ND.q === 1 ? 'nd_u_' : 'nd_n_') + u.word).toLowerCase(), s:'\u2066' + nsRound2(ND.q * u.size) + ' ' + u.unit + '\u2069' })
+            : u.k === 'mix' ? tf('nd_eq_mix', { q:ND.q, g:nsRound1(ND.q * u.per * 100) }) : '';
+  const tile = (raw, l, unit, whole) => { const v = ndVal(raw, f, whole); return `<div><b dir="ltr">${v === null ? none : escapeHtml(v) + unit}</b><small>${escapeHtml(t(l))}</small></div>`; };
+  const fib = nsNutVal(n.fiber);
+  return `${cap ? `<p class="nd-cap">${escapeHtml(cap)}</p>` : ''}
+    <div class="nd-tiles">${tile(n.kcal100, 'calc_detail_kcal100', '', true)}${tile(n.pro, 'ws_n_pro', ' g')}${tile(n.cho, 'qc_cho', ' g')}${tile(n.fat, 'qc_fat', ' g')}</div>
+    ${fib.kind === 'exact' && fib.v > 0 ? `<p class="nd-cap">${escapeHtml(t('qc_cho'))}: ${escapeHtml(t('nd_fibre_sep').toLowerCase())}</p>` : ''}`;
+}
+function ndRowsHtml(p, n) {
+  const { f } = ndState(p, n), miss = [], blank = v => v === null || v === undefined || String(v).trim() === '';
+  const row = (l, unit, raw) => { const v = ndVal(raw, f); if (v === null) { miss.push(t(l)); return ''; } return nsDetailRow(`${escapeHtml(t(l))} <span style="color:var(--text3b)">(${unit})</span>`, escapeHtml(v)); };
+  ['pro', 'cho', 'fat'].forEach((k, i) => { if (ndVal(n[k], f) === null) miss.push(t(['ws_n_pro', 'qc_cho', 'qc_fat'][i])); });
+  const body = row('qc_fib', 'g', n.fiber) + row('qc_na', 'mg', n.na) + row('qc_k', 'mg', n.k) + row('qc_ca', 'mg', n.ca) + row('qc_p', 'mg', n.p);
+  const note = [...nsEmphTags(n), ...nsOtherTags(n).filter(x => x !== 'Tube feed')].join(' / ');
+  return body
+    + (miss.length ? `<div class="sheet-sub" style="margin:8px 0">${escapeHtml(t('nd_missing'))}: ${escapeHtml(miss.join(', '))}</div>` : '')
+    + nsExtrasDetailHtml(n, f)
+    + `<div style="margin-top:14px">${nsFormOf(n).form === 'liquid' && !blank(n.kcalMl) ? nsDetailRow(t('calc_detail_kcalml'), nsDash(n.kcalMl)) : ''}${blank(n.lacto) ? '' : nsDetailRow(t('nd_lactose'), nsDash(n.lacto))}${blank(n.hydro) ? '' : nsDetailRow('Hydro', nsDash(n.hydro))}${blank(n.pack) ? '' : nsDetailRow(t('calc_detail_pack'), nsDash(n.pack))}${note ? nsDetailRow(t('calc_detail_note'), nsDash(note)) : ''}</div>`;
+}
+function ndPaint(whole) {
+  const p = S.products.find(x => x.id === ND.id), n = p && getProductNutrition(p);
+  if (!n || !el('nd-amt')) return;
+  if (whole) el('nd-amt').outerHTML = ndBoxHtml(p, n);
+  else {
+    const { u } = ndState(p, n);
+    el('nd-sum').innerHTML = ndSumHtml(p, n);
+    if (u.k === 'serv') el('nd-after').textContent = t((ND.q === 1 ? 'nd_u_' : 'nd_n_') + u.word).toLowerCase();
+  }
+  el('nd-rows').innerHTML = ndRowsHtml(p, n);
+}
+function ndUnit(k) {
+  const p = S.products.find(x => x.id === ND.id), u = ndUnits(p, getProductNutrition(p)).find(x => x.k === k);
+  if (u) { ND.u = k; ND.q = u.q; ndPaint(true); }
+}
+function ndStep(d) {
+  const p = S.products.find(x => x.id === ND.id), { u } = ndState(p, getProductNutrition(p));
+  ND.q = nsRound2(Math.max(u.k === 'serv' ? .5 : 1, d < 0 && ND.q <= u.step ? ND.q / 2 : ND.q < u.step && d > 0 ? u.step : ND.q + d * u.step));
+  el('nd-q').value = ND.q; ndPaint();
+}
+function ndType(v) {
+  const x = parseFloat(String(v).replace(',', '.').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  if (x > 0 && x <= 5000) { ND.q = nsRound2(x); ndPaint(); }
+}
 function nsDetailBody(nut, isFallback) {
   // A missing value says so: a dash next to potassium reads as "none". The
   // built-in reference figures did not come from a label, so they say "not stated".
@@ -10282,13 +10408,14 @@ function nsDetailBody(nut, isFallback) {
         ${nsExtrasDetailHtml(nut)}`;
 }
 // Every stated extra, by group, values verbatim (a "<20" stays "<20").
-function nsExtrasDetailHtml(nut) {
+function nsExtrasDetailHtml(nut, f) {
   const ex = (nut && nut.extras) || {};
+  const val = (d, g) => f && !g.props && !d.text ? (ndVal(ex[d.k], f) || String(ex[d.k])) : String(ex[d.k]);
   return NS_EXTRAS.filter(g => g.group !== 'info').map(g => {
     const rows = g.items.filter(d => d.k !== 'allergens' && d.k !== 'age' && ex[d.k] !== undefined && ex[d.k] !== null && ex[d.k] !== '')
       .map(d => nsDetailRow(escapeHtml(t('nx_' + d.k)) + (d.u ? ` <span style="color:var(--text3b)">(${escapeHtml(d.u)})</span>` : ''),
                             d.text ? `<span style="font-size:.8125rem;font-weight:700;line-height:1.4">${escapeHtml(String(ex[d.k]))}</span>`
-                                   : escapeHtml(String(ex[d.k]))));
+                                   : escapeHtml(val(d, g))));
     return rows.length ? `<div class="sheet-sub" style="margin:14px 0 2px">${escapeHtml(t('nxg_' + g.group))}</div>${rows.join('')}` : '';
   }).join('');
 }
@@ -10299,7 +10426,8 @@ function nsExtrasDetailHtml(nut) {
 // once a supervisor saves one, that caption would be misleading and is
 // dropped automatically since p.nutrition exists.
 function openNsReadOnly(p, nut) {
-  const isFallback = !p.nutrition;
+  const isFallback = !p.nutrition, served = servedFirst(p);
+  ND.id = '';                        // always opens on its usual amount
   const edit = S.isSupervisor ? `<button class="btn-add" style="margin-top:12px;width:100%;min-height:44px" onclick="openNsEditForm(S.products.find(x=>x.id==='${p.id}'), getProductNutrition(S.products.find(x=>x.id==='${p.id}')))">${t('nd_edit')}</button>` : '';
   const formLbl = nut.form==='Powder' ? t('calc_form_powder') : t('calc_form_liquid');
   const basis = nut.form==='Powder' ? 'per 100 g' : 'per 100 mL';
@@ -10310,8 +10438,9 @@ function openNsReadOnly(p, nut) {
         <div class="sheet-title">${escapeHtml(p.name)}</div>
         <div class="sheet-sub">${escapeHtml(p.manufacturer || '')}</div>
         ${nsAboutHtml(p, nut, 'top')}
-        <div class="nd-h">${t('nd_nutrition')} <span class="nx-u" style="font-weight:400;color:var(--text2)">${formLbl} · ${basis}</span></div>
-        ${nsDetailBody(nut, isFallback)}
+        ${served ? `<div class="nd-h">${t('nd_nutrition')}</div>${ndBoxHtml(p, nut)}${nsShareHtml(nut)}<div id="nd-rows">${ndRowsHtml(p, nut)}</div>`
+        : `<div class="nd-h">${t('nd_nutrition')} <span class="nx-u" style="font-weight:400;color:var(--text2)">${formLbl} · ${basis}</span></div>
+        ${nsDetailBody(nut, isFallback)}`}
         ${nsAboutHtml(p, nut, 'ingr')}
         ${isFallback ? `<div class="sheet-sub" style="margin-top:10px;margin-bottom:0">${t('calc_detail_source')}</div>` : ''}
         ${edit}
@@ -10349,7 +10478,18 @@ function openNsEditForm(p, nut) {
   // preserve those exactly rather than collapsing through nsYesNoSelectValue.
   const lactoRaw = nut?.lacto;
   const lactoSel = (lactoRaw === 'Yes' || lactoRaw === 'No' || lactoRaw === 'Low' || lactoRaw === 'Free') ? lactoRaw : '';
-  const formPowder = nut?.form === 'Powder';
+  const formPowder = nut?.form === 'Powder', served = servedFirst(p);
+  const sizeRow = `<div class="row2" style="margin-top:12px">
+          <div class="field" style="margin-bottom:0"><label>${t('calc_detail_pack')}</label><input type="text" dir="ltr" id="nut-pack" value="${v('pack')}"${served ? ' oninput="nutSized()"' : ''}></div>
+          <div class="field" style="margin-bottom:0"><label>${t('calc_detail_scoop')}</label><input type="text" dir="ltr" id="nut-scoop" value="${v('scoop')}"${served ? ' oninput="nutSized()"' : ''}></div>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label>${t('nut_lbl_form')}</label>
+          <select id="nut-form"${served ? ' onchange="nutSized()"' : ''}>
+            <option value="Liquid" ${!formPowder?'selected':''}>${t('calc_form_liquid')}</option>
+            <option value="Powder" ${formPowder?'selected':''}>${t('calc_form_powder')}</option>
+          </select>
+        </div>`;
   el('ns-sheet').innerHTML = `
     <div class="sheet-backdrop" onclick="if(event.target===this) closeNsDetail()">
       <div class="sheet-panel">
@@ -10357,6 +10497,7 @@ function openNsEditForm(p, nut) {
         <div class="sheet-title">${escapeHtml(p.name)}</div>
         <div class="sheet-sub">${t('nut_edit_title')}</div>
         ${nsShareHtml(nut)}
+        ${served ? sizeRow + '<div class="nut-basis" id="nut-basis"></div>' : ''}
         <div class="row2" style="margin-top:12px">
           <div class="field" style="margin-bottom:0"><label>${t('calc_detail_kcalml')}</label><input type="text" inputmode="decimal" dir="ltr" id="nut-kcalml" value="${v('kcalMl')}"></div>
           <div class="field" style="margin-bottom:0"><label>${t('calc_detail_kcal100')}</label><input type="text" inputmode="decimal" dir="ltr" id="nut-kcal100" value="${v('kcal100')}"></div>
@@ -10397,17 +10538,7 @@ function openNsEditForm(p, nut) {
             </select>
           </div>
         </div>
-        <div class="row2" style="margin-top:12px">
-          <div class="field" style="margin-bottom:0"><label>${t('calc_detail_pack')}</label><input type="text" dir="ltr" id="nut-pack" value="${v('pack')}"></div>
-          <div class="field" style="margin-bottom:0"><label>${t('calc_detail_scoop')}</label><input type="text" dir="ltr" id="nut-scoop" value="${v('scoop')}"></div>
-        </div>
-        <div class="field" style="margin-top:12px">
-          <label>${t('nut_lbl_form')}</label>
-          <select id="nut-form">
-            <option value="Liquid" ${!formPowder?'selected':''}>${t('calc_form_liquid')}</option>
-            <option value="Powder" ${formPowder?'selected':''}>${t('calc_form_powder')}</option>
-          </select>
-        </div>
+        ${served ? '' : sizeRow}
         ${nsExtrasEditorHtml(nut, p)}
         <div class="sheet-sub" style="margin-top:16px;margin-bottom:0">${t('nut_emph_title')}</div>
         ${NS_EMPH_ORDER.map(n => nsEmphSelectHtml(n, nut?.emph?.[n])).join('')}
@@ -10423,6 +10554,62 @@ function openNsEditForm(p, nut) {
         <button class="btn-submit" style="margin-top:8px;background:transparent;border:1px solid var(--border2);color:var(--text2)" onclick="closeNsDetail()">${t('btn_close')}</button>
       </div>
     </div>`;
+  nutStart(served, p);
+}
+// ── Entry for babies and modulars: type what the label prints for one serving.
+// Each box remembers its per 100 value and what it showed, so a number nobody
+// touched is saved exactly as it was, however often the basis is switched.
+const NUT = { on:false, by:'100', pick:'', size:null, word:'', unit:'' };
+function nutBoxes() { return ['nut-kcal100', 'nut-pro', 'nut-cho', 'nut-fat', 'nut-fiber', 'nut-na', 'nut-k', 'nut-ca', 'nut-p'].concat(NS_EXTRA_SCALED.map(d => 'nx-' + d.k)).map(id => el(id)).filter(Boolean); }
+function nutScale(raw, f) {
+  const x = nsNutVal(raw);
+  if (x.kind === 'na') return String(raw == null ? '' : raw).trim();
+  const m = String(raw).trim().match(/^[<≤>≥]/);
+  return (m ? m[0] : '') + String(+(x.v * f).toPrecision(4));
+}
+function nut100(n) {
+  const v = n.value.trim();
+  if (!NUT.on) return v;
+  if (v === n.dataset.shown) return n.dataset.v100;
+  return NUT.by === 'serv' && NUT.size ? nutScale(v, 100 / NUT.size) : v;
+}
+function nutMeasure() {
+  const q = qcServing({ form:el('nut-form').value, pack:el('nut-pack').value.trim(), scoop:el('nut-scoop').value.trim(), kcalMl:'', kcal100:nut100(el('nut-kcal100')) });
+  NUT.size = q.loose ? null : q.size; NUT.word = q.word; NUT.unit = q.unit;
+}
+function nutShow() {
+  nutBoxes().forEach(n => { n.value = n.dataset.shown = NUT.by === 'serv' ? nutScale(n.dataset.v100, NUT.size / 100) : n.dataset.v100; });
+}
+// A tin of baby powder prints per 100 g, not per scoop, so that form opens there.
+function nutTin() { return NUT.baby && el('nut-form').value === 'Powder' && NUT.word === 'scoop'; }
+function nutStart(served, p) {
+  Object.assign(NUT, { baby:p.category === 'Infant', on:served, by:'100', pick:'', size:null, wait:false });
+  if (!served) return;
+  nutBoxes().forEach(n => { n.dataset.v100 = n.dataset.shown = n.value.trim(); });
+  nutMeasure(); if (NUT.size && !nutTin()) { NUT.by = 'serv'; nutShow(); }
+  nutBasisHtml();
+}
+function nutBy(by) {
+  if (by === NUT.by || (by === 'serv' && !NUT.size)) return;
+  nutBoxes().forEach(n => { n.dataset.v100 = nut100(n); });
+  NUT.by = NUT.pick = by; nutShow(); nutBasisHtml();
+}
+// The size was typed or changed: untouched numbers follow it, typed ones stay
+// as typed (they are for one serving, whatever its size turns out to be).
+function nutSized() {
+  const typed = nutBoxes().filter(n => n.value.trim() !== n.dataset.shown);
+  const was = NUT.size;
+  if (NUT.by === 'serv') { nutMeasure(); if (!NUT.size) { NUT.size = was; NUT.word = NUT.word || 'scoop'; NUT.wait = true; nutBasisHtml(); return; } NUT.wait = false; nutBoxes().forEach(n => { if (!typed.includes(n)) n.value = n.dataset.shown = nutScale(n.dataset.v100, NUT.size / 100); }); }
+  else { nutMeasure(); if (NUT.size && !typed.length && NUT.pick !== '100' && !nutTin()) { NUT.by = 'serv'; nutShow(); } }
+  nutBasisHtml();
+}
+function nutBasisHtml() {
+  const box = el('nut-basis'); if (!box) return;
+  const g = el('nut-form').value === 'Powder', u = NUT.size ? t('nd_u_' + NUT.word) : '';
+  const b = (k, l, off) => `<button type="button" class="${NUT.by === k ? 'on' : ''}" aria-pressed="${NUT.by === k}" ${off ? 'disabled style="opacity:.5"' : ''} onclick="nutBy('${k}')">${escapeHtml(l)}</button>`;
+  box.innerHTML = `<div style="font-size:.8125rem;font-weight:700;margin-bottom:8px">${escapeHtml(t('nb_title'))}</div>
+    <div class="nd-units" style="margin-bottom:0">${b('serv', NUT.size ? tf('nb_one', { u:u.toLowerCase(), s:'\u2066' + NUT.size + ' ' + NUT.unit + '\u2069' }) : t('nd_u_' + (g ? 'scoop' : 'bottle')), !NUT.size)}${b('100', g ? '100 g' : '100 mL')}</div>
+    <p class="nd-cap">${escapeHtml(!NUT.size || NUT.wait ? t('nb_need') : NUT.by === 'serv' ? tf('nb_note', { u:u.toLowerCase() }) + ' ' + t('nb_note100') : t('nb_note100'))}</p>`;
 }
 // The full-panel inputs, one folding group per catalogue group. A group that
 // already holds values starts open, so nothing saved is out of sight.
@@ -10446,7 +10633,7 @@ function nsExtrasFromEditor(p) {
   const out = {}, base = (p && NS_DETAILS[p.id]) || {};
   NS_EXTRAS.forEach(g => g.items.forEach(d => {
     const n = el('nx-' + d.k);
-    const v = n ? String(n.value || '').trim() : '';
+    const v = !n ? '' : NUT.on && n.dataset.shown !== undefined ? nut100(n) : String(n.value || '').trim();
     // The built-in text is not copied into the database: only a change is.
     if (d.area) { if (v !== (base[d.k] || '')) out[d.k] = v || '-'; return; }
     if (v) out[d.k] = v;
@@ -10488,9 +10675,10 @@ async function submitNutrition(productId) {
   // The server refuses any detail over 120 characters (BAD_EXTRAS).
   const long = NS_EXTRAS.flatMap(g => g.items).find(d => (nsExtrasFromEditor(p)[d.k] || '').length > 120);
   if (long) { toast(tf('nx_too_long', { f:t('nx_' + long.k), n:nsExtrasFromEditor(p)[long.k].length }),'warn'); el('nx-' + long.k)?.focus(); return; }
+  if (NUT.on && NUT.wait) { toast(t('nb_need'), 'warn'); el('nut-scoop').focus(); return; }
   if (!confirm(tf('nut_confirm',{name:p.name}))) return;
 
-  const num = (id) => el(id).value.trim();
+  const num = (id) => el(id).dataset.shown !== undefined ? nut100(el(id)) : el(id).value.trim();
   const vals = {
     kcalMl: num('nut-kcalml'), kcal100: num('nut-kcal100'),
     pro: num('nut-pro'), cho: num('nut-cho'), fat: num('nut-fat'), fiber: num('nut-fiber'),
