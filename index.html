@@ -11,7 +11,7 @@
      successful injection cannot exfiltrate to an arbitrary domain or pull in
      remote script. script.googleusercontent.com is included because Apps
      Script GET requests 302-redirect there and connect-src checks redirects. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://qrkuhhsehzeruttctdqh.supabase.co; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://qrkuhhsehzeruttctdqh.supabase.co; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -340,6 +340,7 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
   .many #tab-calculators,.many #tab-interactions,.many #tab-screening{order:7}.many #tab-changes{order:8}.many #tab-settings{order:9}
   .many #tab-supervisor{order:4}.many #tab-staff{order:5}.many #tab-source{order:6}
   .many.team #tab-changes{order:4}
+  .many #tab-ward{order:1}.many:not(.team) #tab-supervisor{order:2}
   .nav-more.on{position:fixed;bottom:calc(6px + env(safe-area-inset-bottom,0px));inset-inline-end:0;width:52px;height:62px;z-index:211;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--bg2);color:var(--accent);border-inline-start:1px solid var(--border);font-size:.6875rem;font-weight:700}
   .nav-more svg{width:24px;height:24px;transition:transform .2s}
   .nav-more.back svg,[dir="rtl"] .nav-more:not(.back) svg{transform:scaleX(-1)}[dir="rtl"] .nav-more.back svg{transform:none}
@@ -1467,6 +1468,27 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 .l-act{display:flex;align-items:center;gap:4px}
 .l-row.l-row .l-act>*{order:0}
 #prod-key{margin:4px 0 6px}
+
+/* Ward Orders */
+#pane-ward .wd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pane-ward .wd-field{margin-bottom:12px}
+#pane-ward .wd-seg{display:flex;gap:8px}
+#pane-ward .wd-seg button{flex:1;min-height:48px;border-radius:var(--rs);background:var(--surface2);color:var(--text2);border:1.5px solid var(--border2);font-weight:700}
+#pane-ward .wd-seg button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--blue-bg)}
+#pane-ward .wd-scan{width:100%;min-height:56px;font-size:1.0625rem;margin:0 0 8px}
+#pane-ward .wd-msg{min-height:1.4em;margin:6px 0 10px;font-weight:700;color:var(--green-t)}
+#pane-ward .wd-msg.bad,#pane-ward .wd-note{color:var(--amber-t)}
+#pane-ward .wd-note{font-size:.8125rem;margin-top:4px}
+#pane-ward .wd-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+#pane-ward .wd-row small{display:block;color:var(--text2);font-size:.8125rem}
+#pane-ward .wd-empty{color:var(--text2);font-size:.875rem}
+#pane-ward .wd-sheet,#wd-print{overflow-x:auto;margin:10px 0}
+#pane-ward table,#wd-print table{width:100%;border-collapse:collapse;font-size:.8125rem}
+#pane-ward th,#pane-ward td,#wd-print th,#wd-print td{border:1px solid var(--border2);padding:5px;text-align:start}
+#wd-cam{position:fixed;inset:0;z-index:600;background:#000;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:16px}
+#wd-cam video{width:100%;max-height:70vh;object-fit:contain}
+#wd-print{display:none}
+@media print{body.wd-printing>*:not(#wd-print){display:none!important}body.wd-printing{background:#fff!important;color:#000!important}body.wd-printing #wd-print{display:block}#wd-print th,#wd-print td{border-color:#000}}
 </style>
 </head>
 <body>
@@ -1591,6 +1613,7 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
     <button class="ntab not-sv" onclick="goTab('calculators')"    id="tab-calculators"><svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/><line x1="16" x2="16" y1="14" y2="18"/></svg><span id="tab-calculators-lbl">Calculators</span></button>
     <button class="ntab not-sv" onclick="goTab('interactions')"   id="tab-interactions"><svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg><span id="tab-interactions-lbl">Interactions</span></button>
     <button class="ntab not-sv" onclick="goTab('screening')"      id="tab-screening"><svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span id="tab-screening-lbl">Screening</span></button>
+    <button class="ntab s-only hidden" onclick="goTab('ward')"      id="tab-ward"><svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8"/></svg><span id="tab-ward-lbl">Ward Orders</span></button>
     <button class="ntab s-only hidden" onclick="goTab('dispense')"    id="tab-dispense"><svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span class="nav-l" id="tab-dispense-lbl">Rotate Now</span><span class="nav-s" data-i18n="nav_dispense_s">Rotate</span><span class="ntab-dot hidden" id="dispense-dot"></span></button>
     <button class="ntab s-only hidden" onclick="goTab('update')"      id="tab-update"><svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.986L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497Z"/><path d="m15 5 4 4"/></svg><span class="nav-l" id="tab-update-lbl">Update &amp; Batches</span><span class="nav-s" data-i18n="nav_update_s">Update</span></button>
     <button class="ntab sv-only hidden" onclick="goTab('supervisor')"  id="tab-supervisor"><svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><span id="tab-supervisor-lbl">Supervisor</span><span class="ntab-count hidden" id="oa-bell"></span></button>
@@ -2604,6 +2627,45 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
     </div>
 
     <!-- ═══ ROTATE NOW ═══ -->
+    <div id="pane-ward" class="hidden">
+      <form class="card" id="wd-form" autocomplete="off">
+        <div class="card-title" data-wd="newLine"></div>
+        <div class="wd-field"><label for="wd-ward" data-wd="ward"></label><select id="wd-ward"></select></div>
+        <div class="wd-grid wd-field">
+          <div><label for="wd-room" data-wd="room"></label><input id="wd-room" inputmode="numeric" maxlength="10"></div>
+          <div><label for="wd-bed" data-wd="bed"></label><input id="wd-bed" inputmode="numeric" maxlength="10" placeholder="1"></div>
+        </div>
+        <div class="wd-field"><label for="wd-ja" data-wd="ja"></label><input id="wd-ja" dir="ltr" autocapitalize="characters" maxlength="20"><div id="wd-ja-note" class="wd-note hidden" data-wd="jaOld"></div></div>
+        <div class="wd-seg wd-field"><button type="button" data-route="tube" data-wd="tube"></button><button type="button" data-route="oral" data-wd="oral"></button></div>
+        <button type="button" class="btn-submit wd-scan" id="wd-scan" data-wd="scan"></button>
+        <div class="wd-field"><input id="wd-code" inputmode="numeric" dir="ltr"></div>
+        <div class="wd-msg" id="wd-msg" role="status"></div>
+        <div class="wd-field"><label for="wd-product" data-wd="product"></label><select id="wd-product"></select></div>
+        <div class="wd-field"><label for="wd-qty" data-wd="qty"></label><input id="wd-qty" type="number" inputmode="numeric" min="1" max="1000"></div>
+        <div id="wd-link" class="hidden"><button type="button" class="btn-quiet" id="wd-save-code" data-wd="save"></button></div>
+        <button class="btn-submit" data-wd="add"></button>
+      </form>
+      <div class="card">
+        <div class="card-title"><span data-wd="lines"></span> (<span id="wd-count">0</span>)</div>
+        <div id="wd-lines"></div>
+        <div class="card-title" style="margin-top:14px" data-wd="totals"></div>
+        <div id="wd-totals"></div>
+        <button type="button" class="btn-submit" id="wd-go" data-wd="review"></button>
+        <div id="wd-review" class="hidden" style="margin-top:12px">
+          <p data-wd="sure"></p><p class="wd-note hidden" id="wd-warn"></p>
+          <button type="button" class="btn-submit" id="wd-ok" data-wd="confirm"></button>
+          <button type="button" class="btn-quiet" id="wd-no" data-wd="cancel" style="margin-top:8px;width:100%"></button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" data-wd="history"></div>
+        <div class="wd-field"><label for="wd-day" data-wd="day"></label><input id="wd-day" type="date"></div>
+        <div id="wd-history"></div>
+        <button type="button" class="btn-quiet" id="wd-forget" data-wd="forget" style="margin-top:12px"></button>
+      </div>
+      <div id="wd-cam" class="hidden"><video id="wd-video" playsinline muted></video><div data-wd="aim"></div><button type="button" class="btn-quiet" id="wd-cam-close" data-wd="close" style="color:#fff"></button></div>
+    </div>
+
     <div id="pane-dispense" class="hidden">
       <div class="card" style="padding:14px 18px;margin-bottom:14px">
         <div style="display:flex;align-items:center;justify-content:space-between">
@@ -4509,6 +4571,7 @@ function applyLang(){
   // above: if these elements ever regain a data-i18n attribute, that sweep
   // would overwrite the server-supplied name with a stale dictionary string.
   applyHospitalIdentity();
+  if (window.wdReady) wdRender();
 }
 
 // ══ TENANT IDENTITY ═══════════════════════════════════════════════════════
@@ -7294,6 +7357,7 @@ function goTab(name) {
   qsa('[id^="pane-"]').forEach(p=>p.classList.add('hidden'));
   show('pane-'+name);
   S.activeTab=name; navLayout();
+  if (name==='ward') wdOpen(); else wdStopCam();
   // Staff BEFORE logs: getLogs' reshaper resolves actor uuids through
   // actorName(), so without this the Change Log renders "#3f2a1b9c" in the who
   // column and its "Filter by staff name" box can never match anything.
@@ -14193,6 +14257,296 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('#src-search')&&!e.target.closest('#src-dropdown')) hide('src-dropdown');
   if(!e.target.closest('#pd-search')&&!e.target.closest('#pd-dropdown')) hide('pd-dropdown');
 });
+
+// ══ WARD ORDERS (2026-12-29) ═══════════════════════════════════════════════
+// Storage enters each ward sheet; one confirmation takes the stock from the
+// real batches (dispense_ward_order). PATIENT FILE NUMBERS NEVER LEAVE THIS
+// DEVICE: they live in localStorage only, and no request body carries them.
+const WD_WARDS = ['ICU C - E1','CCU B - B','ICU B - D1','Pediatric 1 - B2','Pediatric 2 - C2','Pediatric 3 - D2','Surgical Day Case 6 - D3','Medical 8 - A4','Medical 9 - B4','Surgical 10 - C4','Surgical 11 - D4','OBGYN 12 - E4','Cardiology 14 - B5','Surgical 15 - C5','Surgical 16 - D5','Medical 18 - A6','Medical 19 - B6','Orthopaedic 20 - C6','Orthopaedic 21 - D6','Medical 22 - E6','Medical 23 - A7','Medical 24 - B7','Surgical 26 - D7','Medical 27 - E7','Surgical 28 - T3','Surgical 29 - T3'];
+const WD_T = {
+  tab:['Ward Orders','طلبيات الأجنحة'], newLine:['New line','سطر جديد'], ward:['Ward','الجناح'], room:['Room','الغرفة'], bed:['Bed','السرير'],
+  ja:['File no. (stays on this device)','رقم الملف (يبقى على هذا الجهاز)'], jaOld:['Filled from last time. Check it is the same patient.','معبّى من آخر مرة. تأكد إنه نفس المريض.'],
+  tube:['Tube feeding','تيوب فيدنج'], oral:['Oral','أورال'], scan:['Scan','امسح'], code:['or type the barcode','أو اكتب الباركود'],
+  product:['Product','المنتج'], pick:['Choose a product','اختر المنتج'], qty:['Quantity (units)','الكمية (حبة)'], add:['Add line','أضف السطر'],
+  unknown:['New barcode. Choose its product and how many units this pack holds, then save.','باركود جديد. اختر المنتج وعدد الحبات في هذه العبوة ثم احفظ.'],
+  save:['Save barcode','احفظ الباركود'], saved:['Barcode saved','انحفظ الباركود'], need:['Fill ward, room, product and quantity','عبّي الجناح والغرفة والمنتج والكمية'],
+  dup:['Already on this list for that bed. Delete the old line first.','موجود في اللستة لنفس السرير. احذف السطر القديم أول.'],
+  lines:['Lines on this list','سطور اللستة'], none:['No lines yet.','ما فيه سطور لين الحين.'], del:['Delete','حذف'], totals:['Totals','التوتل'],
+  review:['Review and dispense','راجع واصرف'], sure:['This takes the stock out of NutriStore.','هذا ينقص المخزون في نيوتري ستور.'], confirm:['Approve dispense','اعتمد الصرف'], cancel:['Cancel','إلغاء'],
+  again:['Already dispensed today for the same bed:','انصرف اليوم لنفس السرير:'], done:['Dispensed and recorded','تم الصرف والتسجيل'],
+  history:['Dispensed lists','اللستات المصروفة'], day:['Date','التاريخ'], empty:['Nothing dispensed on this date.','ما فيه صرف بهذا التاريخ.'], print:['Print','طباعة'],
+  by:['By','بواسطة'], who:['File no. / name','رقم الملف / الاسم'], forget:['Forget file numbers on this device','امسح أرقام الملفات من هذا الجهاز'], forgot:['File numbers removed','انمسحت أرقام الملفات'],
+  aim:['Point the camera at the barcode','وجّه الكاميرا على الباركود'], close:['Close','إغلاق'], nocam:['Could not open the camera. Choose the product or type the barcode.','ما قدرت أفتح الكاميرا. اختر المنتج أو اكتب الباركود.'],
+  short:['Not enough in-date stock','الرصيد الصالح ما يكفي'], exp:['Expires','ينتهي'], lot:['Lot','اللوت'], offline:['Could not reach the server. Nothing was changed; try again.','ما قدرت أوصل للسيرفر. حاول مرة ثانية.'],
+  retry:['Check "Dispensed lists" before trying again.','تأكد من «اللستات المصروفة» قبل ما تعيد.']
+};
+const wdt = k => WD_T[k][LANG.current === 'ar' ? 1 : 0];
+const wd = { route:'tube', barcodes:{}, lastCode:'', autoJa:false, stream:null, audio:null, history:[], busy:false };
+
+function wdLoad(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e) { return d; } }
+function wdStore(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+const wdDraft = () => wdLoad('ns_ward_draft', []);
+const wdKey = l => `${l.ward}|${l.room}|${l.bed}`;
+function wdJaMap(k) {               // entries older than 30 days are dropped
+  const m = wdLoad(k, {}), limit = Date.now() - 30*864e5;
+  Object.keys(m).forEach(x => { if (m[x].at < limit) delete m[x]; });
+  return m;
+}
+
+async function wdRest(path, body, retried) {
+  let res;
+  try {
+    res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'apikey':SUPABASE_ANON_KEY, 'Authorization':'Bearer ' + (S.session && S.session.access_token || SUPABASE_ANON_KEY), 'Content-Type':'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch(e) { throw new Error(wdt('offline')); }
+  if (res.status === 401 && !retried && await refreshSession()) return wdRest(path, body, true);
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!res.ok) throw new Error((data && data.message) || ('HTTP ' + res.status));
+  return data;
+}
+
+function wdBeep(ok) {
+  try {
+    wd.audio = wd.audio || new (window.AudioContext || window.webkitAudioContext)();
+    wd.audio.resume();
+    const at = wd.audio.currentTime;
+    (ok ? [[1760,0]] : [[330,0],[330,.18]]).forEach(([f, d]) => {
+      const o = wd.audio.createOscillator(), g = wd.audio.createGain();
+      o.type = 'square'; o.frequency.value = f; g.gain.value = .12;
+      o.connect(g); g.connect(wd.audio.destination); o.start(at + d); o.stop(at + d + .12);
+    });
+    if (navigator.vibrate) navigator.vibrate(ok ? 80 : [60,60,60]);
+  } catch(e) {}
+}
+
+const wdProduct = uuid => S.products.find(p => p.productUuid === uuid);
+const wdName = uuid => { const p = wdProduct(uuid); return p ? p.name : '?'; };
+function wdEl(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function wdMsg(text, bad) { const m = el('wd-msg'); m.textContent = text || ''; m.className = 'wd-msg' + (bad ? ' bad' : ''); }
+function wdNorm(c) { return String(c).replace(/\D/g,'').replace(/^0+/,''); }
+function wdGs1(text) { const g = {}; for (const [,k,v] of String(text).matchAll(/\((\d\d)\)([^(]+)/g)) g[k] = v; return g; }
+
+async function wdOpen() {
+  wdRender();
+  try {
+    const rows = await wdRest('product_barcodes?select=barcode,product_id,units');
+    wd.barcodes = Object.fromEntries(rows.map(r => [r.barcode, r]));
+    await wdLoadHistory();
+  } catch(e) { wdMsg(e.message, true); }
+}
+
+function wdCode(text) {
+  const g = wdGs1(text), code = wdNorm(g['01'] || text), d = g['17'] || g['15'];
+  if (code.length < 6 || code.length > 14) return;
+  wd.lastCode = code; el('wd-code').value = code;
+  const hit = wd.barcodes[code], known = hit && wdProduct(hit.product_id);
+  wdBeep(!!known);
+  el('wd-link').classList.toggle('hidden', !!known);
+  if (known) {
+    el('wd-product').value = hit.product_id; el('wd-qty').value = hit.units;
+    wdMsg(`✓ ${known.name} · ${hit.units}` + (d ? ` · ${wdt('exp')} ${d.slice(2,4)}/20${d.slice(0,2)}` : '') + (g['10'] ? ` · ${wdt('lot')} ${g['10']}` : ''));
+  } else { el('wd-product').value = ''; el('wd-qty').value = ''; wdMsg(wdt('unknown'), true); }
+}
+
+async function wdLink() {
+  const pid = el('wd-product').value, units = Number(el('wd-qty').value);
+  if (!pid || !Number.isInteger(units) || units < 1) return wdMsg(wdt('unknown'), true);
+  try {
+    await wdRest('rpc/link_barcode', { p_barcode:wd.lastCode, p_product_id:pid, p_units:units });
+    wd.barcodes[wd.lastCode] = { barcode:wd.lastCode, product_id:pid, units };
+    el('wd-link').classList.add('hidden'); wdMsg(wdt('saved'));
+  } catch(e) { wdMsg(e.message, true); }
+}
+
+function wdBed() { return el('wd-bed').value.trim() || '1'; }
+function wdAutoJa() {
+  const ja = el('wd-ja');
+  if (ja.value && !wd.autoJa) return;   // typed by hand: never overwrite
+  const hit = el('wd-room').value.trim() && wdJaMap('ns_ward_ja')[wdKey({ ward:el('wd-ward').value, room:el('wd-room').value.trim(), bed:wdBed() })];
+  ja.value = hit ? hit.ja : ''; wd.autoJa = !!hit;
+  el('wd-ja-note').classList.toggle('hidden', !hit);
+}
+
+function wdAdd(e) {
+  e.preventDefault();
+  const l = { ward:el('wd-ward').value, room:el('wd-room').value.trim(), bed:wdBed(), route:wd.route,
+    product_id:el('wd-product').value, quantity:Number(el('wd-qty').value), ja:el('wd-ja').value.trim().toUpperCase() };
+  if (!l.room || !l.product_id || !Number.isInteger(l.quantity) || l.quantity < 1 || l.quantity > 1000) return wdMsg(wdt('need'), true);
+  const lines = wdDraft();
+  if (lines.some(x => wdKey(x) === wdKey(l) && x.product_id === l.product_id)) return wdMsg(wdt('dup'), true);
+  lines.push(l); wdStore('ns_ward_draft', lines);
+  const map = wdJaMap('ns_ward_ja');
+  if (l.ja) map[wdKey(l)] = { ja:l.ja, at:Date.now() }; else delete map[wdKey(l)];
+  wdStore('ns_ward_ja', map);
+  ['wd-room','wd-bed','wd-ja','wd-code','wd-qty','wd-product'].forEach(id => el(id).value = '');
+  wd.autoJa = false; el('wd-ja-note').classList.add('hidden'); el('wd-link').classList.add('hidden');
+  wdMsg(''); wdRender(); el('wd-room').focus();
+}
+
+function wdTotals(lines) {
+  const m = new Map();
+  lines.forEach(l => m.set(l.product_id, (m.get(l.product_id) || 0) + l.quantity));
+  return m;
+}
+function wdRow(main, sub, end) {
+  const r = wdEl('div', null, 'wd-row'), d = wdEl('div');
+  d.append(wdEl('span', main), wdEl('small', sub)); r.append(d, end); return r;
+}
+
+function wdRender() {
+  if (!el('pane-ward')) return;
+  el('tab-ward-lbl').textContent = wdt('tab');
+  qsa('[data-wd]').forEach(n => n.textContent = wdt(n.dataset.wd));
+  el('wd-code').placeholder = wdt('code');
+  const ward = el('wd-ward').value || WD_WARDS[0];
+  if (!el('wd-ward').options.length) WD_WARDS.forEach(w => el('wd-ward').add(new Option(w, w)));
+  el('wd-ward').value = ward;
+  const chosen = el('wd-product').value;
+  el('wd-product').replaceChildren(new Option(wdt('pick'), ''), ...S.products.map(p => new Option(p.name, p.productUuid)));
+  el('wd-product').value = chosen;
+  qsa('[data-route]').forEach(b => b.setAttribute('aria-pressed', b.dataset.route === wd.route));
+
+  const lines = wdDraft();
+  const rows = lines.map((l, i) => {
+    const b = wdEl('button', wdt('del'), 'btn-quiet'); b.type = 'button';
+    b.onclick = () => { const now = wdDraft(); now.splice(i, 1); wdStore('ns_ward_draft', now); el('wd-review').classList.add('hidden'); wdRender(); };
+    return { l, node: wdRow(`${wdName(l.product_id)} × ${l.quantity}`, `${l.ward} · ${wdt('room')} ${l.room} · ${wdt('bed')} ${l.bed} · ${wdt(l.route)}${l.ja ? ' · ' + l.ja : ''}`, b) };
+  });
+  el('wd-count').textContent = lines.length;
+  el('wd-lines').replaceChildren(...(rows.length ? rows.reverse().map(r => r.node) : [wdEl('p', wdt('none'), 'wd-empty')]));
+  el('wd-totals').replaceChildren(...[...wdTotals(lines)].map(([p, n]) => wdRow(wdName(p), '', wdEl('b', String(n)))));
+  el('wd-go').disabled = !lines.length || wd.busy;
+  wdRenderHistory();
+}
+
+async function wdReview() {
+  wdMsg('');
+  const lines = wdDraft(); if (!lines.length) return;
+  try {
+    const today = await wdRest('rpc/ward_history', {});
+    const seen = new Set(today.flatMap(d => d.lines.map(l => wdKey(l) + '|' + l.product_id)));
+    const twice = lines.filter(l => seen.has(wdKey(l) + '|' + l.product_id));
+    el('wd-warn').textContent = twice.length ? `${wdt('again')} ${twice.map(l => `${l.ward} ${l.room}/${l.bed} ${wdName(l.product_id)}`).join(', ')}` : '';
+    el('wd-warn').classList.toggle('hidden', !twice.length);
+    el('wd-review').classList.remove('hidden');
+    el('wd-review').scrollIntoView({ block:'nearest' });
+  } catch(e) { wdMsg(e.message, true); }
+}
+
+async function wdDispense() {
+  const lines = wdDraft(); if (!lines.length || wd.busy) return;
+  wd.busy = true; el('wd-ok').disabled = true;
+  // The request body is built field by field: the file number is not in it.
+  const sent = lines.map(l => ({ ward:l.ward, room:l.room, bed:l.bed, route:l.route, product_id:l.product_id, quantity:l.quantity }));
+  const reqId = crypto.randomUUID();
+  try {
+    const res = await wdRest('rpc/dispense_ward_order', { p_request_id:reqId, p_lines:sent });
+    const jas = wdJaMap('ns_ward_print');
+    lines.forEach(l => { if (l.ja) jas[res.id + '|' + wdKey(l)] = { ja:l.ja, at:Date.now() }; });
+    wdStore('ns_ward_print', jas); wdStore('ns_ward_draft', []);
+    el('wd-review').classList.add('hidden');
+    toast(wdt('done'), 'ok'); wdMsg(wdt('done'));
+    el('wd-day').value = '';
+    await wdLoadHistory();
+    const pd = await api({action:'getAll'});
+    if (pd && pd.products) { S.products = pd.products; renderProducts(); }
+    refreshExpiring();
+  } catch(e) {
+    const m = /INSUFFICIENT_STOCK: (.*)/.exec(e.message);
+    wdMsg(m ? `${wdt('short')}: ${m[1]}` : `${e.message} ${wdt('retry')}`, true);
+  } finally { wd.busy = false; el('wd-ok').disabled = false; wdRender(); }
+}
+
+async function wdLoadHistory() {
+  wd.history = await wdRest('rpc/ward_history', el('wd-day').value ? { p_day:el('wd-day').value } : {});
+  wdRenderHistory();
+}
+function wdTable(d) {
+  const jas = wdJaMap('ns_ward_print'), box = wdEl('div', null, 'wd-sheet');
+  box.append(wdEl('p', `${new Date(d.dispensed_at).toLocaleString('en-GB')} · ${wdt('by')} ${d.by || ''}`));
+  const tb = wdEl('table'), head = wdEl('tr');
+  ['ward','room','bed','product','qty','who'].forEach(k => head.append(wdEl('th', wdt(k))));
+  tb.append(head);
+  d.lines.forEach(l => {
+    const tr = wdEl('tr'), ja = jas[d.id + '|' + wdKey(l)];
+    [l.ward, l.room, l.bed, l.product, l.quantity, ja ? ja.ja : ''].forEach(v => tr.append(wdEl('td', String(v))));
+    tb.append(tr);
+  });
+  box.append(tb); return box;
+}
+function wdRenderHistory() {
+  const box = el('wd-history');
+  if (!wd.history.length) return box.replaceChildren(wdEl('p', wdt('empty'), 'wd-empty'));
+  box.replaceChildren(...wd.history.map(d => {
+    const wrap = wdEl('div'), b = wdEl('button', wdt('print'), 'btn-quiet'); b.type = 'button';
+    b.onclick = () => wdPrint(d); wrap.append(wdTable(d), b); return wrap;
+  }));
+}
+function wdPrint(d) {
+  el('wd-print')?.remove();
+  const p = wdTable(d); p.id = 'wd-print'; document.body.append(p); document.body.classList.add('wd-printing');
+  const clean = () => { document.body.classList.remove('wd-printing'); p.remove(); window.removeEventListener('afterprint', clean); };
+  window.addEventListener('afterprint', clean);
+  window.print();
+}
+
+function wdStopCam() {
+  if (wd.stream) wd.stream.getTracks().forEach(x => x.stop());
+  wd.stream = null; el('wd-cam').classList.add('hidden');
+}
+async function wdScan() {
+  wd.audio = wd.audio || new (window.AudioContext || window.webkitAudioContext)();  // needs the tap
+  wd.audio.resume();
+  el('wd-cam').classList.remove('hidden');
+  try {
+    if (!window.ZXingWASM) await new Promise((ok, no) => {
+      const s = document.createElement('script'); s.src = 'vendor/zxing-reader.js'; s.onload = ok;
+      s.onerror = () => { s.remove(); no(new Error('scanner')); }; document.head.append(s);
+    });
+    ZXingWASM.prepareZXingModule({ overrides:{ locateFile:(p, pre) => p.endsWith('.wasm') ? new URL('vendor/zxing_reader.wasm', location.href).href : pre + p } });
+    const s = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment', width:{ ideal:1920 } }, audio:false });
+    if (el('wd-cam').classList.contains('hidden')) return s.getTracks().forEach(x => x.stop());
+    wd.stream = s;
+    const v = el('wd-video'), c = document.createElement('canvas'), ctx = c.getContext('2d', { willReadFrequently:true });
+    v.srcObject = s; await v.play();
+    while (wd.stream === s) {
+      if (v.videoWidth) {
+        c.width = v.videoWidth; c.height = v.videoHeight; ctx.drawImage(v, 0, 0);
+        const res = await ZXingWASM.readBarcodes(ctx.getImageData(0, 0, c.width, c.height), { tryHarder:true, maxNumberOfSymbols:4 });
+        if (wd.stream !== s) return;
+        const hit = res.find(r => wd.barcodes[wdNorm(wdGs1(r.text)['01'] || '')]) || res.find(r => wd.barcodes[wdNorm(r.text)])
+                 || res.find(r => wdGs1(r.text)['01'] || /^\d{8,14}$/.test(r.text));
+        if (hit) { wdStopCam(); wdCode(hit.text); return; }
+      }
+      await new Promise(r => setTimeout(r, 150));
+    }
+  } catch(e) { wdStopCam(); wdMsg(wdt('nocam'), true); }
+}
+
+el('wd-form').addEventListener('submit', wdAdd);
+el('wd-scan').onclick = wdScan;
+el('wd-cam-close').onclick = wdStopCam;
+el('wd-code').addEventListener('change', e => wdCode(e.target.value));
+el('wd-code').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); wdCode(e.target.value); } });
+el('wd-save-code').onclick = wdLink;
+['wd-room','wd-bed','wd-ward'].forEach(id => el(id).addEventListener('input', wdAutoJa));
+el('wd-ja').addEventListener('input', () => { wd.autoJa = false; el('wd-ja-note').classList.add('hidden'); });
+qsa('[data-route]').forEach(b => b.onclick = () => { wd.route = b.dataset.route; wdRender(); });
+el('wd-go').onclick = wdReview;
+el('wd-ok').onclick = wdDispense;
+el('wd-no').onclick = () => el('wd-review').classList.add('hidden');
+el('wd-day').addEventListener('change', () => wdLoadHistory().catch(e => wdMsg(e.message, true)));
+el('wd-forget').onclick = () => {
+  const lines = wdDraft().map(l => ({ ...l, ja:'' }));
+  ['ns_ward_ja','ns_ward_print'].forEach(k => localStorage.removeItem(k));
+  wdStore('ns_ward_draft', lines); el('wd-ja').value = ''; wdRender(); toast(wdt('forgot'), 'ok');
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) wdStopCam(); });
+window.wdReady = true;
 </script>
 </body>
 </html>
