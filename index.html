@@ -2715,7 +2715,14 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
       </div>
       <div class="card">
         <div class="card-title" data-wd="history"></div>
-        <div class="wd-field" id="wd-day-wrap"><label for="wd-day" data-wd="day"></label><input id="wd-day" type="date"></div>
+        <div id="wd-day-wrap">
+          <div class="wd-grid wd-field">
+            <div><label for="wd-from" data-wd="from"></label><input id="wd-from" type="date"></div>
+            <div><label for="wd-to" data-wd="to"></label><input id="wd-to" type="date"></div>
+          </div>
+          <div class="wd-field"><label for="wd-rward" data-wd="ward"></label><select id="wd-rward"></select></div>
+          <button type="button" class="btn-submit" id="wd-print-all" data-wd="printAll"></button>
+        </div>
         <div id="wd-history"></div>
         <button type="button" class="btn-quiet" id="wd-forget" data-wd="forget" style="margin-top:12px"></button>
       </div>
@@ -14363,7 +14370,7 @@ const WD_T = {
   lines:['Lines on this list','سطور اللستة'], none:['No lines yet.','ما فيه سطور لين الحين.'], del:['Delete','حذف'], totals:['Totals','التوتل'],
   review:['Review and dispense','راجع واصرف'], sure:['This takes the stock out of NutriStore.','هذا ينقص المخزون في نيوتري ستور.'], confirm:['Approve dispense','اعتمد الصرف'], cancel:['Cancel','إلغاء'],
   again:['Already dispensed today for the same bed:','انصرف اليوم لنفس السرير:'], done:['Dispensed and recorded','تم الصرف والتسجيل'],
-  history:['Dispensed lists','اللستات المصروفة'], day:['Date','التاريخ'], empty:['Nothing dispensed on this date.','ما فيه صرف بهذا التاريخ.'], print:['Print','طباعة'],
+  history:['Dispensed lists','اللستات المصروفة'], day:['Date','التاريخ'], empty:['Nothing dispensed in this period.','ما فيه صرف بهالفترة.'], print:['Print','طباعة'],
   by:['By','بواسطة'], who:['File no. / name','رقم الملف / الاسم'], forget:['Forget file numbers on this device','امسح أرقام الملفات من هذا الجهاز'], forgot:['File numbers removed','انمسحت أرقام الملفات'],
   aim:['Point the camera at the barcode','وجّه الكاميرا على الباركود'], close:['Close','إغلاق'], nocam:['Could not open the camera. Choose the product or type the barcode.','ما قدرت أفتح الكاميرا. اختر المنتج أو اكتب الباركود.'],
   short:['Not enough in-date stock','الرصيد الصالح ما يكفي'], exp:['Expires','ينتهي'], lot:['Lot','اللوت'], offline:['Could not reach the server. Nothing was changed; try again.','ما قدرت أوصل للسيرفر. حاول مرة ثانية.'],
@@ -14376,12 +14383,13 @@ const WD_T = {
   worker:['Assistant','مساعد'], send:['Send to storage','أرسل للمخزن'], sureSend:['Storage checks this list before anything is taken from stock.','المخزن يراجع اللستة قبل ما ينقص شي من المخزون.'], sent:['Sent to storage','انرسلت للمخزن'], mine:['My lists (last 3 days)','لستاتي (آخر ٣ أيام)'], mineNone:['Nothing sent yet.','ما أرسلت شي.'],
   s_pending:['Waiting','بالانتظار'], s_approved:['Dispensed','انصرفت'], s_rejected:['Rejected','انرفضت'],
   waiting:['Waiting for approval','تنتظر الاعتماد'], refresh:['Refresh','تحديث'], approve:['Approve','اعتمد'], reject:['Reject','ارفض'], pressAgain:['Press again to confirm','اضغط مرة ثانية للتأكيد'], rejected:['List rejected','انرفضت اللستة'],
-  workers:['Storage assistants','مساعدو المخزن'], workersSub:['They register the ward orders they supply. Storage approves before stock changes.','يسجلون طلبيات الأجنحة اللي يوردونها، والمخزن يعتمد قبل ما يتغير المخزون.'], invite:['Invite an assistant','ادعُ مساعد'], linkSub:['Send this link to one person. It works once, within 24 hours.','أرسل الرابط لشخص واحد. يشتغل مرة وحدة خلال ٢٤ ساعة.'], share:['Share or copy link','شارك أو انسخ الرابط'], copied:['Link copied','انتسخ الرابط'],
+  workers:['Storage assistants','مساعدو المخزن'], workersSub:['They dispense ward orders from stock. Each list is recorded under their name.','يصرفون طلبيات الأجنحة من المخزون، وكل لستة تنسجل باسمهم.'], invite:['Invite an assistant','ادعُ مساعد'], linkSub:['Send this link to one person. It works once, within 24 hours.','أرسل الرابط لشخص واحد. يشتغل مرة وحدة خلال ٢٤ ساعة.'], share:['Share or copy link','شارك أو انسخ الرابط'], copied:['Link copied','انتسخ الرابط'],
   noWorkers:['No storage assistants yet.','ما فيه مساعدين.'], ends:['End date (optional)','تاريخ الانتهاء (اختياري)'], enable:['Enable','فعّل'], disable:['Disable','أوقف'], reset:['Reset password','كلمة مرور جديدة'], temp:['New password, give it to them privately:','كلمة المرور الجديدة، سلمها له بشكل خاص:'], st_pending:['Waiting for approval','ينتظر الموافقة'], st_approved:['Active','مفعّل'], st_disabled:['Disabled','موقوف'],
   units:['Units','حبات'], crt:['CRT (packages)','كرتون'], chooseWard:['Choose a ward','اختر الجناح'], inStock:['in stock','بالمخزن'],
   noSize:['No package size for this product yet. A supervisor can add a package barcode or "Units per Package".','ما فيه حجم كرتون لهذا المنتج. المشرف يقدر يضيف باركود كرتون أو «عدد الوحدات في العبوة».'],
   search:['Search products','دوّر على المنتج'], noMatch:['No product matches.','ما فيه منتج مطابق.'],
   g_icu:['ICU and CCU','العناية المركزة'], g_ped:['Pediatric and day case','الأطفال وجراحة اليوم'], g_med:['Medical','الباطنية'], g_sur:['Surgical','الجراحة'], g_ort:['Orthopaedic','العظام'], g_oth:['OBGYN and cardiology','النساء والقلب'],
+  from:['From date','من تاريخ'], to:['To date','إلى تاريخ'], allWards:['All wards','كل الأجنحة'], printAll:['Print all shown','اطبع الكل'], report:['Ward dispenses','صرف الأجنحة'], totalsAll:['Total per product','التوتل لكل منتج'],
   retry:['Check "Dispensed lists" before trying again.','تأكد من «اللستات المصروفة» قبل ما تعيد.']
 };
 const wdt = k => WD_T[k][LANG.current === 'ar' ? 1 : 0];
@@ -14391,8 +14399,8 @@ function wdLoad(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; }
 function wdStore(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
 const wdDraft = () => wdLoad('ns_ward_draft', []);
 const wdKey = l => `${l.ward}|${l.room}|${l.bed}`;
-function wdJaMap(k) {               // entries older than 30 days are dropped
-  const m = wdLoad(k, {}), limit = Date.now() - 30*864e5;
+function wdJaMap(k) {   // auto-fill forgets after 30 days; numbers for printing stay until removed by hand
+  const m = wdLoad(k, {}), limit = k === 'ns_ward_print' ? 0 : Date.now() - 30*864e5;
   Object.keys(m).forEach(x => { if (m[x].at < limit) delete m[x]; });
   return m;
 }
@@ -14642,6 +14650,9 @@ function wdRender() {
   const ward = el('wd-ward').value || wdLoad('ns_ward_last', '');
   if (!el('wd-ward').options.length) ['', ...WD_WARDS].forEach(w => el('wd-ward').add(new Option(w, w)));
   el('wd-ward').value = ward; wdShowWard();
+  const picked = el('wd-rward').value;
+  el('wd-rward').replaceChildren(new Option(wdt('allWards'), ''), ...WD_WARDS.map(w => new Option(w, w)));
+  el('wd-rward').value = picked;
   const chosen = el('wd-product').value;
   el('wd-product').replaceChildren(new Option(wdt('pick'), ''), ...S.products.map(p => new Option(p.name, p.productUuid)));
   el('wd-product').value = chosen; wdShowProduct();
@@ -14657,21 +14668,16 @@ function wdRender() {
   el('wd-lines').replaceChildren(...(rows.length ? rows.reverse().map(r => r.node) : [wdEl('p', wdt('none'), 'wd-empty')]));
   el('wd-totals').replaceChildren(...[...wdTotals(lines)].map(([p, n]) => wdRow(wdName(p), '', wdEl('b', String(n)))));
   el('wd-go').disabled = !lines.length || wd.busy;
-  if (wkIs()) {
-    el('wd-go').textContent = wdt('send'); el('wd-ok').textContent = wdt('send');
-    qsa('#pane-ward [data-wd=history]').forEach(n => n.textContent = wdt('mine'));
-    qsa('#pane-ward [data-wd=sure]').forEach(n => n.textContent = wdt('sureSend'));
-  }
+  if (wkIs()) qsa('#pane-ward [data-wd=history]').forEach(n => n.textContent = wdt('mine'));
   wdRenderHistory(); wdRenderWaiting(); wkRender();
 }
 
 async function wdReview() {
   wdMsg('');
   const lines = wdDraft(); if (!lines.length) return;
-  if (wkIs()) { el('wd-warn').classList.add('hidden'); return el('wd-review').classList.remove('hidden'); }
   try {
-    const today = await wdRest('rpc/ward_history', {});
-    const seen = new Set(today.flatMap(d => d.lines.map(l => wdKey(l) + '|' + l.product_id)));
+    const today = wkIs() ? await wdRest('rpc/assistant_today', {}) : (await wdRest('rpc/ward_history', {})).flatMap(d => d.lines);
+    const seen = new Set(today.map(l => wdKey(l) + '|' + l.product_id));
     const twice = lines.filter(l => seen.has(wdKey(l) + '|' + l.product_id));
     el('wd-warn').textContent = twice.length ? `${wdt('again')} ${twice.map(l => `${l.ward} ${l.room}/${l.bed} ${wdName(l.product_id)}`).join(', ')}` : '';
     el('wd-warn').classList.toggle('hidden', !twice.length);
@@ -14691,16 +14697,16 @@ async function wdDispense() {
   if (!req || req.sig !== sig) wdStore('ns_ward_req', req = { id:crypto.randomUUID(), sig });
   try {
     const worker = wkIs();
-    const res = worker ? (await wdRest('rpc/submit_ward_request', { p_request_id:req.id, p_lines:sent }), { id:req.id })
+    const res = worker ? (await wdRest('rpc/assistant_dispense', { p_request_id:req.id, p_lines:sent }), { id:req.id })
                        : await wdRest('rpc/dispense_ward_order', { p_request_id:req.id, p_lines:sent });
     const jas = wdJaMap('ns_ward_print');
     lines.forEach(l => { if (l.ja) jas[res.id + '|' + wdKey(l)] = { ja:l.ja, at:Date.now() }; });
     wdStore('ns_ward_print', jas); wdStore('ns_ward_draft', []); localStorage.removeItem('ns_ward_req');
     el('wd-review').classList.add('hidden');
-    const said = wdt(worker ? 'sent' : 'done'); toast(said, 'ok'); wdMsg(said);
-    el('wd-day').value = '';
+    const said = wdt('done'); toast(said, 'ok'); wdMsg(said);
+    el('wd-from').value = el('wd-to').value = '';
     await wdLoadHistory();
-    if (!worker) await wdAfterStock();
+    if (worker) { await wdLoadBarcodes(); wdRender(); } else await wdAfterStock();
   } catch(e) {
     const m = /INSUFFICIENT_STOCK: (.*)/.exec(e.message);
     wdMsg(m ? `${wdt('short')}: ${m[1]}` : `${e.message} ${wdt('retry')}`, true);
@@ -14714,7 +14720,9 @@ async function wdAfterStock() {
 }
 async function wdLoadHistory() {
   if (wkIs()) { wd.history = await wdRest('rpc/my_ward_requests', {}); return wdRenderHistory(); }
-  wd.history = await wdRest('rpc/ward_history', el('wd-day').value ? { p_day:el('wd-day').value } : {});
+  const today = wdToday(), from = el('wd-from').value || today, to = el('wd-to').value || today;
+  el('wd-from').value = from; el('wd-to').value = to;
+  wd.history = await wdRest('rpc/ward_report', { p_from:from, p_to:to, p_ward:el('wd-rward').value || null });
   wdRenderHistory();
 }
 function wdTable(d) {
@@ -14735,12 +14743,24 @@ function wdRenderHistory() {
   if (!wd.history.length) return box.replaceChildren(wdEl('p', wdt(wkIs() ? 'mineNone' : 'empty'), 'wd-empty'));
   box.replaceChildren(...wd.history.map(d => {
     const wrap = wdEl('div'), b = wdEl('button', wdt('print'), 'btn-quiet'); b.type = 'button';
-    b.onclick = () => wdPrint(d); wrap.append(wdTable(d)); if (!wkIs()) wrap.append(b); return wrap;
+    b.onclick = () => wdPrint(d); wrap.append(wdTable(d)); if (!wkIs() || d.status === 'approved') wrap.append(b); return wrap;
   }));
 }
-function wdPrint(d) {
+const wdToday = () => new Date().toLocaleDateString('en-CA', { timeZone:'Asia/Kuwait' });
+function wdPrint(d) { wdPrintNode(wdTable(d)); }
+function wdPrintAll() {
+  if (!wd.history.length) return toast(wdt('empty'), 'err');
+  const box = wdEl('div'), sum = new Map();
+  box.append(wdEl('h3', `NutriStore · ${wdt('report')} · ${el('wd-from').value} → ${el('wd-to').value} · ${el('wd-rward').value || wdt('allWards')}`));
+  [...wd.history].reverse().forEach(d => { box.append(wdTable(d)); d.lines.forEach(l => sum.set(l.product, (sum.get(l.product) || 0) + l.quantity)); });
+  const tb = wdEl('table');
+  [...sum].sort().forEach(([name, n]) => { const tr = wdEl('tr'); tr.append(wdEl('td', name), wdEl('td', String(n))); tb.append(tr); });
+  box.append(wdEl('h4', wdt('totalsAll')), tb);
+  wdPrintNode(box);
+}
+function wdPrintNode(p) {
   el('wd-print')?.remove();
-  const p = wdTable(d); p.id = 'wd-print'; document.body.append(p); document.body.classList.add('wd-printing');
+  p.id = 'wd-print'; document.body.append(p); document.body.classList.add('wd-printing');
   const clean = () => { document.body.classList.remove('wd-printing'); p.remove(); window.removeEventListener('afterprint', clean); };
   window.addEventListener('afterprint', clean);
   window.print();
@@ -14799,7 +14819,8 @@ qsa('[data-route]').forEach(b => b.onclick = () => { wd.route = b.dataset.route;
 el('wd-go').onclick = wdReview;
 el('wd-ok').onclick = wdDispense;
 el('wd-no').onclick = () => el('wd-review').classList.add('hidden');
-el('wd-day').addEventListener('change', () => wdLoadHistory().catch(e => wdMsg(e.message, true)));
+['wd-from','wd-to','wd-rward'].forEach(id => el(id).addEventListener('change', () => wdLoadHistory().catch(e => toast(e.message, 'err'))));
+el('wd-print-all').onclick = wdPrintAll;
 el('wd-forget').onclick = () => {
   const lines = wdDraft().map(l => ({ ...l, ja:'' }));
   ['ns_ward_ja','ns_ward_print'].forEach(k => localStorage.removeItem(k));
