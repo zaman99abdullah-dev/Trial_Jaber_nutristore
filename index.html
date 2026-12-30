@@ -14365,7 +14365,7 @@ const WD_T = {
   tab:['Ward Orders','طلبيات الأجنحة'], newLine:['New line','سطر جديد'], ward:['Ward','الجناح'], room:['Room','الغرفة'], bed:['Bed','السرير'],
   ja:['File no.','رقم الملف'], usage:['Usage summary','ملخص الاستهلاك'], excel:['Download for Excel','تنزيل للإكسل'], byWard:['By ward','حسب الجناح'],
   date:['Date','التاريخ'], time:['Time','الوقت'], route:['Tube / oral','تيوب / أورال'], addAll:['Add all to the list','أضف الكل للستة'], added:['lines added. Check them below.','سطر انضاف. راجعها تحت.'], skipped:['skipped','ما انضاف'],
-  idle:['Signed out after 15 minutes without use. Sign in again.','انسجل خروجك بعد ١٥ دقيقة بدون استخدام. سجل دخول مرة ثانية.'], delRec:['Delete','حذف'], deleted:['Deleted by','حذفها'], returned:['Deleted. Stock returned.','انحذف ورجع المخزون.'],
+  idle:['Signed out after 15 minutes without use. Sign in again.','انسجل خروجك بعد ١٥ دقيقة بدون استخدام. سجل دخول مرة ثانية.'], delRec:['Delete','حذف'], wasDeleted:['Deleted','انحذف'], deleted:['Deleted by','حذفها'], returned:['Deleted. Stock returned.','انحذف ورجع المخزون.'],
   delAsk:['Delete this and return it to stock?','تحذف هذا وترجعه للمخزون؟'], lastFor:['Last entry','آخر إدخال'], use:['Use','استخدم'],
   checkIt:['Check the ward, room and bed. Tap Use on a product, change anything that is different, then Add line.','تأكد من الجناح والغرفة والسرير. اضغط استخدم على المنتج، وغيّر اللي يختلف، وبعدين أضف السطر.'],
   noLast:['No entry for this number in the last 30 days.','ما فيه إدخال لهالرقم خلال آخر ٣٠ يوم.'], jaOld:['Filled from last time. Check it is the same patient.','معبّى من آخر مرة. تأكد إنه نفس المريض.'],
@@ -14652,12 +14652,16 @@ async function wdLookupJa() {
   if (seq !== wd.lastSeq) return;
   box.classList.remove('hidden');
   if (!e || !e.ward) return box.replaceChildren(wdEl('p', wdt('noLast'), 'wd-note'));
-  const place = l => {
-    el('wd-ward').value = e.ward; wdShowWard(); el('wd-room').value = e.room; el('wd-bed').value = e.bed;
-    if (l) wd.route = l.route;
+  const setRoute = l => {
+    wd.route = l.route;
     qsa('[data-route]').forEach(b => b.setAttribute('aria-pressed', b.dataset.route === wd.route));
   };
-  place(e.lines[0]);
+  // Filled once, and only into an empty room: a room the worker typed stays.
+  if (!el('wd-room').value.trim()) {
+    el('wd-ward').value = e.ward; wdShowWard(); el('wd-room').value = e.room; el('wd-bed').value = e.bed;
+    wd.placed = `${e.ward}|${e.room}|${e.bed}`;
+    setRoute(e.lines[0]);
+  }
   box.replaceChildren(
     wdEl('p', `${wdt('lastFor')}: ${new Date(e.at).toLocaleString('en-GB')} · ${wdt('by')} ${e.by || ''}`),
     wdEl('p', `${e.ward} · ${wdt('room')} ${e.room} · ${wdt('bed')} ${e.bed}`),
@@ -14665,16 +14669,16 @@ async function wdLookupJa() {
       const b = wdEl('button', wdt('use'), 'btn-quiet'); b.type = 'button';
       b.disabled = !S.products.some(p => p.productUuid === l.product_id);
       b.onclick = () => {
-        place(l);
+        setRoute(l);
         el('wd-product').value = l.product_id; wd.unit = 'units'; wd.size = wdSizes(l.product_id)[0] || 0;
         el('wd-qty').value = l.quantity; wdShowProduct();
         el('wd-product-btn').scrollIntoView({ block:'center' });
       };
       return wdRow(`${l.product} × ${l.quantity}`, wdt(l.route), b);
     }),
-    wdEl('p', wdt('checkIt'), 'wd-note'), wdAddAllButton(e, place));
+    wdEl('p', wdt('checkIt'), 'wd-note'), wdAddAllButton(e));
 }
-function wdAddAllButton(e, place) {
+function wdAddAllButton(e) {
   const b = wdEl('button', wdt('addAll'), 'btn-submit'); b.type = 'button';
   b.onclick = () => {
     const at = { ward:el('wd-ward').value, room:el('wd-room').value.trim(), bed:wdBed() };
@@ -14701,7 +14705,7 @@ function wdAddAllButton(e, place) {
 }
 function wdResetForm() {
   ['wd-room','wd-bed','wd-ja','wd-code','wd-qty','wd-product'].forEach(id => el(id).value = '');
-  wd.unit = 'units'; wd.size = 0; wdShowProduct();
+  wd.unit = 'units'; wd.size = 0; wdShowProduct(); wd.placed = '';
   wdClearLast(); wd.autoJa = false; el('wd-ja-note').classList.add('hidden'); wd.jaSeq = (wd.jaSeq || 0) + 1; clearTimeout(wd.jaTimer);
 }
 
@@ -14719,6 +14723,7 @@ function wdAdd(e) {
   const map = wdJaMap('ns_ward_ja');
   if (l.ja) map[wdKey(l)] = { ja:l.ja, at:Date.now() }; else delete map[wdKey(l)];
   wdStore('ns_ward_ja', map);
+  el('wd-review').classList.add('hidden');
   wdResetForm();
   wdMsg(''); wdRender(); el('wd-room').focus({ preventScroll:true }); el('wd-form').scrollIntoView({ block:'start' });
 }
@@ -14828,7 +14833,7 @@ function wdTable(d, canDelete) {
     [l.ward, l.room, l.bed, l.product, l.quantity, l.ja || (ja ? ja.ja : '')].forEach(v => tr.append(wdEl('td', String(v))));
     if (l.deleted_at) {
       tr.style.textDecoration = 'line-through';
-      tr.cells[3].append(wdEl('small', ` · ${wdt('deleted')} ${l.deleted_by || ''} ${new Date(l.deleted_at).toLocaleString('en-GB')}`));
+      tr.cells[3].append(wdEl('small', ` · ${l.deleted_by ? `${wdt('deleted')} ${l.deleted_by}` : wdt('wasDeleted')} ${new Date(l.deleted_at).toLocaleString('en-GB')}`));
     } else if (canDelete) {
       const x = wdEl('button', wdt('delRec'), 'btn-quiet'); x.type = 'button'; x.style.cssText = 'display:block;margin-top:4px';
       x.onclick = () => wdDelete(l, x); tr.cells[3].append(x);
@@ -14962,6 +14967,8 @@ el('wd-sheet').onclick = e => { if (e.target === el('wd-sheet')) wdCloseSheet();
 el('wd-qty').addEventListener('input', wdShowQty);
 qsa('[data-unit]').forEach(b => b.onclick = () => { wd.unit = b.dataset.unit; wdShowQty(); });
 el('wd-ja').addEventListener('input', () => { el('wd-ja').value = el('wd-ja').value.replace(/\D/g, '').slice(0, 6); wd.autoJa = false; el('wd-ja-note').classList.add('hidden');
+  if (wd.placed === `${el('wd-ward').value}|${el('wd-room').value}|${el('wd-bed').value}`) el('wd-room').value = el('wd-bed').value = '';
+  wd.placed = '';
   wdClearLast(); if (el('wd-ja').value.length === 6) wd.lastTimer = setTimeout(wdLookupJa, 250); });
 el('wd-ja').addEventListener('change', wdLookupJa);
 qsa('[data-route]').forEach(b => b.onclick = () => { wd.route = b.dataset.route; wdRender(); });
@@ -15012,6 +15019,7 @@ function wkBoot() {
   }
   if (s && s.role === 'worker' && !m) {
     wkSeen(); S.session = s; document.body.classList.add('worker');
+    wdStore('ns_ward_owner', String(s.email).split('@')[0]);
     applyLang(); applyUser(); hide('screen-loading'); el('app').style.display = 'flex';
     qsa('[id^="pane-"]').forEach(p => p.classList.add('hidden')); show('pane-ward');
     wdOpen();
@@ -15031,6 +15039,7 @@ function wkHeader() {
   qsa('.s-only,.sv-only').forEach(n => n.classList.add('hidden'));
 }
 function wkOut(message) {
+  wdStopCam(); wdCloseSheet();
   S.session = null; localStorage.removeItem('ns_session'); document.body.classList.remove('worker');
   lockApp(); el('auth-err').textContent = message;
 }
@@ -15056,7 +15065,8 @@ async function wkLogin(username, password) {
     if (!me || me.status !== 'approved') { S.session = null; throw new Error(wdt(me ? 'w_' + me.status : 'w_none')); }
     S.session.name = me.name;
     localStorage.setItem('ns_session', JSON.stringify(S.session));
-    ['ns_ward_draft','ns_ward_req'].forEach(k => localStorage.removeItem(k));
+    if (wdLoad('ns_ward_owner', '') !== username) ['ns_ward_draft','ns_ward_req'].forEach(k => localStorage.removeItem(k));
+    wdStore('ns_ward_owner', username);
     location.reload(); return;
   } catch(e) { el('auth-err').textContent = e.message; }
   setAuthBusy('login-btn', false, t('login_btn'));
