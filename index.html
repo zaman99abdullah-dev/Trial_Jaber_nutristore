@@ -1516,6 +1516,11 @@ html,body{overscroll-behavior-y:contain}
 .wd-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 #wk-list .wk-person{padding:12px 0;border-top:1px solid var(--border)}
 #wk-list label{font-size:.75rem}
+#wk-card>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:0}
+#wk-card>summary::-webkit-details-marker{display:none}
+#wk-card>summary::after{content:'▼';font-size:.75rem;color:var(--text2);transition:transform .15s}
+#wk-card[open]>summary{margin-bottom:8px}
+#wk-card[open]>summary::after{transform:rotate(180deg)}
 body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-day-wrap{display:none!important}
 @media print{body.wd-printing>*:not(#wd-print){display:none!important}body.wd-printing{background:#fff!important;color:#000!important}body.wd-printing #wd-print{display:block}#wd-print th,#wd-print td{border-color:#000}}
 </style>
@@ -3407,8 +3412,8 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
 
     <!-- ═══ STAFF (supervisor) ═══ -->
     <div id="pane-staff" class="hidden">
-      <div class="card" id="wk-card">
-        <div class="card-title" data-wd="workers"></div>
+      <details class="card" id="wk-card">
+        <summary class="card-title" data-wd="workers"></summary>
         <p class="wd-empty" data-wd="workersSub"></p>
         <button type="button" class="btn-submit" id="wk-invite" data-wd="invite"></button>
         <div id="wk-link" class="hidden" style="margin-top:10px">
@@ -3418,7 +3423,7 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
         </div>
         <div class="wd-msg" id="wk-msg" role="status"></div>
         <div id="wk-list"></div>
-      </div>
+      </details>
       <div class="card" style="padding:14px 18px;margin-bottom:14px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
           <div>
