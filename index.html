@@ -2681,7 +2681,7 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
       <form class="card" id="wd-form" autocomplete="off">
         <div class="card-title" data-wd="newLine"></div>
         <div class="wd-field"><label for="wd-ja" data-wd="ja"></label>
-          <div class="wd-ja" dir="ltr"><span>JA</span><input id="wd-ja" inputmode="numeric" maxlength="18" autocomplete="off"></div>
+          <div class="wd-ja" dir="ltr"><span>JA</span><input id="wd-ja" inputmode="numeric" autocomplete="off"></div>
           <div id="wd-ja-note" class="wd-note hidden" data-wd="jaOld"></div>
           <button type="button" class="btn-quiet" id="wd-forget" data-wd="forget" style="margin-top:6px"></button></div>
         <div class="wd-field"><label for="wd-ward-btn" data-wd="ward"></label>
@@ -14827,7 +14827,7 @@ el('wd-sheet-close').onclick = wdCloseSheet;
 el('wd-sheet').onclick = e => { if (e.target === el('wd-sheet')) wdCloseSheet(); };
 el('wd-qty').addEventListener('input', wdShowQty);
 qsa('[data-unit]').forEach(b => b.onclick = () => { wd.unit = b.dataset.unit; wdShowQty(); });
-el('wd-ja').addEventListener('input', () => { el('wd-ja').value = el('wd-ja').value.replace(/\D/g, ''); wd.autoJa = false; el('wd-ja-note').classList.add('hidden'); });
+el('wd-ja').addEventListener('input', () => { el('wd-ja').value = el('wd-ja').value.replace(/\D/g, '').slice(0, 6); wd.autoJa = false; el('wd-ja-note').classList.add('hidden'); });
 qsa('[data-route]').forEach(b => b.onclick = () => { wd.route = b.dataset.route; wdRender(); });
 el('wd-go').onclick = wdReview;
 el('wd-ok').onclick = wdDispense;
