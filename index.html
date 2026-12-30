@@ -14352,12 +14352,12 @@ document.addEventListener('click',e=>{
 
 // ══ WARD ORDERS (2026-12-29) ═══════════════════════════════════════════════
 // Storage enters each ward sheet; one confirmation takes the stock from the
-// real batches (dispense_ward_order). PATIENT FILE NUMBERS NEVER LEAVE THIS
-// DEVICE: they live in localStorage only, and no request body carries them.
+// real batches (dispense_ward_order). JA file numbers are stored on the server
+// with each line (owner's decision, 2026-12-30). No patient names anywhere.
 const WD_WARDS = ['ICU C - E1','CCU B - B','ICU B - D1','Pediatric 1 - B2','Pediatric 2 - C2','Pediatric 3 - D2','Surgical Day Case 6 - D3','Medical 8 - A4','Medical 9 - B4','Surgical 10 - C4','Surgical 11 - D4','OBGYN 12 - E4','Cardiology 14 - B5','Surgical 15 - C5','Surgical 16 - D5','Medical 18 - A6','Medical 19 - B6','Orthopaedic 20 - C6','Orthopaedic 21 - D6','Medical 22 - E6','Medical 23 - A7','Medical 24 - B7','Surgical 26 - D7','Medical 27 - E7','Surgical 28 - T3','Surgical 29 - T3'];
 const WD_T = {
   tab:['Ward Orders','طلبيات الأجنحة'], newLine:['New line','سطر جديد'], ward:['Ward','الجناح'], room:['Room','الغرفة'], bed:['Bed','السرير'],
-  ja:['File no. (stays on this device)','رقم الملف (يبقى على هذا الجهاز)'], jaOld:['Filled from last time. Check it is the same patient.','معبّى من آخر مرة. تأكد إنه نفس المريض.'],
+  ja:['File no.','رقم الملف'], jaOld:['Filled from last time. Check it is the same patient.','معبّى من آخر مرة. تأكد إنه نفس المريض.'],
   tube:['Tube feeding','تيوب فيدنج'], oral:['Oral','أورال'], scan:['Scan','امسح'], code:['or type the barcode','أو اكتب الباركود'],
   product:['Product','المنتج'], pick:['Choose a product','اختر المنتج'], qty:['Quantity (units)','الكمية (حبة)'], add:['Add line','أضف السطر'],
   unknown:['This barcode is not registered. A supervisor can add it in Products Admin. For now, choose the product below.','هذا الباركود غير مسجل. المشرف يقدر يضيفه من إدارة المنتجات. الحين اختر المنتج من تحت.'],
@@ -14604,12 +14604,24 @@ function wdPickProduct() {
 }
 
 function wdBed() { return el('wd-bed').value.trim() || '1'; }
+// The number comes from the server, so it follows the bed to any phone. What was
+// typed on this phone covers lines not dispensed yet, and being offline.
 function wdAutoJa() {
   const ja = el('wd-ja');
   if (ja.value && !wd.autoJa) return;   // typed by hand: never overwrite
-  const hit = el('wd-room').value.trim() && wdJaMap('ns_ward_ja')[wdKey({ ward:el('wd-ward').value, room:el('wd-room').value.trim(), bed:wdBed() })];
-  ja.value = hit ? hit.ja.replace(/\D/g, '') : ''; wd.autoJa = !!hit;
-  el('wd-ja-note').classList.toggle('hidden', !hit);
+  const at = { ward:el('wd-ward').value, room:el('wd-room').value.trim(), bed:wdBed() };
+  const show = v => { ja.value = v.replace(/\D/g, ''); wd.autoJa = !!v; el('wd-ja-note').classList.toggle('hidden', !v); };
+  clearTimeout(wd.jaTimer);
+  const seq = wd.jaSeq = (wd.jaSeq || 0) + 1;
+  if (!at.ward || !at.room) return show('');
+  const local = wdJaMap('ns_ward_ja')[wdKey(at)]?.ja || '';
+  show(local);
+  wd.jaTimer = setTimeout(async () => {
+    try {
+      const found = await wdRest('rpc/ward_file_number', { p_ward:at.ward, p_room:at.room, p_bed:at.bed });
+      if (seq === wd.jaSeq && found && (!ja.value || wd.autoJa)) show(found);
+    } catch (e) {}
+  }, 350);
 }
 
 function wdAdd(e) {
@@ -14628,7 +14640,7 @@ function wdAdd(e) {
   wdStore('ns_ward_ja', map);
   ['wd-room','wd-bed','wd-ja','wd-code','wd-qty','wd-product'].forEach(id => el(id).value = '');
   wd.unit = 'units'; wd.size = 0; wdShowProduct();
-  wd.autoJa = false; el('wd-ja-note').classList.add('hidden'); 
+  wd.autoJa = false; el('wd-ja-note').classList.add('hidden'); wd.jaSeq = (wd.jaSeq || 0) + 1; clearTimeout(wd.jaTimer);
   wdMsg(''); wdRender(); el('wd-room').focus();
 }
 
@@ -14689,8 +14701,8 @@ async function wdReview() {
 async function wdDispense() {
   const lines = wdDraft(); if (!lines.length || wd.busy) return;
   wd.busy = true; el('wd-ok').disabled = true;
-  // The request body is built field by field: the file number is not in it.
-  const sent = lines.map(l => ({ ward:l.ward, room:l.room, bed:l.bed, route:l.route, product_id:l.product_id, quantity:l.quantity }));
+  // Built field by field, so only these leave the phone.
+  const sent = lines.map(l => ({ ward:l.ward, room:l.room, bed:l.bed, route:l.route, product_id:l.product_id, quantity:l.quantity, ja:l.ja || '' }));
   // The same list keeps the same id, so a retry after a lost reply is not counted twice.
   const sig = JSON.stringify(sent);
   let req = wdLoad('ns_ward_req', null);
@@ -14733,7 +14745,7 @@ function wdTable(d) {
   tb.append(head);
   d.lines.forEach(l => {
     const tr = wdEl('tr'), ja = jas[d.id + '|' + wdKey(l)];
-    [l.ward, l.room, l.bed, l.product, l.quantity, ja ? ja.ja : ''].forEach(v => tr.append(wdEl('td', String(v))));
+    [l.ward, l.room, l.bed, l.product, l.quantity, l.ja || (ja ? ja.ja : '')].forEach(v => tr.append(wdEl('td', String(v))));
     tb.append(tr);
   });
   box.append(tb); return box;
