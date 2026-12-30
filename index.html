@@ -1495,6 +1495,9 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 #wd-form{scroll-margin-top:130px}
 #wd-last{margin-top:8px;padding:10px 12px;border:1.5px solid var(--border2);border-radius:var(--rs)}
 #wd-last p{margin:0 0 6px}
+.wd-item-box{border:1.5px solid var(--border2);border-radius:var(--rs);padding:10px;margin-bottom:8px}
+.wd-item-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.wd-item-row{display:grid;grid-template-columns:68px 1fr;gap:8px}
 #pane-ward .wd-ja{display:flex;align-items:stretch}
 #pane-ward .wd-ja span{display:flex;align-items:center;padding:0 14px;font-weight:800;border:1.5px solid var(--border2);border-inline-end:0;border-radius:var(--rs) 0 0 var(--rs);background:var(--surface)}
 #pane-ward .wd-ja input{border-radius:0 var(--rs) var(--rs) 0}
@@ -2672,7 +2675,7 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
         <div id="wd-sheet-list"></div>
       </div>
     </div>
-    <div id="wd-cam" class="hidden"><video id="wd-video" playsinline muted></video><div data-wd="aim"></div><button type="button" class="btn-quiet" id="wd-cam-close" data-wd="close" style="color:#fff"></button></div>
+    <div id="wd-cam" class="hidden"><video id="wd-video" playsinline muted></video><div data-wd="aim"></div><div id="wd-cam-note" role="status" style="color:#fff;font-weight:800;font-size:1.15rem;min-height:1.6em;text-align:center;padding:6px 12px"></div><button type="button" class="btn-quiet" id="wd-cam-close" data-wd="close" style="color:#fff"></button></div>
     <div id="pane-ward" class="hidden">
       <div class="card hidden" id="wd-waiting">
         <div class="card-title"><span data-wd="waiting"></span> (<span id="wd-wait-count">0</span>)</div>
@@ -2697,6 +2700,7 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
         <button type="button" class="btn-submit wd-scan" id="wd-scan" data-wd="scan"></button>
         <div class="wd-field"><input id="wd-code" inputmode="numeric" dir="ltr"></div>
         <div class="wd-msg" id="wd-msg" role="status"></div>
+        <div id="wd-basket" class="wd-field hidden"></div>
         <div class="wd-field"><label for="wd-product-btn" data-wd="product"></label>
           <button type="button" class="wd-pickbtn wd-prod" id="wd-product-btn"></button><select id="wd-product" class="hidden"></select></div>
         <div class="wd-field hidden" id="wd-batch-wrap"><label for="wd-batch" data-wd="batch"></label><select id="wd-batch"></select><div class="wd-note hidden" id="wd-batch-note"></div></div>
@@ -2706,6 +2710,7 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
           <input id="wd-qty" type="number" inputmode="numeric" min="1" max="1000">
           <div class="wd-note" id="wd-qty-note"></div></div>
         <button class="btn-submit" data-wd="add"></button>
+        <button type="button" class="btn-quiet" id="wd-next" data-wd="nextPatient" style="margin-top:8px;width:100%"></button>
       </form>
       <div class="card">
         <div class="card-title"><span data-wd="lines"></span> (<span id="wd-count">0</span>)</div>
@@ -14364,7 +14369,8 @@ document.addEventListener('click',e=>{
 const WD_WARDS = ['ICU C - E1','CCU B - B','ICU B - D1','Pediatric 1 - B2','Pediatric 2 - C2','Pediatric 3 - D2','Surgical Day Case 6 - D3','Medical 8 - A4','Medical 9 - B4','Surgical 10 - C4','Surgical 11 - D4','OBGYN 12 - E4','Cardiology 14 - B5','Surgical 15 - C5','Surgical 16 - D5','Medical 18 - A6','Medical 19 - B6','Orthopaedic 20 - C6','Orthopaedic 21 - D6','Medical 22 - E6','Medical 23 - A7','Medical 24 - B7','Surgical 26 - D7','Medical 27 - E7','Surgical 28 - T3','Surgical 29 - T3'];
 const WD_T = {
   tab:['Ward Orders','طلبيات الأجنحة'], newLine:['New line','سطر جديد'], ward:['Ward','الجناح'], room:['Room','الغرفة'], bed:['Bed','السرير'],
-  ja:['File no.','رقم الملف'], earlier:['An earlier date is still in stock:','فيه تاريخ أقرب بالمخزن:'], delWhy:['Why delete it?','ليش تحذفه؟'], reason:['Reason','السبب'],
+  ja:['File no.','رقم الملف'], scanned:['Scanned products','المنتجات الممسوحة'], scanDone:['Done scanning','خلصت المسح'],
+  notAdded:['Scanned products are not on the list yet. Tap Add line, or delete them.','المنتجات الممسوحة ما انضافت. اضغط أضف السطر، أو امسحها.'], nextPatient:['Next patient','المريض التالي'], another:['Added. Choose another product for this patient, or tap Next patient.','انضاف. اختر منتج ثاني لنفس المريض، أو اضغط المريض التالي.'], earlier:['An earlier date is still in stock:','فيه تاريخ أقرب بالمخزن:'], delWhy:['Why delete it?','ليش تحذفه؟'], reason:['Reason','السبب'],
   r_patient:['Wrong patient','مريض غلط'], r_product:['Wrong product','منتج غلط'], r_quantity:['Wrong quantity','كمية غلط'], r_unused:['Not used','ما انستخدم'], batch:['Expiry date of the batch','تاريخ انتهاء الوجبة'], chooseDate:['Choose the date','اختر التاريخ'], noDates:['No batch in date','ما فيه وجبة صالحة'],
   needJa:['Enter the file number (6 digits).','اكتب رقم الملف (٦ أرقام).'], needDate:['Choose the expiry date of the batch.','اختر تاريخ انتهاء الوجبة.'], onlyDate:['Units left with this date:','الباقي بهذا التاريخ:'],
   redo:['Remove the lines without a date or file number and add them again.','امسح الأسطر اللي ما فيها تاريخ أو رقم ملف وضيفها من جديد.'], noneAdded:['Nothing added: already on the list, or not enough stock in one batch.','ما انضاف شي: موجود بالستة، أو ما فيه كمية كافية بوجبة وحدة.'], usage:['Usage summary','ملخص الاستهلاك'], excel:['Download for Excel','تنزيل للإكسل'], byWard:['By ward','حسب الجناح'],
@@ -14408,7 +14414,7 @@ const WD_T = {
   retry:['Check "Dispensed lists" before trying again.','تأكد من «اللستات المصروفة» قبل ما تعيد.']
 };
 const wdt = k => WD_T[k][LANG.current === 'ar' ? 1 : 0];
-const wd = { route:'tube', unit:'units', size:0, barcodes:{}, lastCode:'', autoJa:false, stream:null, audio:null, history:[], busy:false };
+const wd = { route:'tube', unit:'units', size:0, barcodes:{}, lastCode:'', autoJa:false, stream:null, audio:null, history:[], busy:false, basket:[] };
 
 function wdLoad(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e) { return d; } }
 function wdStore(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
@@ -14487,16 +14493,54 @@ const wdKind = units => units > 1 ? `${wdt('pack')} × ${units}` : wdt('single')
 async function wdCode(text) {
   const g = wdGs1(text), code = wdNorm(g['01'] || text), d = g['17'] || g['15'];
   if (code.length < 6 || code.length > 14) return;
-  el('wd-code').value = code;
+  el('wd-code').value = '';
   if (!wd.barcodes[code]) { try { await wdLoadBarcodes(); } catch(e) {} }   // maybe added just now
   const hit = wd.barcodes[code], known = hit && wdProduct(hit.product_id);
   wdBeep();
-  wd.scanExp = d || ''; wd.batchFor = '';
-  if (known) {
-    el('wd-product').value = hit.product_id;
-    wd.unit = hit.units > 1 ? 'crt' : 'units'; wd.size = hit.units; el('wd-qty').value = 1; wdShowProduct();
-    wdMsg(`✓ ${known.name} · ${wdKind(hit.units)}` + (d ? ` · ${wdt('exp')} ${d.slice(2,4)}/20${d.slice(0,2)}` : '') + (g['10'] ? ` · ${wdt('lot')} ${g['10']}` : ''));
-  } else { el('wd-product').value = ''; el('wd-qty').value = ''; wdShowProduct(); wdMsg(wdt('unknown'), true); }
+  if (!known) { el('wd-cam-note').textContent = wdt('unknown'); return wdMsg(wdt('unknown'), true); }
+  const unit = hit.units > 1 ? 'crt' : 'units';
+  let item = wd.basket.find(x => x.product_id === hit.product_id && x.unit === unit && x.size === hit.units);
+  if (item) item.count++;
+  else {
+    item = { product_id:hit.product_id, unit, size:hit.units, count:1, batch_id:'', batches:null, scan:d || '' };
+    wd.basket.push(item); wdItemBatches(item);
+  }
+  const said = `✓ ${known.name} · ${wdKind(hit.units)} × ${item.count}`;
+  el('wd-cam-note').textContent = said; wdMsg(said); wdRenderBasket();
+}
+const wdScanMatch = (list, scan) => scan ? list.filter(b => b.expiry.startsWith(`20${scan.slice(0,2)}-${scan.slice(2,4)}-`) && (scan.slice(4,6) === '00' || b.expiry.endsWith('-' + scan.slice(4,6)))) : [];
+async function wdItemBatches(item) {
+  try {
+    const list = await wdRest('rpc/ward_batches', { p_product_id:item.product_id });
+    const match = wdScanMatch(list, item.scan);
+    item.batches = list; item.batch_id = list.length === 1 ? list[0].id : match.length === 1 ? match[0].id : '';
+  } catch(e) { item.batches = []; wdMsg(e.message, true); }
+  wdRenderBasket();
+}
+function wdRenderBasket() {
+  const box = el('wd-basket');
+  box.classList.toggle('hidden', !wd.basket.length);
+  if (!wd.basket.length) return box.replaceChildren();
+  const lines = wdDraft();
+  box.replaceChildren(wdEl('p', `${wdt('scanned')} (${wd.basket.length})`), ...wd.basket.map(item => {
+    const card = wdEl('div', null, 'wd-item-box'), head = wdEl('div', null, 'wd-item-head'), row = wdEl('div', null, 'wd-item-row');
+    const del = wdEl('button', wdt('del'), 'btn-quiet'); del.type = 'button';
+    del.onclick = () => { wd.basket = wd.basket.filter(x => x !== item); wdRenderBasket(); };
+    head.append(wdEl('b', `${wdName(item.product_id)} · ${wdKind(item.size)}`), del);
+    const qty = wdEl('input'); qty.type = 'number'; qty.min = 1; qty.inputMode = 'numeric'; qty.value = item.count;
+    qty.setAttribute('aria-label', wdt('qty')); qty.oninput = () => { item.count = Number(qty.value); };
+    const list = item.batches || [], sel = wdEl('select');
+    sel.setAttribute('aria-label', wdt('batch'));
+    sel.add(new Option(item.batches === null ? '…' : list.length ? wdt('chooseDate') : wdt('noDates'), ''));
+    list.forEach(b => sel.add(new Option(`${wdDate(b.expiry)} · ${b.units} ${wdt('units')}`, b.id)));
+    sel.value = item.batch_id;
+    sel.onchange = () => { item.batch_id = sel.value; wdRenderBasket(); };
+    row.append(qty, sel); card.append(head, row);
+    const chosen = list.find(b => b.id === item.batch_id);
+    const older = chosen && list.find(b => b.expiry < chosen.expiry && b.units > lines.filter(x => x.batch_id === b.id).reduce((n, x) => n + x.quantity, 0));
+    if (older) card.append(wdEl('div', `${wdt('earlier')} ${wdDate(older.expiry)}`, 'wd-note'));
+    return card;
+  }));
 }
 
 // ── Products Admin: the barcodes of the selected product (supervisor) ──
@@ -14753,31 +14797,52 @@ function wdAddAllButton(e) {
 function wdResetForm() {
   ['wd-room','wd-bed','wd-ja','wd-code','wd-qty','wd-product'].forEach(id => el(id).value = '');
   wd.unit = 'units'; wd.size = 0; wd.scanExp = ''; wd.batchFor = ''; wdShowProduct(); wd.placed = '';
+  wd.basket = []; wdRenderBasket();
   wdClearLast(); wd.autoJa = false; el('wd-ja-note').classList.add('hidden'); wd.jaSeq = (wd.jaSeq || 0) + 1; clearTimeout(wd.jaTimer);
 }
 
 function wdAdd(e) {
   e.preventDefault();
-  const l = { ward:el('wd-ward').value, room:el('wd-room').value.trim(), bed:wdBed(), route:wd.route,
-    product_id:el('wd-product').value, quantity:wdUnits(), ja:el('wd-ja').value.replace(/\D/g, '') };
-  if (l.ja.length !== 6) { wdMsg(wdt('needJa'), true); return el('wd-ja').focus(); }
-  l.ja = 'JA' + l.ja;
-  if (wd.unit === 'crt') { l.crt = Number(el('wd-qty').value); l.pack = wd.size; }
-  if (!l.ward) return wdMsg(wdt('need'), true);
-  if (!l.room || !l.product_id || !Number.isInteger(l.quantity) || l.quantity < 1 || l.quantity > 1000) return wdMsg(wdt('need'), true);
-  const lines = wdDraft(), batch = (wd.batches || []).find(b => b.id === el('wd-batch').value);
-  if (!batch) return wdMsg(wdt('needDate'), true);
-  l.batch_id = batch.id; l.expiry = batch.expiry;
-  if (lines.some(x => wdKey(x) === wdKey(l) && x.product_id === l.product_id && x.batch_id === l.batch_id)) return wdMsg(wdt('dup'), true);
-  const taken = lines.filter(x => x.batch_id === l.batch_id).reduce((n, x) => n + x.quantity, 0);
-  if (taken + l.quantity > batch.units) return wdMsg(`${wdt('onlyDate')} ${batch.units - taken}`, true);
-  lines.push(l); wdStore('ns_ward_draft', lines);
-  const map = wdJaMap('ns_ward_ja');
-  map[wdKey(l)] = { ja:l.ja, at:Date.now() };
-  wdStore('ns_ward_ja', map);
+  const base = { ward:el('wd-ward').value, room:el('wd-room').value.trim(), bed:wdBed(), route:wd.route };
+  const digits = el('wd-ja').value.replace(/\D/g, '');
+  if (digits.length !== 6) { wdMsg(wdt('needJa'), true); return el('wd-ja').focus(); }
+  const ja = 'JA' + digits;
+  if (!base.ward || !base.room) return wdMsg(wdt('need'), true);
+  const want = wd.basket.map(x => ({ product_id:x.product_id, count:x.count, unit:x.unit, size:x.size,
+    batch:(x.batches || []).find(b => b.id === x.batch_id) }));
+  if (el('wd-product').value) want.push({ product_id:el('wd-product').value, count:Number(el('wd-qty').value), unit:wd.unit, size:wd.size,
+    batch:(wd.batches || []).find(b => b.id === el('wd-batch').value) });
+  if (!want.length) return wdMsg(wdt('need'), true);
+  const lines = wdDraft(), add = [];
+  for (const w of want) {
+    const name = wdName(w.product_id), quantity = w.count * (w.unit === 'crt' ? w.size : 1);
+    if (!Number.isInteger(w.count) || w.count < 1 || !Number.isInteger(quantity) || quantity < 1 || quantity > 1000) return wdMsg(`${name}: ${wdt('need')}`, true);
+    if (!w.batch) return wdMsg(`${name}: ${wdt('needDate')}`, true);
+    const same = x => wdKey(x) === wdKey(base) && x.product_id === w.product_id && x.batch_id === w.batch.id;
+    if (lines.some(same)) return wdMsg(`${name}: ${wdt('dup')}`, true);
+    const taken = [...lines, ...add].filter(x => x.batch_id === w.batch.id).reduce((n, x) => n + x.quantity, 0);
+    if (taken + quantity > w.batch.units) return wdMsg(`${name}: ${wdt('onlyDate')} ${w.batch.units - taken}`, true);
+    const twin = add.find(same);
+    if (twin) { twin.quantity += quantity; delete twin.crt; delete twin.pack; continue; }
+    const l = { ...base, product_id:w.product_id, quantity, ja, batch_id:w.batch.id, expiry:w.batch.expiry };
+    if (w.unit === 'crt') { l.crt = w.count; l.pack = w.size; }
+    add.push(l);
+  }
+  wdStore('ns_ward_draft', [...lines, ...add]);
+  const map = wdJaMap('ns_ward_ja'); map[wdKey(base)] = { ja, at:Date.now() }; wdStore('ns_ward_ja', map);
   el('wd-review').classList.add('hidden');
+  wdKeepPatient();
+  wdMsg(wdt('another')); wdRender(); el('wd-product-btn').scrollIntoView({ block:'center' });
+}
+// The same patient often gets a second product, so only the product is cleared.
+// The details count as filled for them, not typed: another file number takes the
+// room with it, and another room takes the file number.
+function wdKeepPatient() {
+  const keep = ['wd-room','wd-bed','wd-ja'].map(id => el(id).value);
   wdResetForm();
-  wdMsg(''); wdRender(); el('wd-room').focus({ preventScroll:true }); el('wd-form').scrollIntoView({ block:'start' });
+  ['wd-room','wd-bed','wd-ja'].forEach((id, i) => el(id).value = keep[i]);
+  wd.autoJa = true;
+  wd.placed = `${el('wd-ward').value}|${el('wd-room').value}|${el('wd-bed').value}`;
 }
 
 function wdTotals(lines) {
@@ -14823,6 +14888,7 @@ function wdRender() {
 async function wdReview() {
   wdMsg('');
   const lines = wdDraft(); if (!lines.length) return;
+  if (wd.basket.length) { wdMsg(wdt('notAdded'), true); return el('wd-basket').scrollIntoView({ block:'center' }); }
   // Lines saved before the date and file number were required.
   if (lines.some(l => !l.batch_id || !/^JA\d{6}$/.test(l.ja))) return wdMsg(wdt('redo'), true);
   try {
@@ -14851,7 +14917,7 @@ async function wdDispense() {
                        : await wdRest('rpc/dispense_ward_order', { p_request_id:req.id, p_lines:sent });
     const jas = wdJaMap('ns_ward_print');
     lines.forEach(l => { if (l.ja) jas[res.id + '|' + wdKey(l)] = { ja:l.ja, at:Date.now() }; });
-    wdStore('ns_ward_print', jas); wdStore('ns_ward_draft', []); localStorage.removeItem('ns_ward_req');
+    wdStore('ns_ward_print', jas); wdStore('ns_ward_draft', []); localStorage.removeItem('ns_ward_req'); wdResetForm();
     el('wd-review').classList.add('hidden');
     const said = wdt('done'); toast(said, 'ok'); wdMsg(said);
     el('wd-from').value = el('wd-to').value = '';
@@ -14985,8 +15051,11 @@ function wdStopCam() {
   if (wd.stream) wd.stream.getTracks().forEach(x => x.stop());
   wd.stream = null; el('wd-cam').classList.add('hidden');
 }
-async function wdScan(done, fail) {
+async function wdScan(done, fail, many) {
   try { wdAudio(); } catch(e) {}
+  const seen = {};   // a code counts again only after it has been out of view
+  el('wd-cam-note').textContent = '';
+  el('wd-cam-close').dataset.wd = many ? 'scanDone' : 'close'; el('wd-cam-close').textContent = wdt(el('wd-cam-close').dataset.wd);
   el('wd-cam').classList.remove('hidden');
   try {
     if (!window.ZXingWASM) await new Promise((ok, no) => {
@@ -15004,6 +15073,15 @@ async function wdScan(done, fail) {
         c.width = v.videoWidth; c.height = v.videoHeight; ctx.drawImage(v, 0, 0);
         const res = await ZXingWASM.readBarcodes(ctx.getImageData(0, 0, c.width, c.height), { tryHarder:true, maxNumberOfSymbols:4 });
         if (wd.stream !== s) return;
+        if (many) {
+          const now = Date.now();
+          for (const r of res.filter(r => wd.barcodes[wdNorm(wdGs1(r.text)['01'] || r.text)] || wdGs1(r.text)['01'] || /^\d{8,14}$/.test(r.text))) {
+            const fresh = !seen[r.text] || now - seen[r.text] > 2000;
+            seen[r.text] = now;
+            if (fresh) done(r.text);
+          }
+          await new Promise(r => setTimeout(r, 150)); continue;
+        }
         const hit = res.find(r => wd.barcodes[wdNorm(wdGs1(r.text)['01'] || '')]) || res.find(r => wd.barcodes[wdNorm(r.text)])
                  || res.find(r => wdGs1(r.text)['01'] || /^\d{8,14}$/.test(r.text));
         if (hit) { wdStopCam(); done(hit.text); return; }
@@ -15014,8 +15092,9 @@ async function wdScan(done, fail) {
 }
 
 el('wd-form').addEventListener('submit', wdAdd);
+el('wd-next').onclick = () => { wdResetForm(); wdMsg(''); el('wd-form').scrollIntoView({ block:'start' }); el('wd-ja').focus({ preventScroll:true }); };
 el('wd-batch').addEventListener('change', wdEarlier);
-el('wd-scan').onclick = () => wdScan(wdCode, wdMsg);
+el('wd-scan').onclick = () => wdScan(wdCode, wdMsg, true);
 el('bc-scan').onclick = () => wdScan(t => bcCode(t, true), bcMsg);
 el('bc-save').onclick = bcSave;
 el('bc-code').addEventListener('change', e => bcCode(e.target.value));
