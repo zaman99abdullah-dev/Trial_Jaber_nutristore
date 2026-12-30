@@ -1492,6 +1492,7 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 #pane-ward .wd-pickbtn{width:100%;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;text-align:start;background:var(--surface2);color:var(--text);border:1.5px solid var(--accent);border-radius:var(--rs);font-weight:700;font-size:1rem}
 #pane-ward .wd-prod{flex-direction:column;align-items:flex-start;gap:6px;font-size:1.0625rem;line-height:1.3}
 .wd-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8125rem;font-weight:700;color:var(--text2)}
+#wd-form{scroll-margin-top:130px}
 #pane-ward .wd-ja{display:flex;align-items:stretch}
 #pane-ward .wd-ja span{display:flex;align-items:center;padding:0 14px;font-weight:800;border:1.5px solid var(--border2);border-inline-end:0;border-radius:var(--rs) 0 0 var(--rs);background:var(--surface)}
 #pane-ward .wd-ja input{border-radius:0 var(--rs) var(--rs) 0}
@@ -2679,11 +2680,11 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
       </div>
       <form class="card" id="wd-form" autocomplete="off">
         <div class="card-title" data-wd="newLine"></div>
-        <div class="wd-field"><label for="wd-ward-btn" data-wd="ward"></label>
-          <button type="button" class="wd-pickbtn" id="wd-ward-btn"></button><select id="wd-ward" class="hidden"></select></div>
         <div class="wd-field"><label for="wd-ja" data-wd="ja"></label>
           <div class="wd-ja" dir="ltr"><span>JA</span><input id="wd-ja" inputmode="numeric" maxlength="18" autocomplete="off"></div>
           <div id="wd-ja-note" class="wd-note hidden" data-wd="jaOld"></div></div>
+        <div class="wd-field"><label for="wd-ward-btn" data-wd="ward"></label>
+          <button type="button" class="wd-pickbtn" id="wd-ward-btn"></button><select id="wd-ward" class="hidden"></select></div>
         <div class="wd-grid wd-field">
           <div><label for="wd-room" data-wd="room"></label><input id="wd-room" inputmode="numeric" maxlength="10"></div>
           <div><label for="wd-bed" data-wd="bed"></label><input id="wd-bed" inputmode="numeric" maxlength="10" placeholder="1"></div>
@@ -14641,7 +14642,7 @@ function wdAdd(e) {
   ['wd-room','wd-bed','wd-ja','wd-code','wd-qty','wd-product'].forEach(id => el(id).value = '');
   wd.unit = 'units'; wd.size = 0; wdShowProduct();
   wd.autoJa = false; el('wd-ja-note').classList.add('hidden'); wd.jaSeq = (wd.jaSeq || 0) + 1; clearTimeout(wd.jaTimer);
-  wdMsg(''); wdRender(); el('wd-room').focus();
+  wdMsg(''); wdRender(); el('wd-room').focus({ preventScroll:true }); el('wd-form').scrollIntoView({ block:'start' });
 }
 
 function wdTotals(lines) {
