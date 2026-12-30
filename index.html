@@ -2682,7 +2682,8 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
         <div class="card-title" data-wd="newLine"></div>
         <div class="wd-field"><label for="wd-ja" data-wd="ja"></label>
           <div class="wd-ja" dir="ltr"><span>JA</span><input id="wd-ja" inputmode="numeric" maxlength="18" autocomplete="off"></div>
-          <div id="wd-ja-note" class="wd-note hidden" data-wd="jaOld"></div></div>
+          <div id="wd-ja-note" class="wd-note hidden" data-wd="jaOld"></div>
+          <button type="button" class="btn-quiet" id="wd-forget" data-wd="forget" style="margin-top:6px"></button></div>
         <div class="wd-field"><label for="wd-ward-btn" data-wd="ward"></label>
           <button type="button" class="wd-pickbtn" id="wd-ward-btn"></button><select id="wd-ward" class="hidden"></select></div>
         <div class="wd-grid wd-field">
@@ -2725,7 +2726,6 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
           <button type="button" class="btn-submit" id="wd-print-all" data-wd="printAll"></button>
         </div>
         <div id="wd-history"></div>
-        <button type="button" class="btn-quiet" id="wd-forget" data-wd="forget" style="margin-top:12px"></button>
       </div>
     </div>
 
@@ -14835,6 +14835,7 @@ el('wd-no').onclick = () => el('wd-review').classList.add('hidden');
 ['wd-from','wd-to','wd-rward'].forEach(id => el(id).addEventListener('change', () => wdLoadHistory().catch(e => toast(e.message, 'err'))));
 el('wd-print-all').onclick = wdPrintAll;
 el('wd-forget').onclick = () => {
+  if (!confirm(wdt('forget') + '?')) return;
   const lines = wdDraft().map(l => ({ ...l, ja:'' }));
   ['ns_ward_ja','ns_ward_print'].forEach(k => localStorage.removeItem(k));
   wdStore('ns_ward_draft', lines); el('wd-ja').value = ''; wdRender(); toast(wdt('forgot'), 'ok');
