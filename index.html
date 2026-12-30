@@ -2707,6 +2707,8 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
         <div class="wd-field"><input id="wd-code" inputmode="numeric" dir="ltr"></div>
         <div class="wd-msg" id="wd-msg" role="status"></div>
         <div id="wd-basket" class="wd-field hidden"></div>
+        <button type="button" class="btn-quiet hidden" id="wd-byhand" data-wd="byHand" style="width:100%;margin-bottom:12px"></button>
+        <div id="wd-manual">
         <div class="wd-field"><label for="wd-product-btn" data-wd="product"></label>
           <button type="button" class="wd-pickbtn wd-prod" id="wd-product-btn"></button><select id="wd-product" class="hidden"></select></div>
         <div class="wd-field hidden" id="wd-batch-wrap"><label for="wd-batch" data-wd="batch"></label><select id="wd-batch"></select><div class="wd-note hidden" id="wd-batch-note"></div></div>
@@ -2715,6 +2717,7 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
           <div class="wd-seg hidden" id="wd-sizes" style="margin-bottom:8px"></div>
           <input id="wd-qty" type="number" inputmode="numeric" min="1" max="1000">
           <div class="wd-note" id="wd-qty-note"></div></div>
+        </div>
         <button class="btn-submit" data-wd="add"></button>
         <button type="button" class="btn-quiet" id="wd-next" data-wd="nextPatient" style="margin-top:8px;width:100%"></button>
       </form>
@@ -14375,7 +14378,7 @@ document.addEventListener('click',e=>{
 const WD_WARDS = ['ICU C - E1','CCU B - B','ICU B - D1','Pediatric 1 - B2','Pediatric 2 - C2','Pediatric 3 - D2','Surgical Day Case 6 - D3','Medical 8 - A4','Medical 9 - B4','Surgical 10 - C4','Surgical 11 - D4','OBGYN 12 - E4','Cardiology 14 - B5','Surgical 15 - C5','Surgical 16 - D5','Medical 18 - A6','Medical 19 - B6','Orthopaedic 20 - C6','Orthopaedic 21 - D6','Medical 22 - E6','Medical 23 - A7','Medical 24 - B7','Surgical 26 - D7','Medical 27 - E7','Surgical 28 - T3','Surgical 29 - T3'];
 const WD_T = {
   tab:['Ward Orders','طلبيات الأجنحة'], newLine:['New line','سطر جديد'], ward:['Ward','الجناح'], room:['Room','الغرفة'], bed:['Bed','السرير'],
-  ja:['File no.','رقم الملف'], moreQty:['Scan the next product. For more of this one, change the number in the list.','امسح المنتج اللي بعده. إذا تبي أكثر من هذا، غيّر العدد في القائمة.'], pullMore:['↓ Pull further to reload','↓ اسحب أكثر للتحديث'], letGo:['↻ Let go to reload','↻ اترك للتحديث'],
+  ja:['File no.','رقم الملف'], byHand:['+ Add a product by hand','+ أضف منتج يدوي'], moreQty:['Scan the next product. For more of this one, change the number in the list.','امسح المنتج اللي بعده. إذا تبي أكثر من هذا، غيّر العدد في القائمة.'], pullMore:['↓ Pull further to reload','↓ اسحب أكثر للتحديث'], letGo:['↻ Let go to reload','↻ اترك للتحديث'],
   loseTyped:['Reload now? What you typed but did not add will be lost.','تحديث الحين؟ اللي كتبته وما انضاف بيضيع.'], scanned:['Scanned products','المنتجات الممسوحة'], scanDone:['Done scanning','خلصت المسح'],
   notAdded:['Scanned products are not on the list yet. Tap Add line, or delete them.','المنتجات الممسوحة ما انضافت. اضغط أضف السطر، أو امسحها.'], nextPatient:['Next patient','المريض التالي'], another:['Added. Choose another product for this patient, or tap Next patient.','انضاف. اختر منتج ثاني لنفس المريض، أو اضغط المريض التالي.'], earlier:['An earlier date is still in stock:','فيه تاريخ أقرب بالمخزن:'], delWhy:['Why delete it?','ليش تحذفه؟'], reason:['Reason','السبب'],
   r_patient:['Wrong patient','مريض غلط'], r_product:['Wrong product','منتج غلط'], r_quantity:['Wrong quantity','كمية غلط'], r_unused:['Not used','ما انستخدم'], batch:['Expiry date of the batch','تاريخ انتهاء الوجبة'], chooseDate:['Choose the date','اختر التاريخ'], noDates:['No batch in date','ما فيه وجبة صالحة'],
@@ -14421,7 +14424,7 @@ const WD_T = {
   retry:['Check "Dispensed lists" before trying again.','تأكد من «اللستات المصروفة» قبل ما تعيد.']
 };
 const wdt = k => WD_T[k][LANG.current === 'ar' ? 1 : 0];
-const wd = { route:'tube', unit:'units', size:0, barcodes:{}, lastCode:'', autoJa:false, stream:null, audio:null, history:[], busy:false, basket:[] };
+const wd = { route:'tube', unit:'units', size:0, barcodes:{}, lastCode:'', autoJa:false, stream:null, audio:null, history:[], busy:false, basket:[], byHand:false };
 
 function wdLoad(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e) { return d; } }
 function wdStore(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
@@ -14524,7 +14527,16 @@ async function wdItemBatches(item) {
   } catch(e) { item.batches = []; wdMsg(e.message, true); }
   wdRenderBasket();
 }
+// With scanned products on screen, the empty boxes for picking one by hand look
+// like part of them, so they wait behind a button.
+function wdShowManual() {
+  const show = !wd.basket.length || wd.byHand || !!el('wd-product').value;
+  el('wd-manual').classList.toggle('hidden', !show);
+  el('wd-byhand').classList.toggle('hidden', show);
+}
 function wdRenderBasket() {
+  if (!wd.basket.length) wd.byHand = false;
+  wdShowManual();
   const box = el('wd-basket');
   box.classList.toggle('hidden', !wd.basket.length);
   if (!wd.basket.length) return box.replaceChildren();
@@ -14619,7 +14631,7 @@ function wdProductParts(p) {
 function wdShowProduct() {
   const p = wdProduct(el('wd-product').value);
   el('wd-product-btn').replaceChildren(...(p ? wdProductParts(p) : [wdEl('span', wdt('pick'))]));
-  wdShowQty(); wdShowBatches(p ? p.productUuid : '');
+  wdShowQty(); wdShowBatches(p ? p.productUuid : ''); wdShowManual();
 }
 
 // The person chooses which batch leaves the shelf, by its expiry date.
@@ -15117,6 +15129,7 @@ async function wdScan(done, fail, many) {
 }
 
 el('wd-form').addEventListener('submit', wdAdd);
+el('wd-byhand').onclick = () => { wd.byHand = true; wdShowManual(); el('wd-product-btn').scrollIntoView({ block:'center' }); };
 el('wd-next').onclick = () => { wdResetForm(); wdMsg(''); el('wd-form').scrollIntoView({ block:'start' }); el('wd-ja').focus({ preventScroll:true }); };
 el('wd-batch').addEventListener('change', () => { wd.picked = true; wdEarlier(); });
 el('wd-scan').onclick = () => wdScan(wdCode, wdMsg, true);
