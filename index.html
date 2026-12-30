@@ -1546,7 +1546,7 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
     <div id="auth-login">
       <h2 data-i18n="auth_signin_h">Staff Sign In</h2>
       <p class="auth-sub" data-i18n="auth_signin_sub">Sign in with your hospital email to access storage.</p>
-      <div class="auth-field"><label for="lg-email" data-i18n="lbl_email_user">Email or username</label>
+      <div class="auth-field"><label for="lg-email" data-i18n="lbl_email_user">Email or full name</label>
         <input type="text" inputmode="email" autocapitalize="none" spellcheck="false" id="lg-email" autocomplete="username" placeholder="name@example.com" onkeydown="if(event.key==='Enter')el('lg-pw').focus()"></div>
       <div class="auth-field"><label for="lg-pw" data-i18n="lbl_password">Password</label>
         <div class="pw-wrap"><input type="password" id="lg-pw" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"><button type="button" class="pw-eye" aria-label="Show password" onclick="togglePwVisibility(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
@@ -1582,7 +1582,6 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
       <h2 data-wd="invH"></h2>
       <p class="auth-sub" data-wd="invSub"></p>
       <div class="auth-field"><label for="wk-name" data-wd="fullName"></label><input type="text" id="wk-name" autocomplete="name" maxlength="80"></div>
-      <div class="auth-field"><label for="wk-user" data-wd="username"></label><input type="text" id="wk-user" dir="ltr" autocapitalize="none" spellcheck="false" autocomplete="username" maxlength="30"></div>
       <div class="auth-field"><label for="wk-pw" data-wd="password"></label><input type="password" id="wk-pw" autocomplete="new-password"></div>
       <div class="auth-field"><label for="wk-pw2" data-wd="password2"></label><input type="password" id="wk-pw2" autocomplete="new-password"></div>
       <div class="auth-err" id="wk-err" role="alert"></div>
@@ -3781,7 +3780,7 @@ const T = {
   cs_auto_off_hint:['Auto Status was turned off so “Coming Soon” is not overwritten by stock levels. Turn it back on when the stock arrives.','تم إيقاف الحالة التلقائية حتى لا يتم استبدال «قريباً» حسب المخزون. أعد تشغيلها عند وصول المخزون.'],
   auth_signin_h:['Staff Sign In','تسجيل دخول الموظفين'],
   auth_signin_sub:['Sign in with your work email. NutriStore now requires an account for every part of the app.','سجّل الدخول ببريد العمل. يتطلب نيوتريستور الآن حساباً للوصول إلى جميع أقسام التطبيق.'],
-  lbl_email_user:['Email or username','البريد أو اسم المستخدم'], lbl_email:['Email','البريد الإلكتروني'], lbl_password:['Password','كلمة المرور'],
+  lbl_email_user:['Email or full name','البريد أو الاسم الكامل'], lbl_email:['Email','البريد الإلكتروني'], lbl_password:['Password','كلمة المرور'],
   login_btn:['Sign In','تسجيل الدخول'],
   auth_link_signup:['First time? Create account','أول مرة؟ أنشئ حساباً'],
   auth_link_pin:['Supervisor PIN','رمز المشرف PIN'], btn_cancel:['Cancel','إلغاء'], btn_confirm:['Confirm','تأكيد'],
@@ -14375,11 +14374,11 @@ const WD_T = {
   aim:['Point the camera at the barcode','وجّه الكاميرا على الباركود'], close:['Close','إغلاق'], nocam:['Could not open the camera. Choose the product or type the barcode.','ما قدرت أفتح الكاميرا. اختر المنتج أو اكتب الباركود.'],
   short:['Not enough in-date stock','الرصيد الصالح ما يكفي'], exp:['Expires','ينتهي'], lot:['Lot','اللوت'], offline:['Could not reach the server. Nothing was changed; try again.','ما قدرت أوصل للسيرفر. حاول مرة ثانية.'],
   invH:['Storage assistant account','حساب مساعد المخزن'], invSub:['A supervisor approves it before you can sign in.','المشرف يعتمد الحساب قبل ما تقدر تدخل.'],
-  fullName:['Full name','الاسم الكامل'], username:['Username (English letters or numbers)','اسم المستخدم (حروف إنجليزية أو أرقام)'], password:['Password (8 characters or more)','كلمة المرور (٨ خانات أو أكثر)'], password2:['Repeat password','أعد كلمة المرور'], create:['Create account','أنشئ الحساب'], back:['Back to sign in','رجوع لتسجيل الدخول'],
-  badUser:['Username: 3 to 30 English letters, numbers, dot, dash or underscore.','اسم المستخدم: من ٣ إلى ٣٠ حرف إنجليزي أو رقم.'], badPw:['Use at least 8 characters, the same in both boxes.','٨ خانات على الأقل ونفسها بالخانتين.'],
-  taken:['That username is taken. Choose another.','اسم المستخدم مأخوذ. اختر غيره.'], joinFail:['Could not create the account. The invitation may be used or expired; ask your supervisor for a new one.','ما قدرت أنشئ الحساب. يمكن الدعوة مستخدمة أو منتهية، اطلب دعوة جديدة.'],
+  fullName:['Full name','الاسم الكامل'], password:['Password (8 characters or more)','كلمة المرور (٨ خانات أو أكثر)'], password2:['Repeat password','أعد كلمة المرور'], create:['Create account','أنشئ الحساب'], back:['Back to sign in','رجوع لتسجيل الدخول'],
+  badPw:['Use at least 8 characters, the same in both boxes.','٨ خانات على الأقل ونفسها بالخانتين.'],
+  taken:['Someone already has this name. Add your family name.','فيه حساب بنفس الاسم. أضف اسم العائلة.'], joinFail:['Could not create the account. The invitation may be used or expired; ask your supervisor for a new one.','ما قدرت أنشئ الحساب. يمكن الدعوة مستخدمة أو منتهية، اطلب دعوة جديدة.'],
   joined:['Account created. Sign in after your supervisor approves it.','انعمل الحساب. ادخل بعد ما يعتمده المشرف.'],
-  w_pending:['Your account is waiting for supervisor approval.','حسابك ينتظر موافقة المشرف.'], w_disabled:['This account is disabled.','هذا الحساب موقوف.'], w_ended:['This account has reached its end date. Ask your supervisor.','انتهت مدة الحساب. راجع المشرف.'], w_none:['Wrong username or password.','اسم المستخدم أو كلمة المرور غلط.'],
+  w_pending:['Your account is waiting for supervisor approval.','حسابك ينتظر موافقة المشرف.'], w_disabled:['This account is disabled.','هذا الحساب موقوف.'], w_ended:['This account has reached its end date. Ask your supervisor.','انتهت مدة الحساب. راجع المشرف.'], w_none:['Wrong name or password.','الاسم أو كلمة المرور غلط.'],
   worker:['Assistant','مساعد'], send:['Send to storage','أرسل للمخزن'], sureSend:['Storage checks this list before anything is taken from stock.','المخزن يراجع اللستة قبل ما ينقص شي من المخزون.'], sent:['Sent to storage','انرسلت للمخزن'], mine:['My lists (last 3 days)','لستاتي (آخر ٣ أيام)'], mineNone:['Nothing sent yet.','ما أرسلت شي.'],
   s_pending:['Waiting','بالانتظار'], s_approved:['Dispensed','انصرفت'], s_rejected:['Rejected','انرفضت'],
   waiting:['Waiting for approval','تنتظر الاعتماد'], refresh:['Refresh','تحديث'], approve:['Approve','اعتمد'], reject:['Reject','ارفض'], pressAgain:['Press again to confirm','اضغط مرة ثانية للتأكيد'], rejected:['List rejected','انرفضت اللستة'],
@@ -14835,6 +14834,11 @@ const WK_DOMAIN = '@workers.nutristore.invalid';
 const wk = { invite:'', list:[], waiting:[], today:new Set() };
 const wkIs = () => !!(S.session && S.session.role === 'worker');
 
+const wkTidy = name => name.normalize('NFC').trim().replace(/\s+/g, ' ');
+async function wkId(name) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(wkTidy(name).toLowerCase()));
+  return 'n' + [...new Uint8Array(hash)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 29);
+}
 function wkStored() { try { return JSON.parse(localStorage.getItem('ns_session') || 'null'); } catch(e) { return null; } }
 function wkSession(d, username) {
   return { access_token:d.access_token, refresh_token:d.refresh_token, expires_at:Date.now() + (d.expires_in || 3600)*1000,
@@ -14880,9 +14884,10 @@ async function wkAuth(url, body) {
   catch(e) { throw new Error(wdt('offline')); }
   return { ok:res.ok, data:await res.json().catch(() => ({})) };
 }
-async function wkLogin(username, password) {
+async function wkLogin(typed, password) {
   setAuthBusy('login-btn', true);
   try {
+    const username = await wkId(typed);
     const r = await wkAuth(TOKEN_URL + '?grant_type=password', { email:username + WK_DOMAIN, password });
     if (!r.ok || !r.data.access_token) throw new Error(wdt('w_none'));
     S.session = wkSession(r.data, username);
@@ -14896,16 +14901,16 @@ async function wkLogin(username, password) {
   setAuthBusy('login-btn', false, t('login_btn'));
 }
 async function wkJoin() {
-  const name = el('wk-name').value.trim(), username = el('wk-user').value.trim().toLowerCase(), pw = el('wk-pw').value, err = el('wk-err');
-  if (!name) return err.textContent = wdt('fullName');
-  if (!/^[a-z0-9._-]{3,30}$/.test(username)) return err.textContent = wdt('badUser');
+  const name = wkTidy(el('wk-name').value), pw = el('wk-pw').value, err = el('wk-err');
+  if (name.length < 3 || name.includes('@')) return err.textContent = wdt('fullName');
+  const username = await wkId(name);
   if (pw.length < 8 || pw !== el('wk-pw2').value) return err.textContent = wdt('badPw');
   setAuthBusy('wk-join', true);
   try {
     const r = await wkAuth(SUPABASE_URL + '/auth/v1/signup', { email:username + WK_DOMAIN, password:pw, data:{ worker_invite:wk.invite, full_name:name } });
     if (!r.ok) throw new Error(wdt(/already/i.test(r.data.msg || r.data.error_description || r.data.error_code || '') ? 'taken' : 'joinFail'));
     el('wk-pw').value = el('wk-pw2').value = ''; wk.invite = '';
-    el('lg-email').value = username; showAuthView('login'); el('auth-err').textContent = wdt('joined');
+    el('lg-email').value = name; showAuthView('login'); el('auth-err').textContent = wdt('joined');
   } catch(e) { err.textContent = e.message; }
   setAuthBusy('wk-join', false, wdt('create'));
 }
@@ -14985,7 +14990,7 @@ function wkRender() {
       try { const r = await api({action:'resetStaffPassword', email:w.username + WK_DOMAIN}); wkMsg(`${wdt('temp')} ${r.tempPassword}`); }
       catch(e) { wkMsg(e.message, true); }
     }, true));
-    box.append(wdEl('b', w.name), wdEl('div', `${w.username} · ${wdt('st_' + w.status)}`, 'wd-empty'), label, acts);
+    box.append(wdEl('b', w.name), wdEl('div', wdt('st_' + w.status), 'wd-empty'), label, acts);
     return box;
   }) : [wdEl('p', wdt('noWorkers'), 'wd-empty')]));
 }
