@@ -1493,6 +1493,8 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 #pane-ward .wd-prod{flex-direction:column;align-items:flex-start;gap:6px;font-size:1.0625rem;line-height:1.3}
 .wd-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8125rem;font-weight:700;color:var(--text2)}
 #wd-form{scroll-margin-top:130px}
+#wd-last{margin-top:8px;padding:10px 12px;border:1.5px solid var(--border2);border-radius:var(--rs)}
+#wd-last p{margin:0 0 6px}
 #pane-ward .wd-ja{display:flex;align-items:stretch}
 #pane-ward .wd-ja span{display:flex;align-items:center;padding:0 14px;font-weight:800;border:1.5px solid var(--border2);border-inline-end:0;border-radius:var(--rs) 0 0 var(--rs);background:var(--surface)}
 #pane-ward .wd-ja input{border-radius:0 var(--rs) var(--rs) 0}
@@ -2683,7 +2685,8 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
         <div class="wd-field"><label for="wd-ja" data-wd="ja"></label>
           <div class="wd-ja" dir="ltr"><span>JA</span><input id="wd-ja" inputmode="numeric" autocomplete="off"></div>
           <div id="wd-ja-note" class="wd-note hidden" data-wd="jaOld"></div>
-          <button type="button" class="btn-quiet" id="wd-forget" data-wd="forget" style="margin-top:6px"></button></div>
+          <button type="button" class="btn-quiet" id="wd-forget" data-wd="forget" style="margin-top:6px"></button>
+          <div id="wd-last" class="hidden" role="status"></div></div>
         <div class="wd-field"><label for="wd-ward-btn" data-wd="ward"></label>
           <button type="button" class="wd-pickbtn" id="wd-ward-btn"></button><select id="wd-ward" class="hidden"></select></div>
         <div class="wd-grid wd-field">
@@ -14358,7 +14361,10 @@ document.addEventListener('click',e=>{
 const WD_WARDS = ['ICU C - E1','CCU B - B','ICU B - D1','Pediatric 1 - B2','Pediatric 2 - C2','Pediatric 3 - D2','Surgical Day Case 6 - D3','Medical 8 - A4','Medical 9 - B4','Surgical 10 - C4','Surgical 11 - D4','OBGYN 12 - E4','Cardiology 14 - B5','Surgical 15 - C5','Surgical 16 - D5','Medical 18 - A6','Medical 19 - B6','Orthopaedic 20 - C6','Orthopaedic 21 - D6','Medical 22 - E6','Medical 23 - A7','Medical 24 - B7','Surgical 26 - D7','Medical 27 - E7','Surgical 28 - T3','Surgical 29 - T3'];
 const WD_T = {
   tab:['Ward Orders','طلبيات الأجنحة'], newLine:['New line','سطر جديد'], ward:['Ward','الجناح'], room:['Room','الغرفة'], bed:['Bed','السرير'],
-  ja:['File no.','رقم الملف'], jaOld:['Filled from last time. Check it is the same patient.','معبّى من آخر مرة. تأكد إنه نفس المريض.'],
+  ja:['File no.','رقم الملف'], delRec:['Delete','حذف'], deleted:['Deleted by','حذفها'], returned:['Deleted. Stock returned.','انحذف ورجع المخزون.'],
+  delAsk:['Delete this and return it to stock?','تحذف هذا وترجعه للمخزون؟'], lastFor:['Last entry','آخر إدخال'], use:['Use','استخدم'],
+  checkIt:['Check the ward, room and bed. Tap Use on a product, change anything that is different, then Add line.','تأكد من الجناح والغرفة والسرير. اضغط استخدم على المنتج، وغيّر اللي يختلف، وبعدين أضف السطر.'],
+  noLast:['No entry for this number in the last 30 days.','ما فيه إدخال لهالرقم خلال آخر ٣٠ يوم.'], jaOld:['Filled from last time. Check it is the same patient.','معبّى من آخر مرة. تأكد إنه نفس المريض.'],
   tube:['Tube feeding','تيوب فيدنج'], oral:['Oral','أورال'], scan:['Scan','امسح'], code:['or type the barcode','أو اكتب الباركود'],
   product:['Product','المنتج'], pick:['Choose a product','اختر المنتج'], qty:['Quantity (units)','الكمية (حبة)'], add:['Add line','أضف السطر'],
   unknown:['This barcode is not registered. A supervisor can add it in Products Admin. For now, choose the product below.','هذا الباركود غير مسجل. المشرف يقدر يضيفه من إدارة المنتجات. الحين اختر المنتج من تحت.'],
@@ -14625,6 +14631,46 @@ function wdAutoJa() {
   }, 350);
 }
 
+// The file number drives the form: it brings up where the patient was last and
+// what they got that day. Nothing is added until the person checks and adds it.
+function wdClearLast() {
+  clearTimeout(wd.lastTimer); wd.lastSeq = (wd.lastSeq || 0) + 1; wd.lastJa = '';
+  el('wd-last').classList.add('hidden'); el('wd-last').replaceChildren();
+}
+async function wdLookupJa() {
+  const digits = el('wd-ja').value.replace(/\D/g, '');
+  if (!digits || wd.autoJa || digits === wd.lastJa) return;
+  wdClearLast(); wd.lastJa = digits;
+  const seq = wd.lastSeq, box = el('wd-last');
+  let e;
+  try { e = await wdRest('rpc/ward_last_entry', { p_ja:'JA' + digits }); }
+  catch (err) { wd.lastJa = ''; return; }
+  if (seq !== wd.lastSeq) return;
+  box.classList.remove('hidden');
+  if (!e || !e.ward) return box.replaceChildren(wdEl('p', wdt('noLast'), 'wd-note'));
+  const place = l => {
+    el('wd-ward').value = e.ward; wdShowWard(); el('wd-room').value = e.room; el('wd-bed').value = e.bed;
+    if (l) wd.route = l.route;
+    qsa('[data-route]').forEach(b => b.setAttribute('aria-pressed', b.dataset.route === wd.route));
+  };
+  place(e.lines[0]);
+  box.replaceChildren(
+    wdEl('p', `${wdt('lastFor')}: ${new Date(e.at).toLocaleString('en-GB')} · ${wdt('by')} ${e.by || ''}`),
+    wdEl('p', `${e.ward} · ${wdt('room')} ${e.room} · ${wdt('bed')} ${e.bed}`),
+    ...e.lines.map(l => {
+      const b = wdEl('button', wdt('use'), 'btn-quiet'); b.type = 'button';
+      b.disabled = !S.products.some(p => p.productUuid === l.product_id);
+      b.onclick = () => {
+        place(l);
+        el('wd-product').value = l.product_id; wd.unit = 'units'; wd.size = wdSizes(l.product_id)[0] || 0;
+        el('wd-qty').value = l.quantity; wdShowProduct();
+        el('wd-product-btn').scrollIntoView({ block:'center' });
+      };
+      return wdRow(`${l.product} × ${l.quantity}`, wdt(l.route), b);
+    }),
+    wdEl('p', wdt('checkIt'), 'wd-note'));
+}
+
 function wdAdd(e) {
   e.preventDefault();
   const l = { ward:el('wd-ward').value, room:el('wd-room').value.trim(), bed:wdBed(), route:wd.route,
@@ -14641,7 +14687,7 @@ function wdAdd(e) {
   wdStore('ns_ward_ja', map);
   ['wd-room','wd-bed','wd-ja','wd-code','wd-qty','wd-product'].forEach(id => el(id).value = '');
   wd.unit = 'units'; wd.size = 0; wdShowProduct();
-  wd.autoJa = false; el('wd-ja-note').classList.add('hidden'); wd.jaSeq = (wd.jaSeq || 0) + 1; clearTimeout(wd.jaTimer);
+  wdClearLast(); wd.autoJa = false; el('wd-ja-note').classList.add('hidden'); wd.jaSeq = (wd.jaSeq || 0) + 1; clearTimeout(wd.jaTimer);
   wdMsg(''); wdRender(); el('wd-room').focus({ preventScroll:true }); el('wd-form').scrollIntoView({ block:'start' });
 }
 
@@ -14689,7 +14735,7 @@ async function wdReview() {
   wdMsg('');
   const lines = wdDraft(); if (!lines.length) return;
   try {
-    const today = wkIs() ? await wdRest('rpc/assistant_today', {}) : (await wdRest('rpc/ward_history', {})).flatMap(d => d.lines);
+    const today = wkIs() ? await wdRest('rpc/assistant_today', {}) : (await wdRest('rpc/ward_history', {})).flatMap(d => d.lines).filter(l => !l.deleted_at);
     const seen = new Set(today.map(l => wdKey(l) + '|' + l.product_id));
     const twice = lines.filter(l => seen.has(wdKey(l) + '|' + l.product_id));
     el('wd-warn').textContent = twice.length ? `${wdt('again')} ${twice.map(l => `${l.ward} ${l.room}/${l.bed} ${wdName(l.product_id)}`).join(', ')}` : '';
@@ -14738,7 +14784,7 @@ async function wdLoadHistory() {
   wd.history = await wdRest('rpc/ward_report', { p_from:from, p_to:to, p_ward:el('wd-rward').value || null });
   wdRenderHistory();
 }
-function wdTable(d) {
+function wdTable(d, canDelete) {
   const jas = wdJaMap('ns_ward_print'), box = wdEl('div', null, 'wd-sheet');
   box.append(wdEl('p', `${new Date(d.dispensed_at || d.created_at).toLocaleString('en-GB')} · ${wdt('by')} ${d.by || ''}${d.status ? ' · ' + wdt('s_' + d.status) : ''}`));
   const tb = wdEl('table'), head = wdEl('tr');
@@ -14747,6 +14793,13 @@ function wdTable(d) {
   d.lines.forEach(l => {
     const tr = wdEl('tr'), ja = jas[d.id + '|' + wdKey(l)];
     [l.ward, l.room, l.bed, l.product, l.quantity, l.ja || (ja ? ja.ja : '')].forEach(v => tr.append(wdEl('td', String(v))));
+    if (l.deleted_at) {
+      tr.style.textDecoration = 'line-through';
+      tr.cells[3].append(wdEl('small', ` · ${wdt('deleted')} ${l.deleted_by || ''} ${new Date(l.deleted_at).toLocaleString('en-GB')}`));
+    } else if (canDelete) {
+      const x = wdEl('button', wdt('delRec'), 'btn-quiet'); x.type = 'button'; x.style.cssText = 'display:block;margin-top:4px';
+      x.onclick = () => wdDelete(l, x); tr.cells[3].append(x);
+    }
     tb.append(tr);
   });
   box.append(tb); return box;
@@ -14756,8 +14809,17 @@ function wdRenderHistory() {
   if (!wd.history.length) return box.replaceChildren(wdEl('p', wdt(wkIs() ? 'mineNone' : 'empty'), 'wd-empty'));
   box.replaceChildren(...wd.history.map(d => {
     const wrap = wdEl('div'), b = wdEl('button', wdt('print'), 'btn-quiet'); b.type = 'button';
-    b.onclick = () => wdPrint(d); wrap.append(wdTable(d)); if (!wkIs() || d.status === 'approved') wrap.append(b); return wrap;
+    b.onclick = () => wdPrint(d); wrap.append(wdTable(d, S.session?.role === 'supervisor')); if (!wkIs() || d.status === 'approved') wrap.append(b); return wrap;
   }));
+}
+async function wdDelete(l, btn) {
+  if (!confirm(`${wdt('delAsk')}\n${l.product} × ${l.quantity}\n${l.ward} ${l.room}/${l.bed}`)) return;
+  btn.disabled = true;
+  try {
+    await wdRest('rpc/delete_ward_line', { p_line_id:l.line_id });
+    toast(wdt('returned'), 'ok');
+    await wdLoadHistory(); await wdAfterStock();
+  } catch(e) { toast(e.message.replace('CANNOT_RETURN: ', ''), 'err'); btn.disabled = false; }
 }
 const wdToday = () => new Date().toLocaleDateString('en-CA', { timeZone:'Asia/Kuwait' });
 function wdPrint(d) { wdPrintNode(wdTable(d)); }
@@ -14765,7 +14827,7 @@ function wdPrintAll() {
   if (!wd.history.length) return toast(wdt('empty'), 'err');
   const box = wdEl('div'), sum = new Map();
   box.append(wdEl('h3', `NutriStore · ${wdt('report')} · ${el('wd-from').value} → ${el('wd-to').value} · ${el('wd-rward').value || wdt('allWards')}`));
-  [...wd.history].reverse().forEach(d => { box.append(wdTable(d)); d.lines.forEach(l => sum.set(l.product, (sum.get(l.product) || 0) + l.quantity)); });
+  [...wd.history].reverse().forEach(d => { box.append(wdTable(d)); d.lines.filter(l => !l.deleted_at).forEach(l => sum.set(l.product, (sum.get(l.product) || 0) + l.quantity)); });
   const tb = wdEl('table');
   [...sum].sort().forEach(([name, n]) => { const tr = wdEl('tr'); tr.append(wdEl('td', name), wdEl('td', String(n))); tb.append(tr); });
   box.append(wdEl('h4', wdt('totalsAll')), tb);
@@ -14827,7 +14889,9 @@ el('wd-sheet-close').onclick = wdCloseSheet;
 el('wd-sheet').onclick = e => { if (e.target === el('wd-sheet')) wdCloseSheet(); };
 el('wd-qty').addEventListener('input', wdShowQty);
 qsa('[data-unit]').forEach(b => b.onclick = () => { wd.unit = b.dataset.unit; wdShowQty(); });
-el('wd-ja').addEventListener('input', () => { el('wd-ja').value = el('wd-ja').value.replace(/\D/g, '').slice(0, 6); wd.autoJa = false; el('wd-ja-note').classList.add('hidden'); });
+el('wd-ja').addEventListener('input', () => { el('wd-ja').value = el('wd-ja').value.replace(/\D/g, '').slice(0, 6); wd.autoJa = false; el('wd-ja-note').classList.add('hidden');
+  wdClearLast(); if (el('wd-ja').value.length === 6) wd.lastTimer = setTimeout(wdLookupJa, 250); });
+el('wd-ja').addEventListener('change', wdLookupJa);
 qsa('[data-route]').forEach(b => b.onclick = () => { wd.route = b.dataset.route; wdRender(); });
 el('wd-go').onclick = wdReview;
 el('wd-ok').onclick = wdDispense;
@@ -14836,6 +14900,7 @@ el('wd-no').onclick = () => el('wd-review').classList.add('hidden');
 el('wd-print-all').onclick = wdPrintAll;
 el('wd-forget').onclick = () => {
   if (!confirm(wdt('forget') + '?')) return;
+  wdClearLast();
   const lines = wdDraft().map(l => ({ ...l, ja:'' }));
   ['ns_ward_ja','ns_ward_print'].forEach(k => localStorage.removeItem(k));
   wdStore('ns_ward_draft', lines); el('wd-ja').value = ''; wdRender(); toast(wdt('forgot'), 'ok');
