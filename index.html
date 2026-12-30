@@ -1509,7 +1509,7 @@ html,body{overscroll-behavior-y:contain}
 .wd-group{font-size:.75rem;font-weight:800;color:var(--text2);text-transform:uppercase;margin:12px 0 6px}
 .wd-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .wd-tile{min-height:66px;padding:8px 4px;border-radius:var(--rs);border:1.5px solid var(--border2);background:var(--surface2);color:var(--text)}
-.wd-tile b{display:block;font-size:1.25rem}
+.wd-tile b{display:block;font-size:1rem;line-height:1.25}
 .wd-tile small{display:block;font-size:.6875rem;color:var(--text2);line-height:1.2}
 .wd-tile[aria-pressed=true]{border-color:var(--accent);background:var(--blue-bg)}
 .wd-item{width:100%;display:flex;flex-direction:column;gap:6px;text-align:start;padding:12px 4px;background:none;border:0;border-bottom:1px solid var(--border);color:var(--text);font-weight:700}
@@ -14666,7 +14666,7 @@ const wdCloseSheet = () => el('wd-sheet').classList.add('hidden');
 const wdWardParts = w => { const [name, code] = w.split(' - '); return { name, code }; };
 function wdShowWard() {
   const w = el('wd-ward').value;
-  el('wd-ward-btn').replaceChildren(wdEl('span', w ? `${wdWardParts(w).code} · ${wdWardParts(w).name}` : wdt('chooseWard')), wdEl('span', '▾'));
+  el('wd-ward-btn').replaceChildren(wdEl('span', w ? `${wdWardParts(w).name} · ${wdWardParts(w).code}` : wdt('chooseWard')), wdEl('span', '▾'));
 }
 function wdPickWard() {
   const groups = [['g_icu',/^(ICU|CCU)/],['g_ped',/^(Pediatric|Surgical Day)/],['g_med',/^Medical/],['g_sur',/^Surgical \d/],['g_ort',/^Ortho/],['g_oth',/^(OBGYN|Cardio)/]];
@@ -14676,7 +14676,7 @@ function wdPickWard() {
     WD_WARDS.filter(w => re.test(w)).forEach(w => {
       const { name, code } = wdWardParts(w), b = wdEl('button', null, 'wd-tile'); b.type = 'button';
       b.setAttribute('aria-pressed', el('wd-ward').value === w);
-      b.append(wdEl('b', code), wdEl('small', name));
+      b.append(wdEl('b', name), wdEl('small', code));
       b.onclick = () => { el('wd-ward').value = w; wdStore('ns_ward_last', w); wdShowWard(); wdCloseSheet(); wdAutoJa(); };
       tiles.append(b);
     });
