@@ -2699,6 +2699,7 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
         <div class="wd-msg" id="wd-msg" role="status"></div>
         <div class="wd-field"><label for="wd-product-btn" data-wd="product"></label>
           <button type="button" class="wd-pickbtn wd-prod" id="wd-product-btn"></button><select id="wd-product" class="hidden"></select></div>
+        <div class="wd-field hidden" id="wd-batch-wrap"><label for="wd-batch" data-wd="batch"></label><select id="wd-batch"></select></div>
         <div class="wd-field"><label for="wd-qty" data-wd="qty"></label>
           <div class="wd-seg" style="margin-bottom:8px"><button type="button" data-unit="units" data-wd="units"></button><button type="button" data-unit="crt" data-wd="crt"></button></div>
           <div class="wd-seg hidden" id="wd-sizes" style="margin-bottom:8px"></div>
@@ -14363,7 +14364,9 @@ document.addEventListener('click',e=>{
 const WD_WARDS = ['ICU C - E1','CCU B - B','ICU B - D1','Pediatric 1 - B2','Pediatric 2 - C2','Pediatric 3 - D2','Surgical Day Case 6 - D3','Medical 8 - A4','Medical 9 - B4','Surgical 10 - C4','Surgical 11 - D4','OBGYN 12 - E4','Cardiology 14 - B5','Surgical 15 - C5','Surgical 16 - D5','Medical 18 - A6','Medical 19 - B6','Orthopaedic 20 - C6','Orthopaedic 21 - D6','Medical 22 - E6','Medical 23 - A7','Medical 24 - B7','Surgical 26 - D7','Medical 27 - E7','Surgical 28 - T3','Surgical 29 - T3'];
 const WD_T = {
   tab:['Ward Orders','طلبيات الأجنحة'], newLine:['New line','سطر جديد'], ward:['Ward','الجناح'], room:['Room','الغرفة'], bed:['Bed','السرير'],
-  ja:['File no.','رقم الملف'], usage:['Usage summary','ملخص الاستهلاك'], excel:['Download for Excel','تنزيل للإكسل'], byWard:['By ward','حسب الجناح'],
+  ja:['File no.','رقم الملف'], batch:['Expiry date of the batch','تاريخ انتهاء الوجبة'], chooseDate:['Choose the date','اختر التاريخ'], noDates:['No batch in date','ما فيه وجبة صالحة'],
+  needJa:['Enter the file number (6 digits).','اكتب رقم الملف (٦ أرقام).'], needDate:['Choose the expiry date of the batch.','اختر تاريخ انتهاء الوجبة.'], onlyDate:['Units left with this date:','الباقي بهذا التاريخ:'],
+  redo:['Remove the lines without a date or file number and add them again.','امسح الأسطر اللي ما فيها تاريخ أو رقم ملف وضيفها من جديد.'], noneAdded:['Nothing added: already on the list, or not enough stock in one batch.','ما انضاف شي: موجود بالستة، أو ما فيه كمية كافية بوجبة وحدة.'], usage:['Usage summary','ملخص الاستهلاك'], excel:['Download for Excel','تنزيل للإكسل'], byWard:['By ward','حسب الجناح'],
   date:['Date','التاريخ'], time:['Time','الوقت'], route:['Tube / oral','تيوب / أورال'], addAll:['Add all to the list','أضف الكل للستة'], added:['lines added. Check them below.','سطر انضاف. راجعها تحت.'], skipped:['skipped','ما انضاف'],
   idle:['Signed out after 15 minutes without use. Sign in again.','انسجل خروجك بعد ١٥ دقيقة بدون استخدام. سجل دخول مرة ثانية.'], delRec:['Delete','حذف'], wasDeleted:['Deleted','انحذف'], deleted:['Deleted by','حذفها'], returned:['Deleted. Stock returned.','انحذف ورجع المخزون.'],
   delAsk:['Delete this and return it to stock?','تحذف هذا وترجعه للمخزون؟'], lastFor:['Last entry','آخر إدخال'], use:['Use','استخدم'],
@@ -14487,6 +14490,7 @@ async function wdCode(text) {
   if (!wd.barcodes[code]) { try { await wdLoadBarcodes(); } catch(e) {} }   // maybe added just now
   const hit = wd.barcodes[code], known = hit && wdProduct(hit.product_id);
   wdBeep();
+  wd.scanExp = d || ''; wd.batchFor = '';
   if (known) {
     el('wd-product').value = hit.product_id;
     wd.unit = hit.units > 1 ? 'crt' : 'units'; wd.size = hit.units; el('wd-qty').value = 1; wdShowProduct();
@@ -14560,7 +14564,28 @@ function wdProductParts(p) {
 function wdShowProduct() {
   const p = wdProduct(el('wd-product').value);
   el('wd-product-btn').replaceChildren(...(p ? wdProductParts(p) : [wdEl('span', wdt('pick'))]));
-  wdShowQty();
+  wdShowQty(); wdShowBatches(p ? p.productUuid : '');
+}
+
+// The person chooses which batch leaves the shelf, by its expiry date.
+const wdDate = d => d ? d.split('-').reverse().join('/') : '';
+function wdBatchOptions() {
+  const sel = el('wd-batch'), list = wd.batches || [], was = sel.value;
+  sel.replaceChildren(new Option(list.length ? wdt('chooseDate') : wdt('noDates'), ''),
+    ...list.map(b => new Option(`${wdDate(b.expiry)} · ${b.units} ${wdt('units')}`, b.id)));
+  // Filled only when there is nothing to choose, or the scanned label says which.
+  const scan = wd.scanExp, match = scan ? list.filter(b => b.expiry.startsWith(`20${scan.slice(0,2)}-${scan.slice(2,4)}-`) && (scan.slice(4,6) === '00' || b.expiry.endsWith('-' + scan.slice(4,6)))) : [];
+  sel.value = list.some(b => b.id === was) ? was : list.length === 1 ? list[0].id : match.length === 1 ? match[0].id : '';
+}
+async function wdShowBatches(pid, again) {
+  el('wd-batch-wrap').classList.toggle('hidden', !pid);
+  if (!pid) { wd.batchFor = ''; wd.batches = []; el('wd-batch').replaceChildren(); return; }
+  if (wd.batchFor === pid && !again) return wdBatchOptions();
+  wd.batchFor = pid; wd.batches = []; wdBatchOptions();
+  try {
+    const list = await wdRest('rpc/ward_batches', { p_product_id:pid });
+    if (wd.batchFor === pid) { wd.batches = list; wdBatchOptions(); }
+  } catch(e) { if (wd.batchFor === pid) { wd.batchFor = ''; wdMsg(e.message, true); } }
 }
 function wdUnits() { return Number(el('wd-qty').value) * (wd.unit === 'crt' ? wd.size : 1); }
 function wdShowQty() {
@@ -14608,7 +14633,7 @@ function wdPickProduct() {
     const found = S.products.filter(p => p.name.toLowerCase().includes(q));
     el('wd-sheet-list').replaceChildren(...(found.length ? found.map(p => {
       const b = wdEl('button', null, 'wd-item'); b.type = 'button'; b.append(...wdProductParts(p));
-      b.onclick = () => { el('wd-product').value = p.productUuid; wd.size = wdSizes(p.productUuid)[0] || 0; wdShowProduct(); wdCloseSheet(); };
+      b.onclick = () => { wd.scanExp = ''; el('wd-product').value = p.productUuid; wd.size = wdSizes(p.productUuid)[0] || 0; wdShowProduct(); wdCloseSheet(); };
       return b;
     }) : [wdEl('p', wdt('noMatch'), 'wd-empty')]));
   });
@@ -14669,7 +14694,7 @@ async function wdLookupJa() {
       const b = wdEl('button', wdt('use'), 'btn-quiet'); b.type = 'button';
       b.disabled = !S.products.some(p => p.productUuid === l.product_id);
       b.onclick = () => {
-        setRoute(l);
+        setRoute(l); wd.scanExp = '';
         el('wd-product').value = l.product_id; wd.unit = 'units'; wd.size = wdSizes(l.product_id)[0] || 0;
         el('wd-qty').value = l.quantity; wdShowProduct();
         el('wd-product-btn').scrollIntoView({ block:'center' });
@@ -14680,32 +14705,45 @@ async function wdLookupJa() {
 }
 function wdAddAllButton(e) {
   const b = wdEl('button', wdt('addAll'), 'btn-submit'); b.type = 'button';
-  b.onclick = () => {
+  b.onclick = async () => {
     const at = { ward:el('wd-ward').value, room:el('wd-room').value.trim(), bed:wdBed() };
+    const digits = el('wd-ja').value.replace(/\D/g, '');
+    if (digits.length !== 6) return wdMsg(wdt('needJa'), true);
     if (!at.ward || !at.room) return wdMsg(wdt('need'), true);
-    const ja = 'JA' + el('wd-ja').value.replace(/\D/g, ''), lines = wdDraft(), add = new Map();
+    const ja = 'JA' + digits, want = new Map();
     let skipped = 0;
     e.lines.forEach(l => {
       // Two doses of one product that day become one line.
       if (!S.products.some(p => p.productUuid === l.product_id)) return skipped++;
-      if (lines.some(x => wdKey(x) === wdKey(at) && x.product_id === l.product_id)) return skipped++;
-      const had = add.get(l.product_id);
+      const had = want.get(l.product_id);
       if (had) had.quantity = Math.min(1000, had.quantity + l.quantity);
-      else add.set(l.product_id, { ...at, route:l.route, product_id:l.product_id, quantity:l.quantity, ja });
+      else want.set(l.product_id, { ...at, route:l.route, product_id:l.product_id, quantity:l.quantity, ja });
     });
-    if (!add.size) return wdMsg(wdt('dup'), true);
-    wdStore('ns_ward_draft', [...lines, ...add.values()]);
+    b.disabled = true;
+    const lines = wdDraft(), add = [];
+    try {
+      for (const l of want.values()) {
+        if (lines.some(x => wdKey(x) === wdKey(at) && x.product_id === l.product_id)) { skipped++; continue; }
+        const free = batch => batch.units - lines.filter(x => x.batch_id === batch.id).reduce((n, x) => n + x.quantity, 0);
+        const batch = (await wdRest('rpc/ward_batches', { p_product_id:l.product_id })).find(x => free(x) >= l.quantity);
+        if (!batch) { skipped++; continue; }
+        add.push({ ...l, batch_id:batch.id, expiry:batch.expiry });
+      }
+    } catch(err) { b.disabled = false; return wdMsg(err.message, true); }
+    b.disabled = false;
+    if (!add.length) return wdMsg(wdt('noneAdded'), true);
+    wdStore('ns_ward_draft', [...lines, ...add]);
     const map = wdJaMap('ns_ward_ja'); map[wdKey(at)] = { ja, at:Date.now() }; wdStore('ns_ward_ja', map);
     el('wd-review').classList.add('hidden');
     wdResetForm(); wdRender();
-    wdMsg(`${add.size} ${wdt('added')}${skipped ? ` · ${skipped} ${wdt('skipped')}` : ''}`);
+    wdMsg(`${add.length} ${wdt('added')}${skipped ? ` · ${skipped} ${wdt('skipped')}` : ''}`);
     el('wd-lines').scrollIntoView({ block:'center' });
   };
   return b;
 }
 function wdResetForm() {
   ['wd-room','wd-bed','wd-ja','wd-code','wd-qty','wd-product'].forEach(id => el(id).value = '');
-  wd.unit = 'units'; wd.size = 0; wdShowProduct(); wd.placed = '';
+  wd.unit = 'units'; wd.size = 0; wd.scanExp = ''; wd.batchFor = ''; wdShowProduct(); wd.placed = '';
   wdClearLast(); wd.autoJa = false; el('wd-ja-note').classList.add('hidden'); wd.jaSeq = (wd.jaSeq || 0) + 1; clearTimeout(wd.jaTimer);
 }
 
@@ -14713,15 +14751,20 @@ function wdAdd(e) {
   e.preventDefault();
   const l = { ward:el('wd-ward').value, room:el('wd-room').value.trim(), bed:wdBed(), route:wd.route,
     product_id:el('wd-product').value, quantity:wdUnits(), ja:el('wd-ja').value.replace(/\D/g, '') };
-  if (l.ja) l.ja = 'JA' + l.ja;
+  if (l.ja.length !== 6) { wdMsg(wdt('needJa'), true); return el('wd-ja').focus(); }
+  l.ja = 'JA' + l.ja;
   if (wd.unit === 'crt') { l.crt = Number(el('wd-qty').value); l.pack = wd.size; }
   if (!l.ward) return wdMsg(wdt('need'), true);
   if (!l.room || !l.product_id || !Number.isInteger(l.quantity) || l.quantity < 1 || l.quantity > 1000) return wdMsg(wdt('need'), true);
-  const lines = wdDraft();
-  if (lines.some(x => wdKey(x) === wdKey(l) && x.product_id === l.product_id)) return wdMsg(wdt('dup'), true);
+  const lines = wdDraft(), batch = (wd.batches || []).find(b => b.id === el('wd-batch').value);
+  if (!batch) return wdMsg(wdt('needDate'), true);
+  l.batch_id = batch.id; l.expiry = batch.expiry;
+  if (lines.some(x => wdKey(x) === wdKey(l) && x.product_id === l.product_id && x.batch_id === l.batch_id)) return wdMsg(wdt('dup'), true);
+  const taken = lines.filter(x => x.batch_id === l.batch_id).reduce((n, x) => n + x.quantity, 0);
+  if (taken + l.quantity > batch.units) return wdMsg(`${wdt('onlyDate')} ${batch.units - taken}`, true);
   lines.push(l); wdStore('ns_ward_draft', lines);
   const map = wdJaMap('ns_ward_ja');
-  if (l.ja) map[wdKey(l)] = { ja:l.ja, at:Date.now() }; else delete map[wdKey(l)];
+  map[wdKey(l)] = { ja:l.ja, at:Date.now() };
   wdStore('ns_ward_ja', map);
   el('wd-review').classList.add('hidden');
   wdResetForm();
@@ -14758,7 +14801,7 @@ function wdRender() {
   const rows = lines.map((l, i) => {
     const b = wdEl('button', wdt('del'), 'btn-quiet'); b.type = 'button';
     b.onclick = () => { const now = wdDraft(); now.splice(i, 1); wdStore('ns_ward_draft', now); el('wd-review').classList.add('hidden'); wdRender(); };
-    return { l, node: wdRow(`${wdName(l.product_id)} × ${l.crt ? `${l.crt} CRT (${l.quantity} ${wdt('units')})` : l.quantity}`, `${l.ward} · ${wdt('room')} ${l.room} · ${wdt('bed')} ${l.bed} · ${wdt(l.route)}${l.ja ? ' · ' + l.ja : ''}`, b) };
+    return { l, node: wdRow(`${wdName(l.product_id)} × ${l.crt ? `${l.crt} CRT (${l.quantity} ${wdt('units')})` : l.quantity}`, `${l.ward} · ${wdt('room')} ${l.room} · ${wdt('bed')} ${l.bed} · ${wdt(l.route)}${l.ja ? ' · ' + l.ja : ''}${l.expiry ? ` · ${wdt('exp')} ${wdDate(l.expiry)}` : ''}`, b) };
   });
   el('wd-count').textContent = lines.length;
   el('wd-lines').replaceChildren(...(rows.length ? rows.reverse().map(r => r.node) : [wdEl('p', wdt('none'), 'wd-empty')]));
@@ -14771,6 +14814,8 @@ function wdRender() {
 async function wdReview() {
   wdMsg('');
   const lines = wdDraft(); if (!lines.length) return;
+  // Lines saved before the date and file number were required.
+  if (lines.some(l => !l.batch_id || !/^JA\d{6}$/.test(l.ja))) return wdMsg(wdt('redo'), true);
   try {
     const today = wkIs() ? await wdRest('rpc/assistant_today', {}) : (await wdRest('rpc/ward_history', {})).flatMap(d => d.lines).filter(l => !l.deleted_at);
     const seen = new Set(today.map(l => wdKey(l) + '|' + l.product_id));
@@ -14786,7 +14831,7 @@ async function wdDispense() {
   const lines = wdDraft(); if (!lines.length || wd.busy) return;
   wd.busy = true; el('wd-ok').disabled = true;
   // Built field by field, so only these leave the phone.
-  const sent = lines.map(l => ({ ward:l.ward, room:l.room, bed:l.bed, route:l.route, product_id:l.product_id, quantity:l.quantity, ja:l.ja || '' }));
+  const sent = lines.map(l => ({ ward:l.ward, room:l.room, bed:l.bed, route:l.route, product_id:l.product_id, quantity:l.quantity, ja:l.ja || '', batch_id:l.batch_id }));
   // The same list keeps the same id, so a retry after a lost reply is not counted twice.
   const sig = JSON.stringify(sent);
   let req = wdLoad('ns_ward_req', null);
@@ -14806,7 +14851,7 @@ async function wdDispense() {
   } catch(e) {
     const m = /INSUFFICIENT_STOCK: (.*)/.exec(e.message);
     wdMsg(m ? `${wdt('short')}: ${m[1]}` : `${e.message} ${wdt('retry')}`, true);
-  } finally { wd.busy = false; el('wd-ok').disabled = false; wdRender(); }
+  } finally { wd.busy = false; el('wd-ok').disabled = false; wd.batchFor = ''; wdRender(); }
 }
 
 async function wdAfterStock() {
@@ -14831,6 +14876,7 @@ function wdTable(d, canDelete) {
   d.lines.forEach(l => {
     const tr = wdEl('tr'), ja = jas[d.id + '|' + wdKey(l)];
     [l.ward, l.room, l.bed, l.product, l.quantity, l.ja || (ja ? ja.ja : '')].forEach(v => tr.append(wdEl('td', String(v))));
+    if (l.expiry) tr.cells[3].append(wdEl('small', ` · ${wdt('exp')} ${wdDate(l.expiry)}`));
     if (l.deleted_at) {
       tr.style.textDecoration = 'line-through';
       tr.cells[3].append(wdEl('small', ` · ${l.deleted_by ? `${wdt('deleted')} ${l.deleted_by}` : wdt('wasDeleted')} ${new Date(l.deleted_at).toLocaleString('en-GB')}`));
@@ -14898,11 +14944,11 @@ function wdCsv() {
   if (!wd.history.length) return toast(wdt('empty'), 'err');
   // A leading = + - @ would run as a formula in Excel.
   const cell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
-  const rows = [['date','time','by','ward','room','bed','route','product','qty','ja','deleted'].map(k => wdt(k))];
+  const rows = [['date','time','by','ward','room','bed','route','product','exp','qty','ja','deleted'].map(k => wdt(k))];
   [...wd.history].reverse().forEach(d => {
     const at = new Date(d.dispensed_at);
     d.lines.forEach(l => rows.push([at.toLocaleDateString('en-CA', { timeZone:'Asia/Kuwait' }),
-      at.toLocaleTimeString('en-GB', { timeZone:'Asia/Kuwait' }), d.by, l.ward, l.room, l.bed, wdt(l.route), l.product, l.quantity, l.ja,
+      at.toLocaleTimeString('en-GB', { timeZone:'Asia/Kuwait' }), d.by, l.ward, l.room, l.bed, wdt(l.route), l.product, l.expiry, l.quantity, l.ja,
       l.deleted_at ? `${wdt('deleted')} ${l.deleted_by || ''}` : '']));
   });
   const a = wdEl('a');   // the BOM makes Excel read Arabic correctly
