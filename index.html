@@ -14375,7 +14375,7 @@ document.addEventListener('click',e=>{
 const WD_WARDS = ['ICU C - E1','CCU B - B','ICU B - D1','Pediatric 1 - B2','Pediatric 2 - C2','Pediatric 3 - D2','Surgical Day Case 6 - D3','Medical 8 - A4','Medical 9 - B4','Surgical 10 - C4','Surgical 11 - D4','OBGYN 12 - E4','Cardiology 14 - B5','Surgical 15 - C5','Surgical 16 - D5','Medical 18 - A6','Medical 19 - B6','Orthopaedic 20 - C6','Orthopaedic 21 - D6','Medical 22 - E6','Medical 23 - A7','Medical 24 - B7','Surgical 26 - D7','Medical 27 - E7','Surgical 28 - T3','Surgical 29 - T3'];
 const WD_T = {
   tab:['Ward Orders','طلبيات الأجنحة'], newLine:['New line','سطر جديد'], ward:['Ward','الجناح'], room:['Room','الغرفة'], bed:['Bed','السرير'],
-  ja:['File no.','رقم الملف'], pullMore:['↓ Pull further to reload','↓ اسحب أكثر للتحديث'], letGo:['↻ Let go to reload','↻ اترك للتحديث'],
+  ja:['File no.','رقم الملف'], moreQty:['Scan the next product. For more of this one, change the number in the list.','امسح المنتج اللي بعده. إذا تبي أكثر من هذا، غيّر العدد في القائمة.'], pullMore:['↓ Pull further to reload','↓ اسحب أكثر للتحديث'], letGo:['↻ Let go to reload','↻ اترك للتحديث'],
   loseTyped:['Reload now? What you typed but did not add will be lost.','تحديث الحين؟ اللي كتبته وما انضاف بيضيع.'], scanned:['Scanned products','المنتجات الممسوحة'], scanDone:['Done scanning','خلصت المسح'],
   notAdded:['Scanned products are not on the list yet. Tap Add line, or delete them.','المنتجات الممسوحة ما انضافت. اضغط أضف السطر، أو امسحها.'], nextPatient:['Next patient','المريض التالي'], another:['Added. Choose another product for this patient, or tap Next patient.','انضاف. اختر منتج ثاني لنفس المريض، أو اضغط المريض التالي.'], earlier:['An earlier date is still in stock:','فيه تاريخ أقرب بالمخزن:'], delWhy:['Why delete it?','ليش تحذفه؟'], reason:['Reason','السبب'],
   r_patient:['Wrong patient','مريض غلط'], r_product:['Wrong product','منتج غلط'], r_quantity:['Wrong quantity','كمية غلط'], r_unused:['Not used','ما انستخدم'], batch:['Expiry date of the batch','تاريخ انتهاء الوجبة'], chooseDate:['Choose the date','اختر التاريخ'], noDates:['No batch in date','ما فيه وجبة صالحة'],
@@ -14503,8 +14503,8 @@ async function wdCode(text) {
   el('wd-code').value = '';
   if (!wd.barcodes[code]) { try { await wdLoadBarcodes(); } catch(e) {} }   // maybe added just now
   const hit = wd.barcodes[code], known = hit && wdProduct(hit.product_id);
+  if (!known) { const no = `${wdt('unknown')} (${code})`; el('wd-cam-note').textContent = no; return wdMsg(no, true); }
   wdBeep();
-  if (!known) { el('wd-cam-note').textContent = wdt('unknown'); return wdMsg(wdt('unknown'), true); }
   const unit = hit.units > 1 ? 'crt' : 'units';
   let item = wd.basket.find(x => x.product_id === hit.product_id && x.unit === unit && x.size === hit.units);
   if (item) { item.count++; if (!item.picked && item.batches) item.batch_id = wdDefaultBatch(item.batches, item.scan, wdNeed(item)); }
@@ -14513,7 +14513,7 @@ async function wdCode(text) {
     wd.basket.push(item); wdItemBatches(item);
   }
   const said = `✓ ${known.name} · ${wdKind(hit.units)} × ${item.count}`;
-  el('wd-cam-note').textContent = said; wdMsg(said); wdRenderBasket();
+  el('wd-cam-note').textContent = `${said}. ${wdt('moreQty')}`; wdMsg(said); wdRenderBasket();
 }
 const wdScanMatch = (list, scan) => scan ? list.filter(b => b.expiry.startsWith(`20${scan.slice(0,2)}-${scan.slice(2,4)}-`) && (scan.slice(4,6) === '00' || b.expiry.endsWith('-' + scan.slice(4,6)))) : [];
 const wdNeed = item => (item.count * (item.unit === 'crt' ? item.size : 1)) || 1;
@@ -15073,7 +15073,8 @@ function wdStopCam() {
 }
 async function wdScan(done, fail, many) {
   try { wdAudio(); } catch(e) {}
-  const seen = {};   // a code counts again only after it has been out of view
+  const seen = new Set();   // each product counts once until the camera is closed
+  let knownAt = 0;
   el('wd-cam-note').textContent = '';
   el('wd-cam-close').dataset.wd = many ? 'scanDone' : 'close'; el('wd-cam-close').textContent = wdt(el('wd-cam-close').dataset.wd);
   el('wd-cam').classList.remove('hidden');
@@ -15094,11 +15095,15 @@ async function wdScan(done, fail, many) {
         const res = await ZXingWASM.readBarcodes(ctx.getImageData(0, 0, c.width, c.height), { tryHarder:true, maxNumberOfSymbols:4 });
         if (wd.stream !== s) return;
         if (many) {
-          const now = Date.now();
-          for (const r of res.filter(r => wd.barcodes[wdNorm(wdGs1(r.text)['01'] || r.text)] || wdGs1(r.text)['01'] || /^\d{8,14}$/.test(r.text))) {
-            const fresh = !seen[r.text] || now - seen[r.text] > 2000;
-            seen[r.text] = now;
-            if (fresh) done(r.text);
+          // A package carries several codes. A registered one wins, and the others
+          // are only reported once no registered code has been in view for a while.
+          const read = res.map(r => ({ text:r.text, hit:wd.barcodes[wdNorm(wdGs1(r.text)['01'] || r.text)] }));
+          const known = read.filter(r => r.hit);
+          if (known.length) knownAt = Date.now();
+          const other = Date.now() - knownAt > 4000 ? read.filter(r => wdGs1(r.text)['01'] || /^\d{8,14}$/.test(r.text)) : [];
+          for (const r of known.length ? known : other) {
+            const key = r.hit ? `${r.hit.product_id}|${r.hit.units}` : r.text;
+            if (!seen.has(key)) { seen.add(key); done(r.text); }
           }
           await new Promise(r => setTimeout(r, 150)); continue;
         }
