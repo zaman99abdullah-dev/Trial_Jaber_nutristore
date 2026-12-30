@@ -14507,7 +14507,7 @@ async function wdCode(text) {
   if (!known) { el('wd-cam-note').textContent = wdt('unknown'); return wdMsg(wdt('unknown'), true); }
   const unit = hit.units > 1 ? 'crt' : 'units';
   let item = wd.basket.find(x => x.product_id === hit.product_id && x.unit === unit && x.size === hit.units);
-  if (item) item.count++;
+  if (item) { item.count++; if (!item.picked && item.batches) item.batch_id = wdDefaultBatch(item.batches, item.scan, wdNeed(item)); }
   else {
     item = { product_id:hit.product_id, unit, size:hit.units, count:1, batch_id:'', batches:null, scan:d || '' };
     wd.basket.push(item); wdItemBatches(item);
@@ -14516,11 +14516,11 @@ async function wdCode(text) {
   el('wd-cam-note').textContent = said; wdMsg(said); wdRenderBasket();
 }
 const wdScanMatch = (list, scan) => scan ? list.filter(b => b.expiry.startsWith(`20${scan.slice(0,2)}-${scan.slice(2,4)}-`) && (scan.slice(4,6) === '00' || b.expiry.endsWith('-' + scan.slice(4,6)))) : [];
+const wdNeed = item => (item.count * (item.unit === 'crt' ? item.size : 1)) || 1;
 async function wdItemBatches(item) {
   try {
     const list = await wdRest('rpc/ward_batches', { p_product_id:item.product_id });
-    const match = wdScanMatch(list, item.scan);
-    item.batches = list; item.batch_id = list.length === 1 ? list[0].id : match.length === 1 ? match[0].id : '';
+    item.batches = list; item.batch_id = wdDefaultBatch(list, item.scan, wdNeed(item));
   } catch(e) { item.batches = []; wdMsg(e.message, true); }
   wdRenderBasket();
 }
@@ -14535,13 +14535,16 @@ function wdRenderBasket() {
     del.onclick = () => { wd.basket = wd.basket.filter(x => x !== item); wdRenderBasket(); };
     head.append(wdEl('b', `${wdName(item.product_id)} · ${wdKind(item.size)}`), del);
     const qty = wdEl('input'); qty.type = 'number'; qty.min = 1; qty.inputMode = 'numeric'; qty.value = item.count;
-    qty.setAttribute('aria-label', wdt('qty')); qty.oninput = () => { item.count = Number(qty.value); };
+    qty.setAttribute('aria-label', wdt('qty')); qty.oninput = () => {
+      item.count = Number(qty.value);
+      if (!item.picked && item.batches) sel.value = item.batch_id = wdDefaultBatch(item.batches, item.scan, wdNeed(item));
+    };
     const list = item.batches || [], sel = wdEl('select');
     sel.setAttribute('aria-label', wdt('batch'));
     sel.add(new Option(item.batches === null ? '…' : list.length ? wdt('chooseDate') : wdt('noDates'), ''));
     list.forEach(b => sel.add(new Option(`${wdDate(b.expiry)} · ${b.units} ${wdt('units')}`, b.id)));
     sel.value = item.batch_id;
-    sel.onchange = () => { item.batch_id = sel.value; wdRenderBasket(); };
+    sel.onchange = () => { item.batch_id = sel.value; item.picked = true; wdRenderBasket(); };
     row.append(qty, sel); card.append(head, row);
     const chosen = list.find(b => b.id === item.batch_id);
     const older = chosen && list.find(b => b.expiry < chosen.expiry && b.units > lines.filter(x => x.batch_id === b.id).reduce((n, x) => n + x.quantity, 0));
@@ -14625,10 +14628,18 @@ function wdBatchOptions() {
   const sel = el('wd-batch'), list = wd.batches || [], was = sel.value;
   sel.replaceChildren(new Option(list.length ? wdt('chooseDate') : wdt('noDates'), ''),
     ...list.map(b => new Option(`${wdDate(b.expiry)} · ${b.units} ${wdt('units')}`, b.id)));
-  // Filled only when there is nothing to choose, or the scanned label says which.
-  const scan = wd.scanExp, match = scan ? list.filter(b => b.expiry.startsWith(`20${scan.slice(0,2)}-${scan.slice(2,4)}-`) && (scan.slice(4,6) === '00' || b.expiry.endsWith('-' + scan.slice(4,6)))) : [];
-  sel.value = list.some(b => b.id === was) ? was : list.length === 1 ? list[0].id : match.length === 1 ? match[0].id : '';
+  sel.value = wd.picked && list.some(b => b.id === was) ? was : wdDefaultBatch(list, wd.scanExp, wdUnits() || 1);
   wdEarlier();
+}
+// The soonest to expire that still has stock. Two batches with the same date:
+// the one with fewer units goes first, unless it cannot cover the quantity.
+// A date printed in the scanned code wins; if it matches nothing, the person chooses.
+function wdDefaultBatch(list, scan, need = 1) {
+  const lines = wdDraft(), left = b => b.units - lines.filter(x => x.batch_id === b.id).reduce((n, x) => n + x.quantity, 0);
+  const from = scan && list.length > 1 ? wdScanMatch(list, scan) : list;
+  const open = from.filter(b => left(b) > 0).sort((a, b) => a.expiry.localeCompare(b.expiry) || left(a) - left(b));
+  const same = open.filter(b => b.expiry === open[0].expiry);
+  return (same.find(b => left(b) >= need) || same[same.length - 1])?.id || '';
 }
 // Said, not enforced: the person at the shelf decides.
 function wdEarlier() {
@@ -14639,6 +14650,7 @@ function wdEarlier() {
 }
 async function wdShowBatches(pid, again) {
   el('wd-batch-wrap').classList.toggle('hidden', !pid);
+  if (!pid || wd.batchFor !== pid) wd.picked = false;
   if (!pid) { wd.batchFor = ''; wd.batches = []; el('wd-batch').replaceChildren(); return; }
   if (wd.batchFor === pid && !again) return wdBatchOptions();
   wd.batchFor = pid; wd.batches = []; wdBatchOptions();
@@ -14657,6 +14669,7 @@ function wdShowQty() {
     const b = wdEl('button', `× ${n}`); b.type = 'button'; b.setAttribute('aria-pressed', n === wd.size);
     b.onclick = () => { wd.size = n; wdShowQty(); }; return b;
   }));
+  if (pid && wd.batchFor === pid) wdBatchOptions();
   const n = Number(el('wd-qty').value);
   el('wd-qty-note').textContent = wd.unit !== 'crt' || !pid ? '' : !wd.size ? wdt('noSize') : `${n || 1} CRT × ${wd.size} = ${(n || 1) * wd.size} ${wdt('units')}`;
 }
@@ -15100,7 +15113,7 @@ async function wdScan(done, fail, many) {
 
 el('wd-form').addEventListener('submit', wdAdd);
 el('wd-next').onclick = () => { wdResetForm(); wdMsg(''); el('wd-form').scrollIntoView({ block:'start' }); el('wd-ja').focus({ preventScroll:true }); };
-el('wd-batch').addEventListener('change', wdEarlier);
+el('wd-batch').addEventListener('change', () => { wd.picked = true; wdEarlier(); });
 el('wd-scan').onclick = () => wdScan(wdCode, wdMsg, true);
 el('bc-scan').onclick = () => wdScan(t => bcCode(t, true), bcMsg);
 el('bc-save').onclick = bcSave;
