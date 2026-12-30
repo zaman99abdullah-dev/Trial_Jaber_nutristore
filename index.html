@@ -1471,24 +1471,28 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 
 /* Ward Orders */
 #pane-ward .wd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-:is(#pane-ward,#su-barcode-card) .wd-field{margin-bottom:12px}
-:is(#pane-ward,#su-barcode-card) .wd-seg{display:flex;gap:8px}
-:is(#pane-ward,#su-barcode-card) .wd-seg button{flex:1;min-height:48px;border-radius:var(--rs);background:var(--surface2);color:var(--text2);border:1.5px solid var(--border2);font-weight:700}
-:is(#pane-ward,#su-barcode-card) .wd-seg button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--blue-bg)}
-:is(#pane-ward,#su-barcode-card) .wd-scan{width:100%;min-height:56px;font-size:1.0625rem;margin:0 0 8px}
-:is(#pane-ward,#su-barcode-card) .wd-msg{min-height:1.4em;margin:6px 0 10px;font-weight:700;color:var(--green-t)}
-:is(#pane-ward,#su-barcode-card) .wd-msg.bad,#pane-ward .wd-note{color:var(--amber-t)}
+:is(#pane-ward,#su-barcode-card,#wk-card) .wd-field{margin-bottom:12px}
+:is(#pane-ward,#su-barcode-card,#wk-card) .wd-seg{display:flex;gap:8px}
+:is(#pane-ward,#su-barcode-card,#wk-card) .wd-seg button{flex:1;min-height:48px;border-radius:var(--rs);background:var(--surface2);color:var(--text2);border:1.5px solid var(--border2);font-weight:700}
+:is(#pane-ward,#su-barcode-card,#wk-card) .wd-seg button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--blue-bg)}
+:is(#pane-ward,#su-barcode-card,#wk-card) .wd-scan{width:100%;min-height:56px;font-size:1.0625rem;margin:0 0 8px}
+:is(#pane-ward,#su-barcode-card,#wk-card) .wd-msg{min-height:1.4em;margin:6px 0 10px;font-weight:700;color:var(--green-t)}
+:is(#pane-ward,#su-barcode-card,#wk-card) .wd-msg.bad,#pane-ward .wd-note{color:var(--amber-t)}
 #pane-ward .wd-note{font-size:.8125rem;margin-top:4px}
-:is(#pane-ward,#su-barcode-card) .wd-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+:is(#pane-ward,#su-barcode-card,#wk-card) .wd-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
 #bc-list .wd-row>div:last-child{display:flex;gap:8px}
-:is(#pane-ward,#su-barcode-card) .wd-row small{display:block;color:var(--text2);font-size:.8125rem}
-:is(#pane-ward,#su-barcode-card) .wd-empty{color:var(--text2);font-size:.875rem}
+:is(#pane-ward,#su-barcode-card,#wk-card) .wd-row small{display:block;color:var(--text2);font-size:.8125rem}
+:is(#pane-ward,#su-barcode-card,#wk-card) .wd-empty{color:var(--text2);font-size:.875rem}
 #pane-ward .wd-sheet,#wd-print{overflow-x:auto;margin:10px 0}
 #pane-ward table,#wd-print table{width:100%;border-collapse:collapse;font-size:.8125rem}
 #pane-ward th,#pane-ward td,#wd-print th,#wd-print td{border:1px solid var(--border2);padding:5px;text-align:start}
 #wd-cam{position:fixed;inset:0;z-index:600;background:#000;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:16px}
 #wd-cam video{width:100%;max-height:70vh;object-fit:contain}
 #wd-print{display:none}
+.wd-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+#wk-list .wk-person{padding:12px 0;border-top:1px solid var(--border)}
+#wk-list label{font-size:.75rem}
+body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-day-wrap{display:none!important}
 @media print{body.wd-printing>*:not(#wd-print){display:none!important}body.wd-printing{background:#fff!important;color:#000!important}body.wd-printing #wd-print{display:block}#wd-print th,#wd-print td{border-color:#000}}
 </style>
 </head>
@@ -1525,8 +1529,8 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
     <div id="auth-login">
       <h2 data-i18n="auth_signin_h">Staff Sign In</h2>
       <p class="auth-sub" data-i18n="auth_signin_sub">Sign in with your hospital email to access storage.</p>
-      <div class="auth-field"><label for="lg-email" data-i18n="lbl_email">Email</label>
-        <input type="email" id="lg-email" autocomplete="username" placeholder="name@example.com" onkeydown="if(event.key==='Enter')el('lg-pw').focus()"></div>
+      <div class="auth-field"><label for="lg-email" data-i18n="lbl_email_user">Email or username</label>
+        <input type="text" inputmode="email" autocapitalize="none" spellcheck="false" id="lg-email" autocomplete="username" placeholder="name@example.com" onkeydown="if(event.key==='Enter')el('lg-pw').focus()"></div>
       <div class="auth-field"><label for="lg-pw" data-i18n="lbl_password">Password</label>
         <div class="pw-wrap"><input type="password" id="lg-pw" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"><button type="button" class="pw-eye" aria-label="Show password" onclick="togglePwVisibility(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
       <div class="auth-err" id="auth-err"></div>
@@ -1554,6 +1558,19 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
       <div class="auth-err" id="signup-err"></div>
       <button class="btn-auth" id="signup-btn" onclick="doSignup()" data-i18n="signup_btn">Create Account</button>
       <button class="btn-pin-cancel" onclick="showAuthView('login')" data-i18n="auth_back">← Back to sign in</button>
+    </div>
+
+    <!-- Ward worker: create an account from a supervisor's invitation -->
+    <div id="auth-invite" class="hidden">
+      <h2 data-wd="invH"></h2>
+      <p class="auth-sub" data-wd="invSub"></p>
+      <div class="auth-field"><label for="wk-name" data-wd="fullName"></label><input type="text" id="wk-name" autocomplete="name" maxlength="80"></div>
+      <div class="auth-field"><label for="wk-user" data-wd="username"></label><input type="text" id="wk-user" dir="ltr" autocapitalize="none" spellcheck="false" autocomplete="username" maxlength="30"></div>
+      <div class="auth-field"><label for="wk-pw" data-wd="password"></label><input type="password" id="wk-pw" autocomplete="new-password"></div>
+      <div class="auth-field"><label for="wk-pw2" data-wd="password2"></label><input type="password" id="wk-pw2" autocomplete="new-password"></div>
+      <div class="auth-err" id="wk-err" role="alert"></div>
+      <button class="btn-auth" id="wk-join" onclick="wkJoin()" data-wd="create"></button>
+      <div class="auth-links"><button class="auth-link" onclick="showAuthView('login')" data-wd="back"></button></div>
     </div>
 
     <!-- BREAK-GLASS SUPERVISOR PIN REMOVED ENTIRELY (owner's decision
@@ -2630,6 +2647,12 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
     <!-- ═══ ROTATE NOW ═══ -->
     <div id="wd-cam" class="hidden"><video id="wd-video" playsinline muted></video><div data-wd="aim"></div><button type="button" class="btn-quiet" id="wd-cam-close" data-wd="close" style="color:#fff"></button></div>
     <div id="pane-ward" class="hidden">
+      <div class="card hidden" id="wd-waiting">
+        <div class="card-title"><span data-wd="waiting"></span> (<span id="wd-wait-count">0</span>)</div>
+        <div class="wd-msg" id="wd-wait-msg" role="status"></div>
+        <div id="wd-wait-list"></div>
+        <button type="button" class="btn-quiet" id="wd-wait-refresh" data-wd="refresh"></button>
+      </div>
       <form class="card" id="wd-form" autocomplete="off">
         <div class="card-title" data-wd="newLine"></div>
         <div class="wd-field"><label for="wd-ward" data-wd="ward"></label><select id="wd-ward"></select></div>
@@ -2660,7 +2683,7 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
       </div>
       <div class="card">
         <div class="card-title" data-wd="history"></div>
-        <div class="wd-field"><label for="wd-day" data-wd="day"></label><input id="wd-day" type="date"></div>
+        <div class="wd-field" id="wd-day-wrap"><label for="wd-day" data-wd="day"></label><input id="wd-day" type="date"></div>
         <div id="wd-history"></div>
         <button type="button" class="btn-quiet" id="wd-forget" data-wd="forget" style="margin-top:12px"></button>
       </div>
@@ -3332,6 +3355,18 @@ label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-b
 
     <!-- ═══ STAFF (supervisor) ═══ -->
     <div id="pane-staff" class="hidden">
+      <div class="card" id="wk-card">
+        <div class="card-title" data-wd="workers"></div>
+        <p class="wd-empty" data-wd="workersSub"></p>
+        <button type="button" class="btn-submit" id="wk-invite" data-wd="invite"></button>
+        <div id="wk-link" class="hidden" style="margin-top:10px">
+          <p class="wd-empty" data-wd="linkSub"></p>
+          <input id="wk-url" dir="ltr" readonly>
+          <button type="button" class="btn-quiet" id="wk-share" data-wd="share" style="margin-top:8px;width:100%"></button>
+        </div>
+        <div class="wd-msg" id="wk-msg" role="status"></div>
+        <div id="wk-list"></div>
+      </div>
       <div class="card" style="padding:14px 18px;margin-bottom:14px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
           <div>
@@ -3707,7 +3742,7 @@ const T = {
   cs_auto_off_hint:['Auto Status was turned off so “Coming Soon” is not overwritten by stock levels. Turn it back on when the stock arrives.','تم إيقاف الحالة التلقائية حتى لا يتم استبدال «قريباً» حسب المخزون. أعد تشغيلها عند وصول المخزون.'],
   auth_signin_h:['Staff Sign In','تسجيل دخول الموظفين'],
   auth_signin_sub:['Sign in with your work email. NutriStore now requires an account for every part of the app.','سجّل الدخول ببريد العمل. يتطلب نيوتريستور الآن حساباً للوصول إلى جميع أقسام التطبيق.'],
-  lbl_email:['Email','البريد الإلكتروني'], lbl_password:['Password','كلمة المرور'],
+  lbl_email_user:['Email or username','البريد أو اسم المستخدم'], lbl_email:['Email','البريد الإلكتروني'], lbl_password:['Password','كلمة المرور'],
   login_btn:['Sign In','تسجيل الدخول'],
   auth_link_signup:['First time? Create account','أول مرة؟ أنشئ حساباً'],
   auth_link_pin:['Supervisor PIN','رمز المشرف PIN'], btn_cancel:['Cancel','إلغاء'], btn_confirm:['Confirm','تأكيد'],
@@ -5062,6 +5097,7 @@ const S = {
 
 // ══ Boot ══════════════════════════════════════════════════════
 window.onload = async () => {
+  if (wkBoot()) return;   // ward worker, or someone opening an invitation
   // THE WALL GOES UP BEFORE ANY FETCH. Checking localStorage rather than
   // calling the server first: with no stored session there is certainly no
   // session, so four round trips that can only return [] are pointless, and
@@ -7072,7 +7108,7 @@ function closePin() {
 }
 
 function showAuthView(view) {
-  ['login','signup','pin','newpw'].forEach(v => el('auth-'+v).classList.toggle('hidden', v!==view));
+  ['login','signup','pin','newpw','invite'].forEach(v => el('auth-'+v).classList.toggle('hidden', v!==view));
   ['auth-err','signup-err','pin-err','np-err'].forEach(id => { if(el(id)) el(id).textContent=''; });
   // Ask for the temporary password only when we don't already have it from the
   // login the user just performed (e.g. session restored on a fresh load).
@@ -7093,6 +7129,7 @@ async function doLogin() {
   const email = el('lg-email').value.trim().toLowerCase();
   const pw = el('lg-pw').value;
   if (!email || !pw) { el('auth-err').textContent=t('v_fill_all'); return; }
+  if (!email.includes('@')) return wkLogin(email, pw);
   setAuthBusy('login-btn', true);
   try {
     // The RAW password goes to Supabase Auth, which hashes it server-side with
@@ -7266,6 +7303,8 @@ function applyUser() {
   const pill=el('mode-pill'), btn=el('mode-btn');
   S.isSupervisor = role==='supervisor';
   S.isStorage    = role==='supervisor' || role==='storage';
+  if (role==='worker') { wkHeader(); return; }
+  if (S.isStorage) setTimeout(wdBadge, 800);
   if (role==='supervisor') {
     pill.textContent = t('pill_supervisor'); pill.className='mode-pill mode-sv';
     qsa('.s-only').forEach(t=>t.classList.remove('hidden'));
@@ -7358,6 +7397,7 @@ async function submitChangePassword() {
 
 // ══ Tabs ══════════════════════════════════════════════════════
 function goTab(name) {
+  if (wkIs() && name !== 'ward') return;   // a worker has one page
   // Refuse a tab this role may not open, whatever route asked for it — a stale
   // inline handler, a restored draft, or code calling goTab directly. The nav
   // buttons are already hidden, so this only ever catches the non-click paths;
@@ -7376,7 +7416,7 @@ function goTab(name) {
   if (name==='changes') ensureStaffLoaded().then(loadLogs);
   if (name==='supervisor') loadSupervisorData();
   // (was: loadSettingsEmails() — removed with the emailed-report feature)
-  if (name==='staff') loadStaff();
+  if (name==='staff') { loadStaff(); wkLoad(); }
   if (name==='products') setTimeout(()=>el('prod-search')?.focus(), 150);
   if (name==='interactions') { fdiApplyPlaceholder(); fdiRenderPicker(); fdiRenderResults(); }
   if (name==='screening') { screeningRun(); }
@@ -14295,6 +14335,17 @@ const WD_T = {
   by:['By','بواسطة'], who:['File no. / name','رقم الملف / الاسم'], forget:['Forget file numbers on this device','امسح أرقام الملفات من هذا الجهاز'], forgot:['File numbers removed','انمسحت أرقام الملفات'],
   aim:['Point the camera at the barcode','وجّه الكاميرا على الباركود'], close:['Close','إغلاق'], nocam:['Could not open the camera. Choose the product or type the barcode.','ما قدرت أفتح الكاميرا. اختر المنتج أو اكتب الباركود.'],
   short:['Not enough in-date stock','الرصيد الصالح ما يكفي'], exp:['Expires','ينتهي'], lot:['Lot','اللوت'], offline:['Could not reach the server. Nothing was changed; try again.','ما قدرت أوصل للسيرفر. حاول مرة ثانية.'],
+  invH:['Storage assistant account','حساب مساعد المخزن'], invSub:['A supervisor approves it before you can sign in.','المشرف يعتمد الحساب قبل ما تقدر تدخل.'],
+  fullName:['Full name','الاسم الكامل'], username:['Username (English letters or numbers)','اسم المستخدم (حروف إنجليزية أو أرقام)'], password:['Password (8 characters or more)','كلمة المرور (٨ خانات أو أكثر)'], password2:['Repeat password','أعد كلمة المرور'], create:['Create account','أنشئ الحساب'], back:['Back to sign in','رجوع لتسجيل الدخول'],
+  badUser:['Username: 3 to 30 English letters, numbers, dot, dash or underscore.','اسم المستخدم: من ٣ إلى ٣٠ حرف إنجليزي أو رقم.'], badPw:['Use at least 8 characters, the same in both boxes.','٨ خانات على الأقل ونفسها بالخانتين.'],
+  taken:['That username is taken. Choose another.','اسم المستخدم مأخوذ. اختر غيره.'], joinFail:['Could not create the account. The invitation may be used or expired; ask your supervisor for a new one.','ما قدرت أنشئ الحساب. يمكن الدعوة مستخدمة أو منتهية، اطلب دعوة جديدة.'],
+  joined:['Account created. Sign in after your supervisor approves it.','انعمل الحساب. ادخل بعد ما يعتمده المشرف.'],
+  w_pending:['Your account is waiting for supervisor approval.','حسابك ينتظر موافقة المشرف.'], w_disabled:['This account is disabled.','هذا الحساب موقوف.'], w_ended:['This account has reached its end date. Ask your supervisor.','انتهت مدة الحساب. راجع المشرف.'], w_none:['Wrong username or password.','اسم المستخدم أو كلمة المرور غلط.'],
+  worker:['Assistant','مساعد'], send:['Send to storage','أرسل للمخزن'], sureSend:['Storage checks this list before anything is taken from stock.','المخزن يراجع اللستة قبل ما ينقص شي من المخزون.'], sent:['Sent to storage','انرسلت للمخزن'], mine:['My lists (last 3 days)','لستاتي (آخر ٣ أيام)'], mineNone:['Nothing sent yet.','ما أرسلت شي.'],
+  s_pending:['Waiting','بالانتظار'], s_approved:['Dispensed','انصرفت'], s_rejected:['Rejected','انرفضت'],
+  waiting:['Waiting for approval','تنتظر الاعتماد'], refresh:['Refresh','تحديث'], approve:['Approve','اعتمد'], reject:['Reject','ارفض'], pressAgain:['Press again to confirm','اضغط مرة ثانية للتأكيد'], rejected:['List rejected','انرفضت اللستة'],
+  workers:['Storage assistants','مساعدو المخزن'], workersSub:['They register the ward orders they supply. Storage approves before stock changes.','يسجلون طلبيات الأجنحة اللي يوردونها، والمخزن يعتمد قبل ما يتغير المخزون.'], invite:['Invite an assistant','ادعُ مساعد'], linkSub:['Send this link to one person. It works once, within 24 hours.','أرسل الرابط لشخص واحد. يشتغل مرة وحدة خلال ٢٤ ساعة.'], share:['Share or copy link','شارك أو انسخ الرابط'], copied:['Link copied','انتسخ الرابط'],
+  noWorkers:['No storage assistants yet.','ما فيه مساعدين.'], ends:['End date (optional)','تاريخ الانتهاء (اختياري)'], enable:['Enable','فعّل'], disable:['Disable','أوقف'], reset:['Reset password','كلمة مرور جديدة'], temp:['New password, give it to them privately:','كلمة المرور الجديدة، سلمها له بشكل خاص:'], st_pending:['Waiting for approval','ينتظر الموافقة'], st_approved:['Active','مفعّل'], st_disabled:['Disabled','موقوف'],
   retry:['Check "Dispensed lists" before trying again.','تأكد من «اللستات المصروفة» قبل ما تعيد.']
 };
 const wdt = k => WD_T[k][LANG.current === 'ar' ? 1 : 0];
@@ -14354,12 +14405,22 @@ function wdNorm(c) { return String(c).replace(/\D/g,'').replace(/^0+/,''); }
 function wdGs1(text) { const g = {}; for (const [,k,v] of String(text).matchAll(/\((\d\d)\)([^(]+)/g)) g[k] = v; return g; }
 
 async function wdLoadBarcodes() {
+  if (wkIs()) {
+    const c = await wdRest('rpc/worker_catalog', {});
+    S.products = c.products.map(p => ({ productUuid:p.id, name:p.name }));
+    wd.barcodes = Object.fromEntries(c.barcodes.map(r => [r.barcode, r]));
+    return;
+  }
   const rows = await wdRest('product_barcodes?select=barcode,product_id,units&order=units');
   wd.barcodes = Object.fromEntries(rows.map(r => [r.barcode, r]));
 }
 async function wdOpen() {
   wdRender();
-  try { await wdLoadBarcodes(); await wdLoadHistory(); }
+  try {
+    if (wkIs() && !(await wkCheck())) return;
+    await wdLoadBarcodes(); if (wkIs()) wdRender();
+    await wdLoadHistory(); if (!wkIs()) await wdLoadWaiting();
+  }
   catch(e) { wdMsg(e.message, true); }
 }
 const wdKind = units => units > 1 ? `${wdt('pack')} × ${units}` : wdt('single');
@@ -14486,12 +14547,18 @@ function wdRender() {
   el('wd-lines').replaceChildren(...(rows.length ? rows.reverse().map(r => r.node) : [wdEl('p', wdt('none'), 'wd-empty')]));
   el('wd-totals').replaceChildren(...[...wdTotals(lines)].map(([p, n]) => wdRow(wdName(p), '', wdEl('b', String(n)))));
   el('wd-go').disabled = !lines.length || wd.busy;
-  wdRenderHistory();
+  if (wkIs()) {
+    el('wd-go').textContent = wdt('send'); el('wd-ok').textContent = wdt('send');
+    qsa('#pane-ward [data-wd=history]').forEach(n => n.textContent = wdt('mine'));
+    qsa('#pane-ward [data-wd=sure]').forEach(n => n.textContent = wdt('sureSend'));
+  }
+  wdRenderHistory(); wdRenderWaiting(); wkRender();
 }
 
 async function wdReview() {
   wdMsg('');
   const lines = wdDraft(); if (!lines.length) return;
+  if (wkIs()) { el('wd-warn').classList.add('hidden'); return el('wd-review').classList.remove('hidden'); }
   try {
     const today = await wdRest('rpc/ward_history', {});
     const seen = new Set(today.flatMap(d => d.lines.map(l => wdKey(l) + '|' + l.product_id)));
@@ -14508,32 +14575,41 @@ async function wdDispense() {
   wd.busy = true; el('wd-ok').disabled = true;
   // The request body is built field by field: the file number is not in it.
   const sent = lines.map(l => ({ ward:l.ward, room:l.room, bed:l.bed, route:l.route, product_id:l.product_id, quantity:l.quantity }));
-  const reqId = crypto.randomUUID();
+  // The same list keeps the same id, so a retry after a lost reply is not counted twice.
+  const sig = JSON.stringify(sent);
+  let req = wdLoad('ns_ward_req', null);
+  if (!req || req.sig !== sig) wdStore('ns_ward_req', req = { id:crypto.randomUUID(), sig });
   try {
-    const res = await wdRest('rpc/dispense_ward_order', { p_request_id:reqId, p_lines:sent });
+    const worker = wkIs();
+    const res = worker ? (await wdRest('rpc/submit_ward_request', { p_request_id:req.id, p_lines:sent }), { id:req.id })
+                       : await wdRest('rpc/dispense_ward_order', { p_request_id:req.id, p_lines:sent });
     const jas = wdJaMap('ns_ward_print');
     lines.forEach(l => { if (l.ja) jas[res.id + '|' + wdKey(l)] = { ja:l.ja, at:Date.now() }; });
-    wdStore('ns_ward_print', jas); wdStore('ns_ward_draft', []);
+    wdStore('ns_ward_print', jas); wdStore('ns_ward_draft', []); localStorage.removeItem('ns_ward_req');
     el('wd-review').classList.add('hidden');
-    toast(wdt('done'), 'ok'); wdMsg(wdt('done'));
+    const said = wdt(worker ? 'sent' : 'done'); toast(said, 'ok'); wdMsg(said);
     el('wd-day').value = '';
     await wdLoadHistory();
-    const pd = await api({action:'getAll'});
-    if (pd && pd.products) { S.products = pd.products; renderProducts(); }
-    refreshExpiring();
+    if (!worker) await wdAfterStock();
   } catch(e) {
     const m = /INSUFFICIENT_STOCK: (.*)/.exec(e.message);
     wdMsg(m ? `${wdt('short')}: ${m[1]}` : `${e.message} ${wdt('retry')}`, true);
   } finally { wd.busy = false; el('wd-ok').disabled = false; wdRender(); }
 }
 
+async function wdAfterStock() {
+  const pd = await api({action:'getAll'});
+  if (pd && pd.products) { S.products = pd.products; renderProducts(); }
+  refreshExpiring();
+}
 async function wdLoadHistory() {
+  if (wkIs()) { wd.history = await wdRest('rpc/my_ward_requests', {}); return wdRenderHistory(); }
   wd.history = await wdRest('rpc/ward_history', el('wd-day').value ? { p_day:el('wd-day').value } : {});
   wdRenderHistory();
 }
 function wdTable(d) {
   const jas = wdJaMap('ns_ward_print'), box = wdEl('div', null, 'wd-sheet');
-  box.append(wdEl('p', `${new Date(d.dispensed_at).toLocaleString('en-GB')} · ${wdt('by')} ${d.by || ''}`));
+  box.append(wdEl('p', `${new Date(d.dispensed_at || d.created_at).toLocaleString('en-GB')} · ${wdt('by')} ${d.by || ''}${d.status ? ' · ' + wdt('s_' + d.status) : ''}`));
   const tb = wdEl('table'), head = wdEl('tr');
   ['ward','room','bed','product','qty','who'].forEach(k => head.append(wdEl('th', wdt(k))));
   tb.append(head);
@@ -14546,10 +14622,10 @@ function wdTable(d) {
 }
 function wdRenderHistory() {
   const box = el('wd-history');
-  if (!wd.history.length) return box.replaceChildren(wdEl('p', wdt('empty'), 'wd-empty'));
+  if (!wd.history.length) return box.replaceChildren(wdEl('p', wdt(wkIs() ? 'mineNone' : 'empty'), 'wd-empty'));
   box.replaceChildren(...wd.history.map(d => {
     const wrap = wdEl('div'), b = wdEl('button', wdt('print'), 'btn-quiet'); b.type = 'button';
-    b.onclick = () => wdPrint(d); wrap.append(wdTable(d), b); return wrap;
+    b.onclick = () => wdPrint(d); wrap.append(wdTable(d)); if (!wkIs()) wrap.append(b); return wrap;
   }));
 }
 function wdPrint(d) {
@@ -14614,6 +14690,183 @@ el('wd-forget').onclick = () => {
   wdStore('ns_ward_draft', lines); el('wd-ja').value = ''; wdRender(); toast(wdt('forgot'), 'ok');
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden) wdStopCam(); });
+
+// ══ WARD WORKERS (2026-12-30) ═══════════════════════════════════════════════
+// No staff profile: they reach only the worker functions, and register lists
+// that storage approves. Their sign-in "email" is made from the username.
+const WK_DOMAIN = '@workers.nutristore.invalid';
+const wk = { invite:'', list:[], waiting:[], today:new Set() };
+const wkIs = () => !!(S.session && S.session.role === 'worker');
+
+function wkStored() { try { return JSON.parse(localStorage.getItem('ns_session') || 'null'); } catch(e) { return null; } }
+function wkSession(d, username) {
+  return { access_token:d.access_token, refresh_token:d.refresh_token, expires_at:Date.now() + (d.expires_in || 3600)*1000,
+    email:username + WK_DOMAIN, name:username, role:'worker' };
+}
+function wkBoot() {
+  const m = /^#invite=([0-9a-f]{32,80})$/.exec(location.hash);
+  if (m) history.replaceState(null, '', location.pathname + location.search);
+  const s = wkStored();
+  if (s && s.role === 'worker' && !m) {
+    S.session = s; document.body.classList.add('worker');
+    applyLang(); applyUser(); hide('screen-loading'); el('app').style.display = 'flex';
+    qsa('[id^="pane-"]').forEach(p => p.classList.add('hidden')); show('pane-ward');
+    wdOpen();
+    return true;
+  }
+  if (m && (!s || s.role === 'worker')) {
+    localStorage.removeItem('ns_session'); S.session = null;
+    wk.invite = m[1]; applyLang(); lockApp(); showAuthView('invite'); wdRender();
+    return true;
+  }
+  return false;
+}
+window.addEventListener('hashchange', () => { if (location.hash.startsWith('#invite=')) location.reload(); });
+function wkHeader() {
+  const pill = el('mode-pill'); pill.textContent = wdt('worker'); pill.className = 'mode-pill mode-s';
+  el('mode-btn').innerHTML = t('btn_signout');
+  qsa('.s-only,.sv-only').forEach(n => n.classList.add('hidden'));
+}
+function wkOut(message) {
+  S.session = null; localStorage.removeItem('ns_session'); document.body.classList.remove('worker');
+  lockApp(); el('auth-err').textContent = message;
+}
+async function wkCheck() {
+  const me = await wdRest('rpc/worker_me', {});
+  if (me && me.status === 'approved') return true;
+  wkOut(wdt(me ? 'w_' + me.status : 'w_none')); return false;
+}
+
+async function wkAuth(url, body) {
+  let res;
+  try { res = await fetch(url, { method:'POST', headers:{ 'apikey':SUPABASE_ANON_KEY, 'Content-Type':'application/json' }, body:JSON.stringify(body) }); }
+  catch(e) { throw new Error(wdt('offline')); }
+  return { ok:res.ok, data:await res.json().catch(() => ({})) };
+}
+async function wkLogin(username, password) {
+  setAuthBusy('login-btn', true);
+  try {
+    const r = await wkAuth(TOKEN_URL + '?grant_type=password', { email:username + WK_DOMAIN, password });
+    if (!r.ok || !r.data.access_token) throw new Error(wdt('w_none'));
+    S.session = wkSession(r.data, username);
+    const me = await wdRest('rpc/worker_me', {});
+    if (!me || me.status !== 'approved') { S.session = null; throw new Error(wdt(me ? 'w_' + me.status : 'w_none')); }
+    S.session.name = me.name;
+    localStorage.setItem('ns_session', JSON.stringify(S.session));
+    ['ns_ward_draft','ns_ward_req'].forEach(k => localStorage.removeItem(k));
+    location.reload(); return;
+  } catch(e) { el('auth-err').textContent = e.message; }
+  setAuthBusy('login-btn', false, t('login_btn'));
+}
+async function wkJoin() {
+  const name = el('wk-name').value.trim(), username = el('wk-user').value.trim().toLowerCase(), pw = el('wk-pw').value, err = el('wk-err');
+  if (!name) return err.textContent = wdt('fullName');
+  if (!/^[a-z0-9._-]{3,30}$/.test(username)) return err.textContent = wdt('badUser');
+  if (pw.length < 8 || pw !== el('wk-pw2').value) return err.textContent = wdt('badPw');
+  setAuthBusy('wk-join', true);
+  try {
+    const r = await wkAuth(SUPABASE_URL + '/auth/v1/signup', { email:username + WK_DOMAIN, password:pw, data:{ worker_invite:wk.invite, full_name:name } });
+    if (!r.ok) throw new Error(wdt(/already/i.test(r.data.msg || r.data.error_description || r.data.error_code || '') ? 'taken' : 'joinFail'));
+    el('wk-pw').value = el('wk-pw2').value = ''; wk.invite = '';
+    el('lg-email').value = username; showAuthView('login'); el('auth-err').textContent = wdt('joined');
+  } catch(e) { err.textContent = e.message; }
+  setAuthBusy('wk-join', false, wdt('create'));
+}
+
+// Two presses for anything that changes stock or access.
+function wkButton(label, run, twice) {
+  const b = wdEl('button', wdt(label), 'btn-quiet'); b.type = 'button';
+  b.onclick = async () => {
+    if (twice && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = wdt('pressAgain'); return; }
+    b.disabled = true; await run(); b.disabled = false;
+  };
+  return b;
+}
+
+// ── storage and supervisor: lists waiting for approval ──
+async function wdBadge() {
+  if (!S.isStorage || !S.session || document.hidden) return;
+  try {
+    const n = (await wdRest('rpc/pending_ward_requests', {})).length, tab = el('tab-ward');
+    let c = tab.querySelector('.ntab-count');
+    if (!c) { c = wdEl('span', '', 'ntab-count'); tab.append(c); }
+    c.textContent = n; c.classList.toggle('hidden', !n); navLayout();
+  } catch(e) {}
+}
+setInterval(wdBadge, 60000);
+async function wdLoadWaiting() {
+  wk.waiting = await wdRest('rpc/pending_ward_requests', {});
+  const today = wk.waiting.length ? await wdRest('rpc/ward_history', {}) : [];
+  wk.today = new Set(today.flatMap(d => d.lines.map(l => wdKey(l) + '|' + l.product_id)));
+  wdRenderWaiting(); wdBadge();
+}
+function wdRenderWaiting() {
+  el('wd-waiting').classList.toggle('hidden', !wk.waiting.length);
+  el('wd-wait-count').textContent = wk.waiting.length;
+  el('wd-wait-list').replaceChildren(...wk.waiting.map(r => {
+    const box = wdEl('div'), acts = wdEl('div', null, 'wd-actions');
+    box.append(wdTable({ ...r, status:'' }));
+    const twice = r.lines.filter(l => wk.today.has(wdKey(l) + '|' + l.product_id));
+    if (twice.length) box.append(wdEl('p', `${wdt('again')} ${twice.map(l => `${l.ward} ${l.room}/${l.bed} ${l.product}`).join(', ')}`, 'wd-note'));
+    acts.append(wkButton('approve', () => wdDecide(r.id, true), true), wkButton('reject', () => wdDecide(r.id, false), true));
+    box.append(acts); return box;
+  }));
+}
+async function wdDecide(id, approve) {
+  const msg = el('wd-wait-msg'); msg.textContent = ''; msg.className = 'wd-msg';
+  try {
+    await wdRest('rpc/decide_ward_request', { p_id:id, p_approve:approve });
+    toast(wdt(approve ? 'done' : 'rejected'), 'ok');
+    if (approve) { await wdLoadHistory(); await wdAfterStock(); }
+  } catch(e) {
+    const m = /INSUFFICIENT_STOCK: (.*)/.exec(e.message);
+    msg.textContent = m ? `${wdt('short')}: ${m[1]}` : e.message; msg.className = 'wd-msg bad';
+    toast(msg.textContent, 'err');
+  }
+  try { await wdLoadWaiting(); } catch(e) {}
+}
+
+// ── supervisor: invitations and worker accounts (Staff tab) ──
+function wkMsg(text, bad) { const m = el('wk-msg'); m.textContent = text || ''; m.className = 'wd-msg' + (bad ? ' bad' : ''); }
+async function wkLoad() {
+  if (!S.isSupervisor) return;
+  wdRender(); wkMsg('');
+  try { wk.list = await wdRest('rpc/list_workers', {}); wkRender(); } catch(e) { wkMsg(e.message, true); }
+}
+function wkRender() {
+  el('wk-list').replaceChildren(...(wk.list.length ? wk.list.map(w => {
+    const box = wdEl('div', null, 'wk-person'), acts = wdEl('div', null, 'wd-actions');
+    const label = wdEl('label', wdt('ends')), ends = wdEl('input'); ends.type = 'date'; ends.value = w.ends_on || ''; label.append(ends);
+    const set = status => async () => {
+      try { await wdRest('rpc/set_worker', { p_id:w.id, p_status:status, p_ends_on:ends.value || null }); await wkLoad(); }
+      catch(e) { wkMsg(e.message, true); }
+    };
+    ends.onchange = () => { if (w.status === 'approved') set('approved')(); };
+    if (w.status !== 'approved') acts.append(wkButton(w.status === 'pending' ? 'approve' : 'enable', set('approved')));
+    if (w.status !== 'disabled') acts.append(wkButton(w.status === 'pending' ? 'reject' : 'disable', set('disabled'), true));
+    if (w.status === 'approved') acts.append(wkButton('reset', async () => {
+      try { const r = await api({action:'resetStaffPassword', email:w.username + WK_DOMAIN}); wkMsg(`${wdt('temp')} ${r.tempPassword}`); }
+      catch(e) { wkMsg(e.message, true); }
+    }, true));
+    box.append(wdEl('b', w.name), wdEl('div', `${w.username} · ${wdt('st_' + w.status)}`, 'wd-empty'), label, acts);
+    return box;
+  }) : [wdEl('p', wdt('noWorkers'), 'wd-empty')]));
+}
+
+el('wd-wait-refresh').onclick = () => wdLoadWaiting().catch(e => toast(e.message, 'err'));
+el('wk-invite').onclick = async () => {
+  try {
+    const code = await wdRest('rpc/create_worker_invite', {});
+    el('wk-url').value = location.origin + location.pathname + '#invite=' + code;
+    el('wk-link').classList.remove('hidden'); wkMsg('');
+  } catch(e) { wkMsg(e.message, true); }
+};
+el('wk-share').onclick = async () => {
+  const url = el('wk-url').value;
+  try { if (navigator.share) await navigator.share({ url }); else { await navigator.clipboard.writeText(url); toast(wdt('copied'), 'ok'); } }
+  catch(e) { el('wk-url').select(); }
+};
+
 window.wdReady = true;
 </script>
 </body>
