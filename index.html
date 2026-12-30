@@ -2699,7 +2699,7 @@ body.worker .nav,body.worker .nav-more,body.worker #wd-waiting,body.worker #wd-d
         <div class="wd-msg" id="wd-msg" role="status"></div>
         <div class="wd-field"><label for="wd-product-btn" data-wd="product"></label>
           <button type="button" class="wd-pickbtn wd-prod" id="wd-product-btn"></button><select id="wd-product" class="hidden"></select></div>
-        <div class="wd-field hidden" id="wd-batch-wrap"><label for="wd-batch" data-wd="batch"></label><select id="wd-batch"></select></div>
+        <div class="wd-field hidden" id="wd-batch-wrap"><label for="wd-batch" data-wd="batch"></label><select id="wd-batch"></select><div class="wd-note hidden" id="wd-batch-note"></div></div>
         <div class="wd-field"><label for="wd-qty" data-wd="qty"></label>
           <div class="wd-seg" style="margin-bottom:8px"><button type="button" data-unit="units" data-wd="units"></button><button type="button" data-unit="crt" data-wd="crt"></button></div>
           <div class="wd-seg hidden" id="wd-sizes" style="margin-bottom:8px"></div>
@@ -14364,7 +14364,8 @@ document.addEventListener('click',e=>{
 const WD_WARDS = ['ICU C - E1','CCU B - B','ICU B - D1','Pediatric 1 - B2','Pediatric 2 - C2','Pediatric 3 - D2','Surgical Day Case 6 - D3','Medical 8 - A4','Medical 9 - B4','Surgical 10 - C4','Surgical 11 - D4','OBGYN 12 - E4','Cardiology 14 - B5','Surgical 15 - C5','Surgical 16 - D5','Medical 18 - A6','Medical 19 - B6','Orthopaedic 20 - C6','Orthopaedic 21 - D6','Medical 22 - E6','Medical 23 - A7','Medical 24 - B7','Surgical 26 - D7','Medical 27 - E7','Surgical 28 - T3','Surgical 29 - T3'];
 const WD_T = {
   tab:['Ward Orders','طلبيات الأجنحة'], newLine:['New line','سطر جديد'], ward:['Ward','الجناح'], room:['Room','الغرفة'], bed:['Bed','السرير'],
-  ja:['File no.','رقم الملف'], batch:['Expiry date of the batch','تاريخ انتهاء الوجبة'], chooseDate:['Choose the date','اختر التاريخ'], noDates:['No batch in date','ما فيه وجبة صالحة'],
+  ja:['File no.','رقم الملف'], earlier:['An earlier date is still in stock:','فيه تاريخ أقرب بالمخزن:'], delWhy:['Why delete it?','ليش تحذفه؟'], reason:['Reason','السبب'],
+  r_patient:['Wrong patient','مريض غلط'], r_product:['Wrong product','منتج غلط'], r_quantity:['Wrong quantity','كمية غلط'], r_unused:['Not used','ما انستخدم'], batch:['Expiry date of the batch','تاريخ انتهاء الوجبة'], chooseDate:['Choose the date','اختر التاريخ'], noDates:['No batch in date','ما فيه وجبة صالحة'],
   needJa:['Enter the file number (6 digits).','اكتب رقم الملف (٦ أرقام).'], needDate:['Choose the expiry date of the batch.','اختر تاريخ انتهاء الوجبة.'], onlyDate:['Units left with this date:','الباقي بهذا التاريخ:'],
   redo:['Remove the lines without a date or file number and add them again.','امسح الأسطر اللي ما فيها تاريخ أو رقم ملف وضيفها من جديد.'], noneAdded:['Nothing added: already on the list, or not enough stock in one batch.','ما انضاف شي: موجود بالستة، أو ما فيه كمية كافية بوجبة وحدة.'], usage:['Usage summary','ملخص الاستهلاك'], excel:['Download for Excel','تنزيل للإكسل'], byWard:['By ward','حسب الجناح'],
   date:['Date','التاريخ'], time:['Time','الوقت'], route:['Tube / oral','تيوب / أورال'], addAll:['Add all to the list','أضف الكل للستة'], added:['lines added. Check them below.','سطر انضاف. راجعها تحت.'], skipped:['skipped','ما انضاف'],
@@ -14576,6 +14577,14 @@ function wdBatchOptions() {
   // Filled only when there is nothing to choose, or the scanned label says which.
   const scan = wd.scanExp, match = scan ? list.filter(b => b.expiry.startsWith(`20${scan.slice(0,2)}-${scan.slice(2,4)}-`) && (scan.slice(4,6) === '00' || b.expiry.endsWith('-' + scan.slice(4,6)))) : [];
   sel.value = list.some(b => b.id === was) ? was : list.length === 1 ? list[0].id : match.length === 1 ? match[0].id : '';
+  wdEarlier();
+}
+// Said, not enforced: the person at the shelf decides.
+function wdEarlier() {
+  const list = wd.batches || [], chosen = list.find(b => b.id === el('wd-batch').value), lines = wdDraft();
+  const older = chosen && list.find(b => b.expiry < chosen.expiry && b.units > lines.filter(x => x.batch_id === b.id).reduce((n, x) => n + x.quantity, 0));
+  el('wd-batch-note').textContent = older ? `${wdt('earlier')} ${wdDate(older.expiry)}` : '';
+  el('wd-batch-note').classList.toggle('hidden', !older);
 }
 async function wdShowBatches(pid, again) {
   el('wd-batch-wrap').classList.toggle('hidden', !pid);
@@ -14879,7 +14888,7 @@ function wdTable(d, canDelete) {
     if (l.expiry) tr.cells[3].append(wdEl('small', ` · ${wdt('exp')} ${wdDate(l.expiry)}`));
     if (l.deleted_at) {
       tr.style.textDecoration = 'line-through';
-      tr.cells[3].append(wdEl('small', ` · ${l.deleted_by ? `${wdt('deleted')} ${l.deleted_by}` : wdt('wasDeleted')} ${new Date(l.deleted_at).toLocaleString('en-GB')}`));
+      tr.cells[3].append(wdEl('small', ` · ${l.deleted_by ? `${wdt('deleted')} ${l.deleted_by}` : wdt('wasDeleted')} ${new Date(l.deleted_at).toLocaleString('en-GB')}${l.reason ? ` · ${wdt('r_' + l.reason)}` : ''}`));
     } else if (canDelete) {
       const x = wdEl('button', wdt('delRec'), 'btn-quiet'); x.type = 'button'; x.style.cssText = 'display:block;margin-top:4px';
       x.onclick = () => wdDelete(l, x); tr.cells[3].append(x);
@@ -14896,14 +14905,22 @@ function wdRenderHistory() {
     b.onclick = () => wdPrint(d); wrap.append(wdTable(d, S.session?.role === 'supervisor')); if (!wkIs() || d.status === 'approved') wrap.append(b); return wrap;
   }));
 }
-async function wdDelete(l, btn) {
-  if (!confirm(`${wdt('delAsk')}\n${l.product} × ${l.quantity}\n${l.ward} ${l.room}/${l.bed}`)) return;
-  btn.disabled = true;
-  try {
-    await wdRest('rpc/delete_ward_line', { p_line_id:l.line_id });
-    toast(wdt('returned'), 'ok');
-    await wdLoadHistory(); await wdAfterStock();
-  } catch(e) { toast(e.message.replace('CANNOT_RETURN: ', ''), 'err'); btn.disabled = false; }
+const WD_REASONS = ['patient','product','quantity','unused'];
+function wdDelete(l, btn) {
+  wdSheet(wdt('delWhy'), false, () => el('wd-sheet-list').replaceChildren(
+    wdEl('p', `${l.product} × ${l.quantity} · ${l.ward} ${l.room}/${l.bed}`), wdEl('p', wdt('delAsk'), 'wd-note'),
+    ...WD_REASONS.map(reason => {
+      const b = wdEl('button', wdt('r_' + reason), 'wd-item'); b.type = 'button';
+      b.onclick = async () => {
+        wdCloseSheet(); btn.disabled = true;
+        try {
+          await wdRest('rpc/delete_ward_line', { p_line_id:l.line_id, p_reason:reason });
+          toast(wdt('returned'), 'ok');
+          await wdLoadHistory(); await wdAfterStock();
+        } catch(e) { toast(e.message.replace('CANNOT_RETURN: ', ''), 'err'); btn.disabled = false; }
+      };
+      return b;
+    })));
 }
 const wdToday = () => new Date().toLocaleDateString('en-CA', { timeZone:'Asia/Kuwait' });
 function wdPrint(d) { wdPrintNode(wdTable(d)); }
@@ -14944,12 +14961,12 @@ function wdCsv() {
   if (!wd.history.length) return toast(wdt('empty'), 'err');
   // A leading = + - @ would run as a formula in Excel.
   const cell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
-  const rows = [['date','time','by','ward','room','bed','route','product','exp','qty','ja','deleted'].map(k => wdt(k))];
+  const rows = [['date','time','by','ward','room','bed','route','product','exp','qty','ja','deleted','reason'].map(k => wdt(k))];
   [...wd.history].reverse().forEach(d => {
     const at = new Date(d.dispensed_at);
     d.lines.forEach(l => rows.push([at.toLocaleDateString('en-CA', { timeZone:'Asia/Kuwait' }),
       at.toLocaleTimeString('en-GB', { timeZone:'Asia/Kuwait' }), d.by, l.ward, l.room, l.bed, wdt(l.route), l.product, l.expiry, l.quantity, l.ja,
-      l.deleted_at ? `${wdt('deleted')} ${l.deleted_by || ''}` : '']));
+      l.deleted_at ? `${wdt('deleted')} ${l.deleted_by || ''}` : '', l.reason ? wdt('r_' + l.reason) : '']));
   });
   const a = wdEl('a');   // the BOM makes Excel read Arabic correctly
   a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type:'text/csv;charset=utf-8' }));
@@ -14997,6 +15014,7 @@ async function wdScan(done, fail) {
 }
 
 el('wd-form').addEventListener('submit', wdAdd);
+el('wd-batch').addEventListener('change', wdEarlier);
 el('wd-scan').onclick = () => wdScan(wdCode, wdMsg);
 el('bc-scan').onclick = () => wdScan(t => bcCode(t, true), bcMsg);
 el('bc-save').onclick = bcSave;
